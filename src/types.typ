@@ -52,7 +52,7 @@
   styles
 }
 
-#let track-type(type-def, points, name: none, ..args) = {
+#let track-type(type-def, points, name: none, reverse-main-direction: false, ..args) = {
   base-type(type-def)
 
   assert("name" in type-def.keys())
@@ -181,6 +181,65 @@
     cetz.draw.scope({
       cetz.draw.set-origin(point)
       cetz.draw.rotate(dir)
+      (type-def.draw)(..styles)
+    })
+  })
+}
+
+#let point-type(type-def, point, reverse-direction: false, side: auto, ..args) = {
+  type-def.default-styles.insert("side", auto)
+  type-def.default-styles.insert("side-reverse", auto)
+
+  base-type(type-def)
+
+  assert("draw" in type-def.keys())
+  assert(type(point) == str, message: "Only track refs are allowed")
+
+  cetz.draw.get-ctx(ctx => {
+    let (track-name, ..rest) = point.split(".")
+    let (ctx, point) = cetz.coordinate.resolve(ctx, point)
+    let styles = resolve-styles(ctx, args.named(), type-def.name)
+
+    assert(track-name in ctx.trackschematics.tracks, message: "Only track refs are allowed")
+
+    let track = drawables-to-points(cetz, ctx, track-name)
+    let dir
+
+    for (index, start) in track.slice(0, -1).enumerate() {
+      let end = track.at(index + 1)
+
+      if point-is-on-line(point, start, end) {
+        if point == end {
+          dir = cetz.vector.angle2(start, end)
+          break
+        }
+
+        dir = cetz.vector.angle2(point, end)
+        break
+      }
+    }
+
+    if reverse-direction {
+      dir += 180deg
+    }
+
+    let mirror = {
+      if side != auto {
+        if side == "right" { true } else { false }
+      } else if reverse-direction {
+        if styles.side-reverse == "right" { true } else { false }
+      } else {
+        if styles.side == "right" { true } else { false }
+      }
+    }
+
+    cetz.draw.scope({
+      cetz.draw.rotate(dir, origin: point)
+      if mirror {
+        cetz.draw.rotate(y: 180deg, z: 180deg, origin: point)
+      }
+      cetz.draw.set-origin(point)
+
       (type-def.draw)(..styles)
     })
   })

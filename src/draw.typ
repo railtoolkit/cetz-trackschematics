@@ -1,4 +1,13 @@
-#import "/src/types.typ": cetz, end-of-track-type, set-style-to, track-type, turnout-type
+#import "/src/types.typ": cetz, end-of-track-type, point-type, set-style-to, track-type, turnout-type
+
+#let c = 0.02
+// #let c = 0
+
+#let band = (
+  "0": (height: 0.09 - c / 2, anchor: 0),
+  "1": (height: 0.11 - c, anchor: 0.145),
+  "2": (height: 0.3 - c, anchor: 0.35),
+)
 
 /// Draws a buffer stop
 ///
@@ -89,6 +98,8 @@
   /// -> str
   kind: "main",
 
+  reverse-main-direction: false,
+
   /// How to stroke the track. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for more details.
   /// -> none | length | color | gradient | stroke | tiling | dictionary
   stroke: auto,
@@ -176,7 +187,7 @@
     },
   )
 
-  track-type(type-def, points.pos(), stroke: stroke, name: name)
+  track-type(type-def, points.pos(), stroke: stroke, name: name, reverse-main-direction: reverse-main-direction)
 }
 
 
@@ -259,5 +270,67 @@
   turnout-type(type-def, point, fill: fill, stroke: stroke, name: name)
 }
 
+/// Draws a signal
+///
+/// ```examplec
+/// >>> cetz.canvas({
+/// >>> import rts.draw: *
+/// track((), (east: 8))
+/// track((3,0), (north-east: 1), (east: 4))
+/// turnout((3,0))
+/// >>> })
+/// ```
+#let main-signal(
+  /// Positional coordinate to draw the signal.
+  /// -> coordinate
+  point,
 
+  /// If the signal should be positioned in the opposite direction of the main direction of the track.
+  ///
+  /// -> boolean
+  reverse-direction: false,
 
+  /// Side in
+  ///
+  /// A
+  /// Can be either `"left"` or `"right"`.
+  ///
+  /// -> auto | str
+  side: auto,
+
+  /// How to fill the turnout.
+  /// -> auto | none | color | gradient | tiling
+  fill: auto,
+
+  /// How to stroke the turnout. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for more details.
+  /// -> auto | none | length | color | gradient | stroke | tiling | dictionary
+  stroke: auto,
+
+  /// Anchor name.
+  /// -> none | str
+  name: none,
+) = {
+  let type-def = (
+    name: "main-signal",
+    default-styles: (stroke: auto, side: "right"),
+    band: 1,
+    draw: (..styles) => {
+      let (height, anchor) = band.at("2")
+
+      let w = .3
+      let stroke-w = styles.stroke.thickness.cm() / 2
+
+      height = height - stroke-w / 2
+
+      cetz.draw.compound-path(
+        {
+          cetz.draw.line((0, 0), (0, anchor), (rel: (x: w)))
+          cetz.draw.circle((rel: (x: height / 2)), radius: height / 2 - stroke-w / 2)
+        },
+        ..styles,
+      )
+    },
+  )
+
+  point-type(type-def, point, fill: fill, reverse-direction: reverse-direction, stroke: stroke, name: name, side: side)
+}

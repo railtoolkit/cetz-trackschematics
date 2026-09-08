@@ -16,5 +16,11 @@
   turnout(())
 
   track("tr-2.3", (east: 1), end: "]")
+
+  main-signal("tr-1.2")
+
+  main-signal("tr-1.3")
+
+  main-signal("tr-2.2", reverse-direction: true)
 })
 

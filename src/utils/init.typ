@@ -22,6 +22,11 @@
       ctx
     })
 
+    cetz.draw.set-style(
+      side: "right",
+      side-reverse: "left",
+    )
+
     cetz.draw.register-coordinate-resolver((ctx, c) => {
       // Resolves coordinates referring to track
       // element("track-1.1")
