@@ -406,7 +406,7 @@ Each set is a folder in `src/symbols/`, named after the set. It contains:
 
 / set.typ: The elements of the set, with its symbols bound to them, and nothing else.
 
-`lib.typ` exports the model as `model` and each set under its name, one line per set; `draw` is another name for `generic`. The user manual shows the documentation of the symbol files of each set listed in `symbol-sets` in `manual.typ`.
+`lib.typ` exports the model as `model` and each set under its name, one line per set. The user manual shows the documentation of the symbol files of each set listed in `symbol-sets` in `manual.typ`.
 
 Every set exports the elements `track`, `buffer-stop` and `turnout`, so that a track schematic written for one set also compiles with another. For an element without a symbol of its own, a set passes on the element of `generic`.
 

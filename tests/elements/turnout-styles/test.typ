@@ -29,7 +29,7 @@
 // symbol is given with `check`. `args` are the arguments of the turnout.
 #let check-given(defaults, check, user: none, ..args) = cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   set-style(stroke: purple)
 
@@ -145,7 +145,7 @@
 // is given only fill and stroke, so a style like size is ignored
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((0, 0), (east: 4), name: "tr")
   track("tr.2", (north-east: 1), (east: 1))
@@ -167,7 +167,7 @@
 
   cetz.canvas({
     import cetz.draw: *
-    import railtoolkit-trackschematics.draw: *
+    import railtoolkit-trackschematics.generic: *
 
     for (index, which) in order.enumerate() {
       let name = "tr-" + str(index)

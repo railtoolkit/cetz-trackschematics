@@ -54,7 +54,7 @@
 }
 
 #let wrap-code(code) = {
-  let c = (">>> cetz.canvas({ import railtoolkit-trackschematics.draw: *; import cetz.draw: *\n", code, "\n>>> })")
+  let c = (">>> cetz.canvas({ import railtoolkit-trackschematics.generic: *; import cetz.draw: *\n", code, "\n>>> })")
   c.fold(raw(""), (acc, code) => if type(code) == str { raw(acc.text + code) } else { raw(acc.text + code.text) })
 }
 

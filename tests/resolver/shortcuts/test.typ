@@ -4,7 +4,7 @@
 #set page(width: auto, height: auto)
 
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track(
     (),
@@ -23,7 +23,7 @@
 
 // Different directions of untersection
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((), (east: 1), (north-east: 1), (east: 3), name: "tr1")
 
@@ -36,7 +36,7 @@
 
 // Choose nearest intersection
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((), (east: 1), (north-east: 2), (east: 1), (south-east: 2), (east: 1), name: "tr1")
   track((7, 1), (west: "tr1"), stroke: red)

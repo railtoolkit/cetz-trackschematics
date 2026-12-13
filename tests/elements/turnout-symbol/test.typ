@@ -54,7 +54,7 @@
 
   cetz.canvas({
     import cetz.draw: *
-    import railtoolkit-trackschematics.draw: *
+    import railtoolkit-trackschematics.generic: *
 
     if turnout-first { turnout((2, 0), symbol: marking("drawn", check: check)) }
     track((0, 0), (east: 4), name: "tr-1")
@@ -83,7 +83,7 @@
 
   cetz.canvas({
     import cetz.draw: *
-    import railtoolkit-trackschematics.draw: *
+    import railtoolkit-trackschematics.generic: *
 
     set-style(turnout: user)
     track((0, 0), (east: 4), name: "tr-1")
@@ -99,7 +99,7 @@
 #for given in (auto, marking("given")) {
   cetz.canvas({
     import cetz.draw: *
-    import railtoolkit-trackschematics.draw: *
+    import railtoolkit-trackschematics.generic: *
 
     set-style(turnout: (symbol: marking("styled")))
     track((0, 0), (east: 4), name: "tr-1")

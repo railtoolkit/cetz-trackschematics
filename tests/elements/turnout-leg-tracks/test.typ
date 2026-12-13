@@ -62,7 +62,7 @@
 
 #let drawing(case, order, type-def) = {
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   if order == "turnout first" { turnout-type(type-def, (2, 0)) }
   for t in case.tracks { track(..t.points, name: t.name) }

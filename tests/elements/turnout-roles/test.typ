@@ -203,7 +203,7 @@
 
 #let drawing(case, order, type-def) = {
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   let preferred = case.at("preferred", default: auto)
 

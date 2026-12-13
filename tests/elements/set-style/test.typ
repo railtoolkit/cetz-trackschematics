@@ -5,7 +5,7 @@
 
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   set-style(stroke: purple)
 
@@ -18,7 +18,7 @@
 
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   set-style(stroke: blue, fill: navy, turnout: (stroke: 1pt), track: (stroke: eastern, main: (stroke: purple + 4pt)))
 
@@ -33,7 +33,7 @@
 // turnout: the triangle is filled red and has no stroke, as it has by default.
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   set-style(turnout: (fill: red))
 

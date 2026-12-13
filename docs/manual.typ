@@ -67,7 +67,7 @@ To simplify the process of drawing track infrastructure, several options for def
   [
     #cetz.canvas({
       import cetz.draw: *
-      import railtoolkit-trackschematics.draw: *
+      import railtoolkit-trackschematics.generic: *
 
       hide(track((0, 0), (1, 0)))
 
@@ -212,7 +212,7 @@ The library keeps the two apart, because standards draw the same railway in diff
 The symbols come in sets.
 The set is chosen with the line that imports the elements, for example `import railtoolkit-trackschematics.generic: *`.
 Nothing else in a track schematic depends on the set, so another set changes how it looks, not what it shows.
-The examples in this manual import `draw`, which is another name for `generic`.
+The examples in this manual import `generic`.
 
 Each section of this chapter shows one set, its symbols and the styles they take.
 

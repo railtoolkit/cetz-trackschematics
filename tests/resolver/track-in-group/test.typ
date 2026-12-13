@@ -12,7 +12,7 @@
 // Long form, also with decimals: (name: "a", anchor: 3.5)
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   // Without a group
   track((0, 0), (east: 3), (north-east: 2), (east: 2), name: "a")

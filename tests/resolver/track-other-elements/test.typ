@@ -27,7 +27,7 @@
 // A track that runs east, bends north-east and runs east again, 7 steps long
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((0, 0), (east: 3), (north-east: 2), (east: 2), name: "tr-1")
 
@@ -98,7 +98,7 @@
 // the track, whichever way it runs, also on the diagonals.
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   let directions = (
     east: (1, 0),
@@ -144,7 +144,7 @@
 // point of the canvas.
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   group(name: "moved", {
     translate((0, -1.5))

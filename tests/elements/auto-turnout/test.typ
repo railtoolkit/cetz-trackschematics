@@ -40,7 +40,7 @@
             (
               cetz.canvas({
                 import cetz.draw: *
-                import railtoolkit-trackschematics.draw: *
+                import railtoolkit-trackschematics.generic: *
 
                 // For correct centering of the turnout
                 rect((-1, -1), (1, 1), stroke: none)
@@ -78,7 +78,7 @@
             (
               cetz.canvas({
                 import cetz.draw: *
-                import railtoolkit-trackschematics.draw: *
+                import railtoolkit-trackschematics.generic: *
 
                 // For correct centering of the turnout
                 rect((-1, -1), (1, 1), stroke: none)
@@ -115,7 +115,7 @@
               (
                 cetz.canvas({
                   import cetz.draw: *
-                  import railtoolkit-trackschematics.draw: *
+                  import railtoolkit-trackschematics.generic: *
 
                   // For correct centering of the turnout
                   rect((-1, -1), (1, 1), stroke: none)

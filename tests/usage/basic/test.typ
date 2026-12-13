@@ -7,7 +7,7 @@
 #import "/tests/util.typ": cetz
 
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((), (east: 6), name: "tr-1")
 

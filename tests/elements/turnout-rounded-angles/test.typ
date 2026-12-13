@@ -19,7 +19,7 @@
 // checkerboard are strict, the others are not.
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   let rows = (
     (direction: "north-east", branch: "east", starts: ((0.3, 0.6), (7.2, 0.3), (14.1, 0.1), (21.5, 0.5))),
@@ -44,7 +44,7 @@
 // A symmetric turnout, whose two legs on the diagonals both start at the center
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   for (c, start) in ((0.3, 0.6), (7.7, 0.3), (14.1, 0.1)).enumerate() {
     let name = str(c)

@@ -15,7 +15,7 @@ Typst package for drawing track schematics based on [CeTZ](https://cetz-package.
 #import "@preview/cetz:0.5.2"
 
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((), (east: 6), name: "tr-1")
 

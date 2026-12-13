@@ -60,7 +60,7 @@
 
         cetz.canvas({
           import cetz.draw: *
-          import railtoolkit-trackschematics.draw: *
+          import railtoolkit-trackschematics.generic: *
 
           let legs = if order == "tracks reversed" { want.legs.rev() } else { want.legs }
           let track-of(angle) = "tr-" + str(legs.position(leg => leg == angle))

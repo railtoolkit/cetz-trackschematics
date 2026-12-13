@@ -16,7 +16,7 @@
 // does not know the tracks in the group.
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   // Row 1, from a group to outside
   track((0, 0), (east: 6), name: "o1")

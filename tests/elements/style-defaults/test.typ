@@ -12,7 +12,7 @@
 // Sets the styles `user` (or none), draws the element twice and checks its styles with `check`
 #let check-styles(name, user, check) = cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   // The element number `i`, drawn above the one before
   let elements = (
@@ -79,7 +79,7 @@
 // for the turnout that is drawn with it
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   set-style(turnout: (fill: red))
   track((0, 0), (east: 4), name: "tr")

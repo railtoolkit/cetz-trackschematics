@@ -14,9 +14,8 @@
 
 #let generic = railtoolkit-trackschematics.generic
 
-// The package exports the model and the sets, and nothing else; draw is generic
-#assert.eq(dictionary(railtoolkit-trackschematics).keys().sorted(), ("draw", "generic", "model"))
-#assert.eq(railtoolkit-trackschematics.draw, generic)
+// The package exports the model and the sets, and nothing else
+#assert.eq(dictionary(railtoolkit-trackschematics).keys().sorted(), ("generic", "model"))
 
 // Every set has exactly the elements of generic, and only the turnout differs
 #let elements = dictionary(generic).keys().sorted()

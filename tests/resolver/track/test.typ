@@ -5,7 +5,7 @@
 
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((0, 0), (3, 0), name: "Tr1")
 
@@ -20,7 +20,7 @@
 
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((0, 0), (0, 3), name: "Tr1")
 
@@ -35,7 +35,7 @@
 
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((0, 0), (3, 3), name: "Tr1")
 
@@ -51,7 +51,7 @@
 
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((0, 0), (1, 0), (2, 1), (3, 1), name: "Tr1")
 
@@ -65,7 +65,7 @@
 
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((0, 0), (1, 0), (2, 1), (2, 2), name: "Tr1")
 
