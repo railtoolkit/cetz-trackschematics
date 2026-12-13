@@ -46,12 +46,6 @@
 
 #let loop-index(index, items) = calc.rem-euclid(index, items.len())
 
-// The point on the edge of the square with the half-width `size` around the center,
-// in the direction of the angle `a`, as a polar coordinate (angle, length). On a
-// diagonal the length is `size` times sqrt(2). It changes smoothly with the angle, so
-// noise in the angle needs no rounding.
-#let point-on-leg(a, size) = (a, size / calc.max(calc.abs(calc.cos(a)), calc.abs(calc.sin(a))))
-
 // True if `gaps` and `pattern` are the same sequence around a circle: they may
 // start at another element and may run in the other direction.
 #let same-cyclic-sequence(gaps, pattern) = {

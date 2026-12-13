@@ -3,7 +3,8 @@
 
 // The default styles of an element are added to the styles that the user has set for it
 // before its first use: what the user has set stays, what is missing is added, at every
-// depth. The styles are the same when the element is used again.
+// depth. The styles are the same when the element is used again. A turnout is not one of
+// them: its defaults belong to its symbol, see turnout-styles.
 
 #let thickness(stroke) = stroke.at("thickness", default: none)
 #let paint(stroke) = stroke.at("paint", default: none)
@@ -16,10 +17,6 @@
   // The element number `i`, drawn above the one before
   let elements = (
     track: i => track((0, i), (east: 4)),
-    turnout: i => {
-      track((0, i), (east: 4), name: "tr-" + str(i))
-      turnout("tr-" + str(i) + ".2")
-    },
     buffer-stop: i => {
       track((0, i), (east: 4))
       buffer-stop((4, i))
@@ -68,27 +65,6 @@
 #check-styles("track", (track: (stroke: 3pt, main: (stroke: 5pt))), s => {
   assert.eq(thickness(s.stroke), 3pt)
   assert.eq(thickness(s.main.stroke), 5pt)
-})
-
-// Defaults of turnout: filled like the stroke of the plan (auto), no stroke
-#check-styles("turnout", none, s => {
-  assert.eq(s.fill, auto)
-  assert.eq(s.stroke, none)
-})
-
-#check-styles("turnout", (turnout: (fill: red)), s => {
-  assert.eq(s.fill, red)
-  assert.eq(s.stroke, none)
-})
-
-#check-styles("turnout", (turnout: (stroke: blue)), s => {
-  assert.eq(s.fill, auto)
-  assert.eq(paint(s.stroke), blue)
-})
-
-#check-styles("turnout", (turnout: (fill: red, stroke: blue)), s => {
-  assert.eq(s.fill, red)
-  assert.eq(paint(s.stroke), blue)
 })
 
 // Defaults of buffer-stop: stroke 1.25pt

@@ -1,14 +1,15 @@
 // What this file is for
 //
 // draw.typ holds the elements that the user draws, with their documentation, their
-// parameters and their symbols. It is the place to add further symbols and aliases that
-// refer to them.
+// parameters and their symbols, except the symbol of a turnout, which is in
+// src/symbols/generic/turnout.typ. It is the place to add further elements and aliases
+// that refer to them.
 //
 // The draw function of an element only draws what it is given, together with the styles
 // for it. The type in types.typ places and turns it. Finding out what to draw, matching
 // and rounding angles, keeping track of the elements and other calculations are done in
-// types.typ and utils/, not here. What stays here is how a symbol looks: its shape and
-// its size.
+// types.typ and utils/, not here or in src/symbols/. What stays here and there is how a
+// symbol looks: its shape and its size.
 //
 // Documenting an element
 //
@@ -47,7 +48,7 @@
 // written with three slashes, so this header uses two to stay out of it.
 
 #import "/src/types.typ": cetz, end-of-track-type, set-style-to, track-type, turnout-type
-#import "/src/utils/turnouts.typ": point-on-leg
+#import "/src/symbols/generic/turnout.typ": turnout as triangle
 
 /// Draws a buffer stop
 ///
@@ -282,18 +283,12 @@
 /// A turnout sees the tracks of its own group and the tracks drawn before the group, but not the tracks of other groups.
 /// So a turnout outside a group misses the legs of the tracks inside it.
 ///
+/// How a turnout looks is up to its symbol, by default the triangle of `generic` (see the chapter "Symbols").
+///
 #let turnout(
   /// Positional coordinate to draw the turnout.
   /// -> coordinate
   point,
-
-  /// How to fill the turnout.
-  /// -> auto | none | color | gradient | tiling
-  fill: auto,
-
-  /// How to stroke the turnout. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for more details.
-  /// -> auto | none | length | color | gradient | stroke | tiling | dictionary
-  stroke: auto,
 
   /// Anchor name.
   /// -> none | str
@@ -311,19 +306,11 @@
   /// Otherwise it is the leg that runs straight through the turnout, and if both or neither do, the leg of the track that was drawn first.
   /// -> auto | str | array
   preferred: auto,
-) = {
-  let type-def = (
-    name: "turnout",
-    default-styles: (fill: auto, stroke: none),
-    // A triangle in every short gap, from the center to a point on each of its two legs
-    draw: (turnout, ..styles) => {
-      let size = 0.4
-      for gap in turnout.short-gaps {
-        let (leg1, leg2) = gap.legs
-        cetz.draw.line((0, 0), point-on-leg(leg1.angle, size), point-on-leg(leg2.angle, size), ..styles)
-      }
-    },
-  )
 
-  turnout-type(type-def, point, fill: fill, stroke: stroke, name: name, strict: strict, preferred: preferred)
+  /// Styles for the symbol, as named arguments, for example `fill: red`. They take precedence over `set-style(turnout: ...)`.
+  /// A style that the symbol does not have is ignored.
+  /// -> any
+  ..styles,
+) = {
+  turnout-type((name: "turnout", ..triangle), point, name: name, strict: strict, preferred: preferred, ..styles)
 }

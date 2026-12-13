@@ -33,12 +33,16 @@
   })
 }
 
-#let resolve-styles(ctx, styles, root) = {
-  styles = cetz.styles.resolve(ctx.style, merge: styles, root: root)
+// The styles of an element: the default styles of its symbol, below the styles that the
+// user has set for it, below its arguments. The defaults of a track and a buffer stop are
+// kept among the styles of the plan, see base-type, so they are not passed here.
+#let resolve-styles(ctx, styles, root, defaults: (:)) = {
+  let element-fill = ctx.style.at(root, default: (:)).at("fill", default: defaults.at("fill", default: none))
+  styles = cetz.styles.resolve(ctx.style, merge: styles, root: root, base: defaults)
 
-  // If fill is not specified (none) default to stroke paint
+  // If fill is not specified (auto) default to stroke paint
   // This implicates that fill=none on global level is always ignored for trackschematics
-  if "fill" in ctx.style.at(root) and ctx.style.at(root).fill == auto {
+  if element-fill == auto {
     if styles.fill == none and "paint" in ctx.style.stroke {
       styles.fill = ctx.style.stroke.paint
     }
@@ -182,9 +186,17 @@
 }
 
 #let turnout-type(type-def, point, name: none, strict: true, preferred: auto, ..args) = {
-  base-type(type-def)
+  init()
 
+  assert("name" in type-def.keys())
+  assert("default-styles" in type-def.keys())
   assert("draw" in type-def.keys())
+  assert(
+    args.pos().len() == 0,
+    message: element-to-string("turnout", point, name)
+      + "Only the coordinate is positional, the styles are named arguments, got "
+      + repr(args.pos()),
+  )
   assert(
     is-preferred-tracks(preferred),
     message: element-to-string("turnout", point, name)
@@ -195,7 +207,10 @@
   cetz.draw.get-ctx(ctx => {
     let center-raw = point
     let (ctx, center) = resolve-rounded(ctx, center-raw)
-    let styles = resolve-styles(ctx, args.named(), type-def.name)
+
+    // The symbol is given only the styles that it has defaults for, which are those that it reads
+    let styles = resolve-styles(ctx, args.named(), type-def.name, defaults: type-def.default-styles)
+    styles = type-def.default-styles.keys().map(key => (key, styles.at(key))).to-dict()
 
     assert(
       ctx.trackschematics.turnouts.find(t => t.center == center) == none,

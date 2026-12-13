@@ -202,3 +202,28 @@ track((0, 1), (east: 1), (south-east: "tr-1"))
     show-example: (..args) => block(breakable: false, (style.show-example)(..args)),
   ),
 )
+
+= Symbols
+
+A turnout says where it is and which tracks it connects. Its symbol says how it looks and which styles it takes.
+By default a turnout is drawn with the symbol of `generic`.
+
+== generic
+
+#tidy.show-module(
+  tidy.parse-module(
+    read("/src/symbols/generic/turnout.typ"),
+    name: "generic",
+    scope: (
+      cetz: cetz,
+      railtoolkit-trackschematics: railtoolkit-trackschematics,
+    ),
+  ),
+  first-heading-level: 2,
+  show-module-name: false,
+  show-outline: false,
+  style: (
+    ..style,
+    show-example: (..args) => block(breakable: false, (style.show-example)(..args)),
+  ),
+)

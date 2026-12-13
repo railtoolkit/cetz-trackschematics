@@ -1,4 +1,4 @@
-#import "/src/utils/turnouts.typ": point-on-leg
+#import "/src/symbols/generic/turnout.typ": point-on-leg
 
 // The point where a side of the triangle of a turnout ends is `size` away from the
 // center on a horizontal track. On a diagonal it is farther by sqrt(2), so that it
