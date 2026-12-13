@@ -1,6 +1,6 @@
 #import "/src/utils/init.typ": cetz, init, resolve-rounded, track-points-in-frame
 #import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, track-id
-#import "/src/utils/turnouts.typ": draw-finished-turnouts, is-preferred-tracks, link-track-to-turnouts, track-legs
+#import "/src/utils/turnouts.typ": could-still-match, is-preferred-tracks, no-pattern-message, track-legs, turnout-draw-data
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
 // Important so user can change default styles
@@ -92,6 +92,55 @@
 
   // pts are in the frame of the track, an anchor is a point of the canvas
   cetz.util.apply-transform(transform, pos-on-track(pts, name, float(position)))
+}
+
+/// Adds the legs of a new track with the id `id` to the turnouts that have been placed
+/// before it.
+#let link-track-to-turnouts(ctx, pts, id) = {
+  for (index, t) in ctx.trackschematics.turnouts.enumerate() {
+    let legs = track-legs(t.center, pts, id)
+
+    if legs.len() > 0 {
+      ctx.trackschematics.turnouts.at(index).legs += legs
+    }
+  }
+
+  ctx
+}
+
+#let draw-finished-turnouts(ctx) = {
+  for (index, t) in ctx.trackschematics.turnouts.enumerate() {
+    // Fewer legs than three is not a turnout (yet)
+    if t.legs.len() < 3 {
+      continue
+    }
+
+    // Look at every turnout once for the legs it has, not again after every later
+    // track or turnout. It is looked at again when legs have been added since.
+    if t.legs-checked == t.legs.len() {
+      continue
+    }
+
+    let angles = t.legs.map(leg => leg.first())
+    let turnout = turnout-draw-data(t.legs, preferred: t.at("preferred", default: auto))
+
+    // A track that is drawn later can still add the missing leg
+    if turnout == none and t.strict and not could-still-match(angles) {
+      assert(false, message: element-to-string("turnout", t.center-raw, t.name) + no-pattern-message(angles))
+    }
+
+    if turnout != none {
+      cetz.draw.scope({
+        cetz.draw.set-origin(t.center)
+        (t.draw)(turnout, ..t.styles)
+      })
+    }
+
+    cetz.draw.set-ctx(ctx => {
+      ctx.trackschematics.turnouts.at(index).legs-checked = t.legs.len()
+      ctx
+    })
+  }
 }
 
 #let track-type(type-def, points, name: none, ..args) = {

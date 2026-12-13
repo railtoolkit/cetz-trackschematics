@@ -4,7 +4,7 @@
 #import "/src/utils/turnouts.typ": turnout-patterns
 #import "/tests/util.typ": cetz
 
-// What the draw function of a turnout is given (see draw-finished-turnouts), for every
+// What the draw function of a turnout is given (see turnout-draw-data), for every
 // pattern turned by every multiple of 45° and mirrored, with the turnout drawn before or
 // after its tracks and the tracks in either order. It is called once with all legs. A
 // turnout drawn before its tracks may be called before that with some of the legs, and a
