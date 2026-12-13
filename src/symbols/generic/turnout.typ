@@ -23,7 +23,7 @@
 /// ```
 ///
 /// Styles:
-/// - `fill`: how to fill the triangle. The default `auto` is the color of the stroke of the plan.
+/// - `fill`: how to fill the triangle. The default `auto` takes the fill set for the canvas with `set-style`, and without one the color of the stroke of the canvas.
 /// - `stroke`: how to stroke the triangle, `none` by default. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
 #let turnout = (
   // The styles that the symbol reads, with their defaults

@@ -35,7 +35,7 @@
 
 // The styles of an element: the default styles of its symbol, below the styles that the
 // user has set for it, below its arguments. The defaults of a track and a buffer stop are
-// kept among the styles of the plan, see base-type, so they are not passed here.
+// kept among the styles of the canvas, see base-type, so they are not passed here.
 #let resolve-styles(ctx, styles, root, defaults: (:)) = {
   let element-fill = ctx.style.at(root, default: (:)).at("fill", default: defaults.at("fill", default: none))
   styles = cetz.styles.resolve(ctx.style, merge: styles, root: root, base: defaults)
@@ -249,7 +249,7 @@
           name: name,
           draw: type-def.draw,
           // Only a turnout that has preferred tracks keeps them: a field in every turnout
-          // makes a plan with many turnouts compile slower
+          // makes a track schematic with many turnouts compile slower
           ..if preferred != auto { (preferred: if type(preferred) == str { (preferred,) } else { preferred }) },
         ),
       )

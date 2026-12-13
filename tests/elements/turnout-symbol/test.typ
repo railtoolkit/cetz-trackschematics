@@ -3,7 +3,7 @@
 #import "/src/utils/turnouts.typ": is-symbol
 #import "/tests/util.typ": cetz
 
-// The parameter symbol of a turnout: the symbol that a plan gives draws the turnout, with
+// The parameter symbol of a turnout: the symbol given to it draws the turnout, with
 // the data that "Draw function" in the implementation manual describes and with the styles
 // that it reads. A style cannot choose the symbol.
 
@@ -65,8 +65,8 @@
   })
 }
 
-// A style that only the symbol has comes from its default, below what the plan sets for
-// the turnout, below the argument. Styles that it does not read are not given, so it can
+// A style that only the symbol has comes from its default, below what set-style sets
+// for the turnout, below the argument. Styles that it does not read are not given, so it can
 // take its styles as named parameters.
 #for (user, args, expected) in (
   ((:), (:), blue),

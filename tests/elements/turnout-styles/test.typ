@@ -5,7 +5,7 @@
 // The styles that the draw function of a turnout is given: the default styles of its symbol,
 // below what the user has set for the turnout with set-style, below the arguments of the
 // turnout. It is given only the styles that its symbol has defaults for, and the defaults of
-// another symbol have no effect on it. A fill of auto is the color of the stroke of the plan.
+// another symbol have no effect on it. A fill of auto is the fill of the canvas, or without one the color of its stroke.
 
 #let thickness(stroke) = stroke.at("thickness", default: none)
 #let paint(stroke) = stroke.at("paint", default: none)
@@ -21,11 +21,11 @@
   },
 )
 
-// The default styles of the triangle: filled like the stroke of the plan, no stroke
+// The default styles of the triangle: filled like the stroke of the canvas, no stroke
 #let triangle = (fill: auto, stroke: none)
 
 // Draws a simple turnout with a symbol with the defaults `defaults`, after setting the styles
-// `user` (or none) for the plan, which has a purple stroke, and checks the styles that the
+// `user` (or none) for the canvas, which has a purple stroke, and checks the styles that the
 // symbol is given with `check`. `args` are the arguments of the turnout.
 #let check-given(defaults, check, user: none, ..args) = cetz.canvas({
   import cetz.draw: *
@@ -44,7 +44,7 @@
   get-ctx(ctx => assert("called" in ctx.nodes, message: "the symbol was not drawn"))
 })
 
-// Only the defaults: the turnout is filled like the stroke of the plan and has no stroke
+// Only the defaults: the turnout is filled like the stroke of the canvas and has no stroke
 #check-given(triangle, styles => {
   assert.eq(styles.keys().sorted(), ("fill", "stroke"))
   assert.eq(styles.fill, purple)
@@ -67,7 +67,7 @@
   assert.eq(paint(styles.stroke), blue)
 })
 
-// What is set for the plan: a default of auto takes it, any other default wins over it
+// What is set for the canvas: a default of auto takes it, any other default wins over it
 #check-given(triangle, user: (fill: navy), styles => assert.eq(styles.fill, navy))
 
 #check-given((stroke: none), user: (stroke: blue), styles => {
@@ -86,13 +86,13 @@
   assert.eq(styles.stroke, none)
 })
 
-// A fill that is not auto stays, also none: only auto is the color of the stroke of the plan
+// A fill that is not auto stays, also none: only auto is the color of the stroke of the canvas
 #check-given((fill: yellow, stroke: none), styles => assert.eq(styles.fill, yellow))
 #check-given((fill: none, stroke: 1pt), styles => assert.eq(styles.fill, none))
 #check-given(triangle, user: (turnout: (fill: none)), styles => assert.eq(styles.fill, none))
 
 // Only the styles of the symbol: not those that are set for the turnout or given to it, and not
-// those that the plan has. A style of a stroke is no style of its own, see below.
+// those that the canvas has. A style of a stroke is no style of its own, see below.
 #check-given(triangle, user: (turnout: (dash: "dashed", radius: 2)), size: 2, styles => {
   assert.eq(styles.keys().sorted(), ("fill", "stroke"))
 })
@@ -161,7 +161,7 @@
 
 // The defaults of a symbol are those of the symbol that is drawn: after a turnout whose symbol
 // has the style extra, another has the defaults of its own and nothing of extra, whichever is
-// drawn first. Nothing of the defaults is left in the styles of the plan.
+// drawn first. Nothing of the defaults is left in the styles of the canvas.
 #for order in ((0, 1), (1, 0)) {
   let defaults = ((fill: red, extra: 1), (fill: green, width: 2pt))
 
@@ -180,7 +180,7 @@
 
     get-ctx(ctx => {
       assert.eq(ctx.nodes.keys().filter(key => key.starts-with("called-")).sorted(), ("called-0", "called-1"))
-      assert("turnout" not in ctx.style, message: "the defaults are in the styles of the plan")
+      assert("turnout" not in ctx.style, message: "the defaults are in the styles of the canvas")
     })
   })
 }

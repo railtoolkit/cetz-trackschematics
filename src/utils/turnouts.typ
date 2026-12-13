@@ -23,7 +23,7 @@
 /// `center`, each as `(angle, id)`. Looks at every segment, so a track that ends, bends
 /// or passes straight through the turnout is counted correctly: it gives one leg or
 /// two. A leg is a pair and not a dictionary, because dictionaries in the context make
-/// a plan with 240 turnouts compile 7.5 % slower.
+/// a track schematic with 240 turnouts compile 7.5 % slower.
 #let track-legs(center, pts, id) = {
   let legs = ()
 

@@ -10,7 +10,7 @@
   #text(size: 1.2em)[Implementation manual]
 
   For contributors \
-  The manual for drawing plans is `manual.pdf`
+  The manual for drawing track schematics is `manual.pdf`
 
   #v(1em)
 
@@ -384,7 +384,7 @@ Each short gap has three attributes:
 
 The legs of a short gap are the same dictionaries as in `legs`. A leg that bounds two short gaps, such as the through leg of a three-way turnout, appears in both.
 
-The styles passed to `draw` are exactly those listed in `default-styles`. An argument of `turnout` takes precedence over `set-style(turnout: ...)`, which takes precedence over the default. Other styles are not passed, so `draw` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole plan. A fill of `auto` without a plan-wide fill becomes the stroke color of the plan.
+The styles passed to `draw` are exactly those listed in `default-styles`. An argument of `turnout` takes precedence over `set-style(turnout: ...)`, which takes precedence over the default. Other styles are not passed, so `draw` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole canvas, for example with `set-style(fill: blue)`. A fill of `auto` without a fill for the whole canvas becomes the color of the stroke of the canvas.
 
 The turnout data is the interface between the library and the symbols. Future versions may add attributes, while renaming or removing one is a breaking change. A symbol should therefore read only the attributes it needs, and iterate over the short gaps instead of assuming a fixed number of them.
 
