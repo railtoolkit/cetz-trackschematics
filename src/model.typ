@@ -1,9 +1,11 @@
 // What this file is for
 //
-// draw.typ holds the elements that the user draws, with their documentation, their
-// parameters and their symbols, except the symbol of a turnout, which is in
-// src/symbols/generic/turnout.typ. It is the place to add further elements and aliases
-// that refer to them.
+// model.typ holds the elements that the user draws, with their documentation and their
+// parameters: what a plan is made of, where each element is and what it connects.
+// lib.typ exports it as draw. How an element looks is its symbol. The symbol of a
+// turnout is in src/symbols/generic/turnout.typ, those of the track and the buffer stop
+// are here with them. This file is the place to add further elements and aliases that
+// refer to them.
 //
 // The draw function of an element only draws what it is given, together with the styles
 // for it. The type in types.typ places and turns it. Finding out what to draw, matching

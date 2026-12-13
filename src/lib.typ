@@ -1,1 +1,1 @@
-#import "/src/draw.typ"
+#import "/src/model.typ" as draw

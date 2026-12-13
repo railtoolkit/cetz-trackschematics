@@ -7,7 +7,7 @@
 #show: setup.with(title: [RailToolKit track schematics])
 
 #let docs = tidy.parse-module(
-  read("/src/draw.typ"),
+  read("/src/model.typ"),
   name: "Drawing elements",
   require-all-parameters: true,
   scope: (
