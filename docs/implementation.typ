@@ -349,7 +349,7 @@ turnout("tr-2.1", symbol: bar, stroke: red)
 
 The library calls `draw` with the center of the turnout as the origin. The symbol is not rotated: all angles in the data are absolute, as in the previous sections. The symbol determines its own shape and size.
 
-This happens whenever the legs match one of the four gap sequences. If the turnout is placed before some of its tracks, `draw` may be called more than once: first with the legs available so far, then again when later tracks add legs. Anything drawn by an earlier call remains on the canvas.
+This happens whenever the legs match one of the four gap sequences. If the turnout is placed before some of its tracks, `draw` may be called more than once: first with the legs available so far, then again when later tracks add legs. Anything drawn by an earlier call remains on the canvas. Each call comes after the track that added the last legs, so the symbol lies on top of all tracks of its turnout and can cover a part of every leg.
 
 For the simple turnout from the section Legs, with `tr-1` running east and `tr-2` branching off to the north-east, `draw` receives:
 

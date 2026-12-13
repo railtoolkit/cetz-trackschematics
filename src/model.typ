@@ -277,10 +277,10 @@
 /// >>> })
 /// ```
 ///
-/// The turnout is drawn as soon as its legs form one of the layouts.
-/// If it is placed before its tracks, it is drawn with the legs it has so far and again when a later track adds a leg,
-/// so a three-way turnout may first be drawn as a simple turnout.
-/// Tracks that are drawn later lie on top of it.
+/// The turnout is drawn as soon as its legs form one of the layouts: when it is placed, or after the track that completes the layout.
+/// So it lies on top of its tracks.
+/// If a later track adds a leg, the turnout is drawn again, so a three-way turnout may first be drawn as a simple turnout.
+/// Other tracks that are drawn later lie on top of it.
 ///
 /// A turnout sees the tracks of its own group and the tracks drawn before the group, but not the tracks of other groups.
 /// So a turnout outside a group misses the legs of the tracks inside it.

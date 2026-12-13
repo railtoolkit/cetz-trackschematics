@@ -171,9 +171,11 @@
       ctx
     })
 
-    cetz.draw.get-ctx(ctx => draw-finished-turnouts(ctx))
-
     (type-def.draw)(pts, ..styles)
+
+    // The turnouts that this track completes are drawn after it, so that their symbols lie
+    // on top of it
+    cetz.draw.get-ctx(ctx => draw-finished-turnouts(ctx))
 
     // Positions on the track are anchors of the track
     if name != none {
