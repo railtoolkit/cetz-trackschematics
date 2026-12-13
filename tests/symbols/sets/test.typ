@@ -1,0 +1,124 @@
+#import "/src/lib.typ" as railtoolkit-trackschematics
+#import "/src/symbols/generic/turnout.typ": turnout as triangle
+#import "/tests/symbols/sets/bar.typ": turnout as bar
+#import "/tests/symbols/sets/dot.typ": turnout as dot
+#import "/tests/symbols/sets/dot-set.typ" as dot-set
+#import "/tests/symbols/sets/examples.typ": example
+#import "/tests/util.typ": cetz
+
+// A track schematic gets its symbols from the set that it imports the elements from. A set
+// has exactly the elements of generic and differs from it only in their symbols. dot-set is
+// a second set, built like generic, with dot as the turnout. dot and bar, and the track
+// schematics at the end, are the code of the examples in the manual and the implementation
+// manual.
+
+#let generic = railtoolkit-trackschematics.generic
+
+// The package exports the model and the sets, and nothing else; draw is generic
+#assert.eq(dictionary(railtoolkit-trackschematics).keys().sorted(), ("draw", "generic", "model"))
+#assert.eq(railtoolkit-trackschematics.draw, generic)
+
+// Every set has exactly the elements of generic, and only the turnout differs
+#let elements = dictionary(generic).keys().sorted()
+#assert.eq(elements, ("buffer-stop", "track", "turnout"))
+
+#for symbols in (generic, dot-set) {
+  assert.eq(dictionary(symbols).keys().sorted(), elements, message: repr(symbols))
+}
+
+#assert(dot-set.track == generic.track and dot-set.buffer-stop == generic.buffer-stop)
+#assert(dot-set.turnout != generic.turnout)
+
+// Draws a simple turnout with `turnout` and checks that it has the symbol `expected`
+#let check-symbol(turnout, expected, message) = cetz.canvas({
+  import cetz.draw: *
+  import generic: track
+
+  track((0, 0), (east: 4), name: "tr-1")
+  track("tr-1.2", (north-east: 1), (east: 1))
+  turnout("tr-1.2")
+
+  get-ctx(ctx => {
+    let turnouts = ctx.trackschematics.turnouts
+    assert.eq(turnouts.len(), 1, message: message)
+    assert(turnouts.first().draw == expected.draw, message: message)
+  })
+})
+
+// The turnout of a set draws with the symbol of the set, also for symbol: auto
+#check-symbol(generic.turnout, triangle, "generic")
+#check-symbol(generic.turnout.with(symbol: auto), triangle, "generic, auto")
+#check-symbol(dot-set.turnout, dot, "dot-set")
+#check-symbol(dot-set.turnout.with(symbol: auto), dot, "dot-set, auto")
+
+// A symbol given to the turnout of a set takes the place of the symbol of the set, and a
+// symbol in the call takes the place of one bound with with
+#check-symbol(generic.turnout.with(symbol: dot), dot, "generic with dot")
+#check-symbol(dot-set.turnout.with(symbol: triangle), triangle, "dot-set with triangle")
+#check-symbol(dot-set.turnout.with(symbol: bar), bar, "dot-set with bar")
+#check-symbol(generic.turnout.with(symbol: dot).with(symbol: bar), bar, "bound twice")
+
+// The turnout of the model belongs to no set: given a symbol, it draws with it
+#check-symbol(railtoolkit-trackschematics.model.turnout.with(symbol: dot), dot, "model with dot")
+#check-symbol(railtoolkit-trackschematics.model.turnout.with(symbol: bar), bar, "model with bar")
+
+// The same track schematic with the elements of another set changes only the symbol of the
+// turnout, and a second import line takes one element from another set
+#for (schematic-set, turnout-set, expected) in (
+  (generic, none, triangle),
+  (dot-set, none, dot),
+  (generic, dot-set, dot),
+  (dot-set, generic, triangle),
+) {
+  cetz.canvas({
+    import cetz.draw: *
+    import schematic-set: *
+    import (if turnout-set == none { schematic-set } else { turnout-set }): turnout
+
+    track((0, 0), (east: 4), name: "tr-1")
+    track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
+    turnout("tr-1.2")
+
+    get-ctx(ctx => {
+      let message = repr((schematic-set, turnout-set))
+      assert.eq(ctx.trackschematics.tracks.keys(), ("tr-1", "tr-2"), message: message)
+      assert(ctx.trackschematics.turnouts.first().draw == expected.draw, message: message)
+    })
+  })
+}
+
+// The example of the parameter symbol in the manual, as it is there: a turnout with
+// auto, the triangle, and one with dot, which is filled like the stroke of the canvas
+#cetz.canvas({
+  import cetz.draw: *
+  import generic: *
+
+  let schematic = example("/src/model.typ", "dot", prefix: "/// ").schematic
+  eval(schematic, mode: "code", scope: (track: track, turnout: turnout, dot: dot))
+
+  get-ctx(ctx => {
+    let (first, second) = ctx.trackschematics.turnouts
+    assert(first.draw == triangle.draw and second.draw == dot.draw)
+    assert.eq(second.styles, (fill: ctx.style.stroke.paint))
+  })
+})
+
+// The example of "Draw function" in the implementation manual, as it is there: bar with
+// its default stroke, and with a red one given to the turnout, on a simple and a three-way
+// turnout
+#cetz.canvas({
+  import cetz.draw: *
+  import generic: *
+
+  let schematic = example("/docs/implementation.typ", "bar").schematic
+  eval(schematic, mode: "code", scope: (track: track, turnout: turnout, bar: bar))
+
+  get-ctx(ctx => {
+    let (first, second) = ctx.trackschematics.turnouts
+    assert(first.draw == bar.draw and second.draw == bar.draw)
+    assert.eq((first.styles.keys(), second.styles.keys()), (("stroke",), ("stroke",)))
+    assert.eq(first.styles.stroke.thickness, 4pt)
+    assert.eq((second.styles.stroke.thickness, second.styles.stroke.paint), (4pt, red))
+    assert.eq((first.legs.len(), second.legs.len()), (3, 4))
+  })
+})

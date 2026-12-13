@@ -387,3 +387,41 @@ The legs of a short gap are the same dictionaries as in `legs`. A leg that bound
 The styles passed to `draw` are exactly those listed in `default-styles`. An argument of `turnout` takes precedence over `set-style(turnout: ...)`, which takes precedence over the default. Other styles are not passed, so `draw` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole plan. A fill of `auto` without a plan-wide fill becomes the stroke color of the plan.
 
 The turnout data is the interface between the library and the symbols. Future versions may add attributes, while renaming or removing one is a breaking change. A symbol should therefore read only the attributes it needs, and iterate over the short gaps instead of assuming a fixed number of them.
+
+= Sets of symbols
+
+A set of symbols gives the elements a common look, for example that of a standard. The set is chosen with the line that imports the elements:
+
+```typc
+import railtoolkit-trackschematics.generic: *
+```
+
+A second import line can take single elements from another set, because a later import takes precedence over an earlier one.
+
+== Structure
+
+Each set is a folder in `src/symbols/`, named after the set. It contains:
+
+/ Symbol files: One file per symbol, for example `turnout.typ`, with its documentation for tidy. A drawing helper that only this symbol needs is defined in the same file. A symbol file may export such helpers, so that they can be tested on their own.
+
+/ set.typ: The elements of the set, with its symbols bound to them, and nothing else.
+
+`lib.typ` exports the model as `model` and each set under its name, one line per set; `draw` is another name for `generic`. The user manual shows the documentation of the symbol files of each set listed in `symbol-sets` in `manual.typ`.
+
+Every set exports the elements `track`, `buffer-stop` and `turnout`, so that a track schematic written for one set also compiles with another. For an element without a symbol of its own, a set passes on the element of `generic`.
+
+A track schematic imports `set.typ` with `*`, so it must export nothing else. Typst exports every name of a module, including the names that it imports, and these could hide names of CeTZ in the track schematic. `set.typ` therefore binds the elements in a block, so that its imports stay inside. This is the set `generic`:
+
+// The binding, without the header comment of the file
+#let set-source = read("/src/symbols/generic/set.typ")
+#raw(set-source.slice(set-source.position("#let (")), lang: "typ", block: true)
+
+The turnout of a set draws with the symbol of the set when `symbol` is not given or is `auto`. Any other symbol given to it takes its place. The turnout of `model` belongs to no set, so it needs a symbol: without one it stops with an error.
+
+== Imports
+
+The imports keep the model and the symbols apart, and only `set.typ` brings them together.
+
+- A symbol file imports only `cetz` (from `utils/init.typ`), symbols of other sets, and helpers from `utils/` that work without the context of the canvas. It never imports `model.typ`, `types.typ` or `utils/turnouts.typ`, the logic of the turnout: everything a symbol needs to know about a turnout comes with the data that `draw` is given.
+- `set.typ` imports `model.typ`, the symbols of its set, and other sets.
+- `model.typ` imports no set and no symbol, so the model does not depend on any look.

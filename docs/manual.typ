@@ -205,25 +205,42 @@ track((0, 1), (east: 1), (south-east: "tr-1"))
 
 = Symbols
 
-A turnout says where it is and which tracks it connects. Its symbol says how it looks and which styles it takes.
-By default a turnout is drawn with the symbol of `generic`.
+A track schematic shows what the railway is made of: tracks, turnouts and buffer stops, where they are and how they connect.
+A symbol says how an element is drawn and which styles it takes.
+The library keeps the two apart, because standards draw the same railway in different ways.
 
-== generic
+The symbols come in sets.
+The set is chosen with the line that imports the elements, for example `import railtoolkit-trackschematics.generic: *`.
+Nothing else in a track schematic depends on the set, so another set changes how it looks, not what it shows.
+The examples in this manual import `draw`, which is another name for `generic`.
 
-#tidy.show-module(
-  tidy.parse-module(
-    read("/src/symbols/generic/turnout.typ"),
-    name: "generic",
-    scope: (
-      cetz: cetz,
-      railtoolkit-trackschematics: railtoolkit-trackschematics,
-    ),
-  ),
-  first-heading-level: 2,
-  show-module-name: false,
-  show-outline: false,
-  style: (
-    ..style,
-    show-example: (..args) => block(breakable: false, (style.show-example)(..args)),
-  ),
+Each section of this chapter shows one set, its symbols and the styles they take.
+
+// The sets of symbols, each with the files of its symbols. A new set is one line here.
+#let symbol-sets = (
+  generic: ("/src/symbols/generic/turnout.typ",),
 )
+
+#for (name, files) in symbol-sets {
+  heading(level: 2, name)
+
+  for file in files {
+    tidy.show-module(
+      tidy.parse-module(
+        read(file),
+        name: name,
+        scope: (
+          cetz: cetz,
+          railtoolkit-trackschematics: railtoolkit-trackschematics,
+        ),
+      ),
+      first-heading-level: 2,
+      show-module-name: false,
+      show-outline: false,
+      style: (
+        ..style,
+        show-example: (..args) => block(breakable: false, (style.show-example)(..args)),
+      ),
+    )
+  }
+}

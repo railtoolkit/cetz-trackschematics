@@ -1,17 +1,16 @@
 // What this file is for
 //
-// model.typ holds the elements that the user draws, with their documentation and their
-// parameters: what a plan is made of, where each element is and what it connects.
-// lib.typ exports it as draw. How an element looks is its symbol. A turnout is given
-// its symbol, by default the one in src/symbols/generic/turnout.typ. The symbols of the
-// track and the buffer stop are here with them. This file is the place to add further
-// elements and aliases that refer to them.
+// model.typ holds the elements that a track schematic is made of, such as tracks and
+// turnouts. An element says where it is and what it connects. This file gives each
+// element its parameters, their documentation and the checks of its arguments. New
+// elements, and aliases that refer to them, are added here.
 //
-// The draw function of an element only draws what it is given, together with the styles
-// for it. The type in types.typ places and turns it. Finding out what to draw, matching
-// and rounding angles, keeping track of the elements and other calculations are done in
-// types.typ and utils/, not here or in src/symbols/. What stays here and there is how a
-// symbol looks: its shape and its size.
+// How an element looks is up to its symbol, which belongs in src/symbols/. A symbol
+// only draws what it is given. Working out what to draw is done elsewhere: types.typ
+// puts an element into the canvas (the context, names and anchors, styles, and when it
+// is drawn), and utils/ holds the calculations, such as angles and positions on a
+// track. A track schematic imports the elements from a set of symbols, which binds its
+// symbols to them.
 //
 // Documenting an element
 //
@@ -52,7 +51,6 @@
 #import "/src/types.typ": cetz, end-of-track-type, set-style-to, track-type, turnout-type
 #import "/src/utils/error.typ": element-to-string
 #import "/src/utils/turnouts.typ": is-symbol
-#import "/src/symbols/generic/turnout.typ": turnout as triangle
 
 /// Draws a buffer stop
 ///
@@ -287,7 +285,7 @@
 /// A turnout sees the tracks of its own group and the tracks drawn before the group, but not the tracks of other groups.
 /// So a turnout outside a group misses the legs of the tracks inside it.
 ///
-/// How a turnout looks is up to its symbol: by default the triangle of `generic` (see the chapter "Symbols"), or the one given with the parameter `symbol`.
+/// How a turnout looks is up to its symbol: the one of the set that it is imported from (see the chapter "Symbols"), or the one given with the parameter `symbol`.
 ///
 #let turnout(
   /// Positional coordinate to draw the turnout.
@@ -312,14 +310,14 @@
   preferred: auto,
 
   /// The symbol that draws the turnout.
-  /// With `auto`, the default, the turnout is drawn with the triangle of `generic`.
-  /// Another symbol draws this turnout in place of the triangle, and the turnout then takes the styles of that symbol.
+  /// With `auto`, the default, the turnout is drawn with the symbol of the set that it is imported from: after `import railtoolkit-trackschematics.generic: *` with the triangle of `generic` (see the chapter "Symbols").
+  /// Another symbol draws this turnout in place of it, and the turnout then takes the styles of that symbol.
   ///
   /// ```examplec
   /// >>> cetz.canvas({
   /// >>> import railtoolkit-trackschematics.draw: *
   /// >>> import cetz.draw: circle
-  /// // symbol: auto, the triangle
+  /// // symbol: auto, the triangle of generic
   /// track((0, 0), (east: 3), name: "tr-1")
   /// turnout("tr-1.1")
   /// track((), (north-east: 1), (east: 1))
@@ -347,7 +345,11 @@
   /// -> any
   ..styles,
 ) = {
-  let symbol = if symbol == auto { triangle } else { symbol }
+  assert(
+    symbol != auto,
+    message: element-to-string("turnout", point, name)
+      + "This turnout belongs to no set of symbols and has no symbol of its own. Import the elements from a set, for example with import railtoolkit-trackschematics.generic: *, or give the turnout a symbol.",
+  )
 
   assert(
     is-symbol(symbol),
