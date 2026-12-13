@@ -229,67 +229,58 @@
 }
 
 
-/// Draws a turnout.
+/// Draws a turnout where tracks meet.
 ///
-/// Connecting tracks are automatically detected and a turnout is drawn as soon as the turnout is connected on all three sides.
-/// The tracks at the turnout give its legs. A leg is the part of a track that leads away from the turnout:
-/// a track that ends or starts at the turnout gives one leg, a track that runs through or bends at it gives two.
-/// The tracks can be drawn before or after the turnout, in any order.
+/// A turnout is placed at a point, and the tracks that meet there are its legs:
+/// a track that ends or starts there gives one leg, a track that runs through or bends there gives two.
 /// Two tracks on top of each other count twice.
-/// The symbol is automatically placed in the correct orientation.
+/// The tracks can be drawn before or after the turnout, in any order.
 ///
-/// Turnouts are only drawn if the legs match one of these angle patterns:
+/// The legs have to form one of four layouts, turned in steps of 45°:
 ///
-/// - simple turnout: straight + 45° diverging branch
-/// - symmetric turnout: two 45° diverging branches
-/// - three-way turnout: straight + a 45° diverging branch on each side
-/// - slip: two straight tracks crossing at 45°
+/// - simple turnout: a straight track and a leg that diverges at 45°
+/// - symmetric turnout: two legs that diverge at 45° to either side
+/// - three-way turnout: a straight track and a leg that diverges at 45° to each side
+/// - slip: two straight tracks that cross at 45°
 ///
 /// ```examplec
 /// >>> cetz.canvas({
 /// >>> import railtoolkit-trackschematics.draw: *
-/// track((), (east: 3), name: "tr-1")
+/// // Simple turnout
+/// track((0, 0), (east: 3), name: "tr-1")
 /// turnout("tr-1.1")
 /// track((), (north-east: 1), (east: 1))
 ///
-/// track(
-///   (4,0), (east:1), (north-east:1), (east:1),
-///   name: "tr-2"
-/// )
-/// turnout("tr-2.1")
-/// track((), (south-east: 1), (east:1))
+/// // Symmetric turnout
+/// turnout((5, 0), name: "to-1")
+/// track((4, 0), "to-1", (north-east: 1))
+/// track("to-1", (south-east: 1))
 /// >>> })
 /// ```
-///
-/// #block(sticky: true)[Three way switches are supported]
 ///
 /// ```examplec
 /// >>> cetz.canvas({
 /// >>> import railtoolkit-trackschematics.draw: *
-/// track((), (east: 4), name: "tr-1")
+/// // Three-way turnout
+/// track((0, 0), (east: 3), name: "tr-1")
 /// turnout("tr-1.1", name: "to-1")
-/// track("to-1", (south-east: 1), (east: 2))
-/// track("to-1", (north-east: 1), (east: 2))
+/// track("to-1", (north-east: 1), (east: 1))
+/// track("to-1", (south-east: 1), (east: 1))
+///
+/// // Slip
+/// track((4, 0), (east: 3), name: "tr-2")
+/// track((4, -1), (north-east: 2), (east: 1))
+/// turnout("tr-2.1")
 /// >>> })
 /// ```
 ///
-/// #block(sticky: true)[With four connections the switch converts to a slip switch]
+/// The turnout is drawn as soon as its legs form one of the layouts.
+/// If it is placed before its tracks, it is drawn with the legs it has so far and again when a later track adds a leg,
+/// so a three-way turnout may first be drawn as a simple turnout.
+/// Tracks that are drawn later lie on top of it.
 ///
-/// ```examplec
-/// >>> cetz.canvas({
-/// >>> import railtoolkit-trackschematics.draw: *
-/// track((), (east: 8), name: "tr-1")
-/// track((0,-1), (east:1), (north-east: 2), (east: 5))
-/// turnout("tr-1.2")
-/// >>> })
-/// ```
-///
-/// A turnout with fewer than three legs is not drawn, and no message is issued.
-/// A turnout whose legs match none of the supported patterns is an error, unless a track drawn later may still add a missing leg.
-/// With `strict: false`, the turnout is silently omitted.
-/// A turnout is drawn whenever its legs match one of the supported patterns. If placed before its tracks, it is drawn with the legs available at that point and drawn again whenever a later track adds a leg. Thus, a three-way turnout may initially be drawn as a simple turnout. Tracks drawn later are rendered on top of it.
-/// A turnout can detect the tracks in its own group and tracks drawn before that group, but not tracks in other groups.
-/// A turnout outside a group cannot detect tracks inside that group, so any legs contributed by those tracks are missing.
+/// A turnout sees the tracks of its own group and the tracks drawn before the group, but not the tracks of other groups.
+/// So a turnout outside a group misses the legs of the tracks inside it.
 ///
 #let turnout(
   /// Positional coordinate to draw the turnout.
@@ -308,18 +299,16 @@
   /// -> none | str
   name: none,
 
-  /// Raise an error if the legs of the turnout fit no turnout that can be drawn.
-  /// A turnout is only reported when no track that is drawn later can still add a
-  /// missing leg. With `false` such a turnout is left out without a message.
+  /// Raise an error if the legs of the turnout form none of the layouts and no track that is drawn later can still add a missing leg.
+  /// With `false` such a turnout is left out without a message.
+  /// A turnout with fewer than three legs is never an error, it is just not drawn.
   /// -> bool
   strict: true,
 
-  /// The track or tracks whose legs are preferred, specified by name.
-  /// Each pair of legs bounding a short gap has one preferred leg and one alternative leg. Symbols can use these roles to distinguish between the two legs.
-  /// If exactly one leg belongs to a track named in `preferred`, that leg is preferred.
-  /// Otherwise, the leg that continues straight through the turnout is preferred. If both or neither do, the leg belonging to the track drawn first is preferred.
-  /// If `preferred` is omitted, these rules determine the preferred leg of each pair.
-  /// See "Turnout symbol" in the implementation manual for the terminology.
+  /// The track or tracks whose legs are preferred, by name.
+  /// The two legs on either side of a short gap are a preferred and an alternative leg, which a symbol can tell apart (see "Turnout symbol" in the implementation manual).
+  /// The preferred one is the leg of a track named here, if exactly one of the two is.
+  /// Otherwise it is the leg that runs straight through the turnout, and if both or neither do, the leg of the track that was drawn first.
   /// -> auto | str | array
   preferred: auto,
 ) = {
