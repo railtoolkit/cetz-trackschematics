@@ -33,9 +33,9 @@
 
 = Turnout symbol
 
-A turnout symbol must be compatible with the track geometry detected by the library. This chapter introduces the terminology used to describe it: the center, the legs, the gaps, the short gaps, and the roles.
+A turnout symbol must be compatible with the track geometry detected by the library. This chapter introduces the terminology used to describe it: the center, the legs, the gaps, the short gaps, and the roles. The last section, Draw function, describes what a symbol is and which data it receives.
 
-The figures show only the track geometry; the symbols of the turnouts are omitted.
+Except in the last section, the figures show only the track geometry; the turnout symbols are omitted.
 
 == Legs
 
@@ -290,7 +290,6 @@ turnout("tr-1.2")
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
 
-/ Slip with bending tracks: Both tracks bend at the center, so each leg has an opposite leg on the other track. All legs still count as through legs. Therefore, the leg belonging to the track drawn later (`tr-2`) is the alternative leg in each short gap.
 
 #example(```typc
 track(
@@ -316,4 +315,75 @@ turnout("tr-1.2")
 >>>content((4, 0), text(size: 6pt)[tr-2], anchor: "west", padding: .1)
 >>>circle((2, 0), radius: .15, fill: orange, stroke: none)
 ```)
-]
+
+== Draw function
+
+A symbol defines how a turnout is drawn. It is a dictionary with two entries:
+
+/ default-styles: The styles that the symbol uses, with their default values. A style without a meaningful default is set to `auto` or `none`.
+
+/ draw: The function that draws the symbol. It receives the turnout data as its first argument and the styles as named arguments.
+
+A symbol is passed to `turnout` with the parameter `symbol`. The following symbol draws a bar along the alternative leg of each short gap:
+
+#example(```typc
+let bar = (
+  default-styles: (stroke: 4pt),
+  draw: (turnout, ..styles) => {
+    for gap in turnout.short-gaps {
+      let angle = gap.alternative.angle
+      line((0, 0), (angle, .7), ..styles)
+    }
+  },
+)
+
+track((), (east: 4), name: "tr-1")
+track("tr-1.1", (north-east: 1), (east: 2))
+turnout("tr-1.1", symbol: bar)
+
+track((5, 0), (east: 4), name: "tr-2")
+track("tr-2.1", (north-east: 1), (east: 2))
+track("tr-2.1", (south-east: 1), (east: 2))
+turnout("tr-2.1", symbol: bar, stroke: red)
+```)
+
+The library calls `draw` with the center of the turnout as the origin. The symbol is not rotated: all angles in the data are absolute, as in the previous sections. The symbol determines its own shape and size.
+
+This happens whenever the legs match one of the four gap sequences. If the turnout is placed before some of its tracks, `draw` may be called more than once: first with the legs available so far, then again when later tracks add legs. Anything drawn by an earlier call remains on the canvas.
+
+For the simple turnout from the section Legs, with `tr-1` running east and `tr-2` branching off to the north-east, `draw` receives:
+
+```typc
+let (east, north-east, west) = (
+  (angle: 0deg, track: "tr-1", through: true, role: "preferred"),
+  (angle: 45deg, track: "tr-2", through: false, role: "alternative"),
+  (angle: 180deg, track: "tr-1", through: true, role: none),
+)
+(
+  legs: (east, north-east, west),
+  short-gaps: (
+    (legs: (east, north-east), preferred: east, alternative: north-east),
+  ),
+)
+```
+
+/ legs: All legs of the turnout, sorted by angle.
+
+/ short-gaps: All short gaps of the turnout, sorted by the angle of their first leg.
+
+Each leg has four attributes:
+- `angle`: the direction of the leg, in the range [0°, 360°).
+- `track`: the name of its track, or `none` if the track has no name.
+- `through`: whether the leg is a through leg.
+- `role`: `"preferred"`, `"alternative"`, or `none` if the leg does not bound a short gap.
+
+Each short gap has three attributes:
+- `legs`: its two legs, in counterclockwise order.
+- `preferred`: its preferred leg.
+- `alternative`: its alternative leg.
+
+The legs of a short gap are the same dictionaries as in `legs`. A leg that bounds two short gaps, such as the through leg of a three-way turnout, appears in both.
+
+The styles passed to `draw` are exactly those listed in `default-styles`. An argument of `turnout` takes precedence over `set-style(turnout: ...)`, which takes precedence over the default. Other styles are not passed, so `draw` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole plan. A fill of `auto` without a plan-wide fill becomes the stroke color of the plan.
+
+The turnout data is the interface between the library and the symbols. Future versions may add attributes, while renaming or removing one is a breaking change. A symbol should therefore read only the attributes it needs, and iterate over the short gaps instead of assuming a fixed number of them.

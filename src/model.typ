@@ -2,10 +2,10 @@
 //
 // model.typ holds the elements that the user draws, with their documentation and their
 // parameters: what a plan is made of, where each element is and what it connects.
-// lib.typ exports it as draw. How an element looks is its symbol. The symbol of a
-// turnout is in src/symbols/generic/turnout.typ, those of the track and the buffer stop
-// are here with them. This file is the place to add further elements and aliases that
-// refer to them.
+// lib.typ exports it as draw. How an element looks is its symbol. A turnout is given
+// its symbol, by default the one in src/symbols/generic/turnout.typ. The symbols of the
+// track and the buffer stop are here with them. This file is the place to add further
+// elements and aliases that refer to them.
 //
 // The draw function of an element only draws what it is given, together with the styles
 // for it. The type in types.typ places and turns it. Finding out what to draw, matching
@@ -50,6 +50,8 @@
 // written with three slashes, so this header uses two to stay out of it.
 
 #import "/src/types.typ": cetz, end-of-track-type, set-style-to, track-type, turnout-type
+#import "/src/utils/error.typ": element-to-string
+#import "/src/utils/turnouts.typ": is-symbol
 #import "/src/symbols/generic/turnout.typ": turnout as triangle
 
 /// Draws a buffer stop
@@ -285,7 +287,7 @@
 /// A turnout sees the tracks of its own group and the tracks drawn before the group, but not the tracks of other groups.
 /// So a turnout outside a group misses the legs of the tracks inside it.
 ///
-/// How a turnout looks is up to its symbol, by default the triangle of `generic` (see the chapter "Symbols").
+/// How a turnout looks is up to its symbol: by default the triangle of `generic` (see the chapter "Symbols"), or the one given with the parameter `symbol`.
 ///
 #let turnout(
   /// Positional coordinate to draw the turnout.
@@ -309,10 +311,51 @@
   /// -> auto | str | array
   preferred: auto,
 
+  /// The symbol that draws the turnout.
+  /// With `auto`, the default, the turnout is drawn with the triangle of `generic`.
+  /// Another symbol draws this turnout in place of the triangle, and the turnout then takes the styles of that symbol.
+  ///
+  /// ```examplec
+  /// >>> cetz.canvas({
+  /// >>> import railtoolkit-trackschematics.draw: *
+  /// >>> import cetz.draw: circle
+  /// // symbol: auto, the triangle
+  /// track((0, 0), (east: 3), name: "tr-1")
+  /// turnout("tr-1.1")
+  /// track((), (north-east: 1), (east: 1))
+  ///
+  /// // A symbol that draws a dot
+  /// let dot = (
+  ///   default-styles: (fill: auto),
+  ///   draw: (turnout, ..styles) => {
+  ///     circle((0, 0), radius: .2, ..styles)
+  ///   },
+  /// )
+  /// track((4, 0), (east: 3), name: "tr-2")
+  /// turnout("tr-2.1", symbol: dot)
+  /// track((), (north-east: 1), (east: 1))
+  /// >>> })
+  /// ```
+  ///
+  /// A symbol is a dictionary with `default-styles`, the styles that it reads and their defaults, and `draw`, the function that draws it.
+  /// How to write one is described in "Draw function" in the implementation manual.
+  /// -> auto | dictionary
+  symbol: auto,
+
   /// Styles for the symbol, as named arguments, for example `fill: red`. They take precedence over `set-style(turnout: ...)`.
   /// A style that the symbol does not have is ignored.
   /// -> any
   ..styles,
 ) = {
-  turnout-type((name: "turnout", ..triangle), point, name: name, strict: strict, preferred: preferred, ..styles)
+  let symbol = if symbol == auto { triangle } else { symbol }
+
+  assert(
+    is-symbol(symbol),
+    message: element-to-string("turnout", point, name)
+      + "A symbol is a dictionary with default-styles, the styles that it reads and their defaults, and draw, the function that draws it, got "
+      + repr(symbol),
+  )
+
+  let type-def = (name: "turnout", default-styles: symbol.default-styles, draw: symbol.draw)
+  turnout-type(type-def, point, name: name, strict: strict, preferred: preferred, ..styles)
 }

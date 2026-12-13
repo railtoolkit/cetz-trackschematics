@@ -28,8 +28,8 @@
 #let turnout = (
   // The styles that the symbol reads, with their defaults
   default-styles: (fill: auto, stroke: none),
-  // Draws the symbol with the center as the origin, given the data of the turnout (see
-  // turnout-draw-data) and the styles
+  // Draws the symbol with the center as the origin, given the data of the turnout and the
+  // styles (see "Draw function" in the implementation manual)
   draw: (turnout, ..styles) => {
     let size = 0.4
     for gap in turnout.short-gaps {
