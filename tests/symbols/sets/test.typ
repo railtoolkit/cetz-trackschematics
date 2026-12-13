@@ -9,8 +9,8 @@
 // A track schematic gets its symbols from the set that it imports the elements from. A set
 // has exactly the elements of generic and differs from it only in their symbols. dot-set is
 // a second set, built like generic, with dot as the turnout. dot and bar, and the track
-// schematics at the end, are the code of the examples in the manual and the implementation
-// manual.
+// schematics and the set at the end, are the code of the examples in the manual and the
+// implementation manual.
 
 #let generic = railtoolkit-trackschematics.generic
 
@@ -118,6 +118,26 @@
     assert.eq((first.styles.keys(), second.styles.keys()), (("stroke",), ("stroke",)))
     assert.eq(first.styles.stroke.thickness, 4pt)
     assert.eq((second.styles.stroke.thickness, second.styles.stroke.paint), (4pt, red))
+    assert.eq((first.legs.len(), second.legs.len()), (3, 4))
+  })
+})
+
+// The example of set.typ in "Writing a set" in the implementation manual, as it is there:
+// a set built on the model and generic draws a simple and a three-way turnout with ring
+// and its default stroke, without the parameter symbol
+#cetz.canvas({
+  import cetz.draw: *
+  import generic: *
+
+  let (definition, schematic) = example("/docs/implementation.typ", "ring")
+  let ring = eval(definition + "\nring", mode: "code", scope: (cetz: cetz))
+  eval(schematic, mode: "code", scope: (railtoolkit-trackschematics: railtoolkit-trackschematics, ring: ring))
+
+  get-ctx(ctx => {
+    let (first, second) = ctx.trackschematics.turnouts
+    assert(first.draw == ring.draw and second.draw == ring.draw)
+    assert.eq((first.styles.keys(), second.styles.keys()), (("stroke",), ("stroke",)))
+    assert.eq((first.styles.stroke.thickness, second.styles.stroke.thickness), (1pt, 1pt))
     assert.eq((first.legs.len(), second.legs.len()), (3, 4))
   })
 })

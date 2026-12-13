@@ -214,6 +214,9 @@ The set is chosen with the line that imports the elements, for example `import r
 Nothing else in a track schematic depends on the set, so another set changes how it looks, not what it shows.
 The examples in this manual import `generic`.
 
+Sets for further standards are welcome in the package.
+The chapter "Writing a set" of the implementation manual shows how to add one.
+
 Each section of this chapter shows one set, its symbols and the styles they take.
 
 // The sets of symbols, each with the files of its symbols. A new set is one line here.

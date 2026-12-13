@@ -9,7 +9,7 @@
 
   #text(size: 1.2em)[Implementation manual]
 
-  For contributors \
+  For authors of symbols and contributors \
   The manual for drawing track schematics is `manual.pdf`
 
   #v(1em)
@@ -425,3 +425,55 @@ The imports keep the model and the symbols apart, and only `set.typ` brings them
 - A symbol file imports only `cetz` (from `utils/init.typ`), symbols of other sets, and helpers from `utils/` that work without the context of the canvas. It never imports `model.typ`, `types.typ` or `utils/turnouts.typ`, the logic of the turnout: everything a symbol needs to know about a turnout comes with the data that `draw` is given.
 - `set.typ` imports `model.typ`, the symbols of its set, and other sets.
 - `model.typ` imports no set and no symbol, so the model does not depend on any look.
+
+= Writing a set
+
+A set for a standard that no set covers yet is added to the package in five steps:
+
++ A folder `src/symbols/<set>/` with one file per symbol of its own, each with its documentation for tidy: what the symbol shows, for example after which standard, and its styles with their defaults.
++ `set.typ` in that folder, built as described below.
++ A line in `lib.typ` that exports the set under its name.
++ A test in `tests/symbols/<set>/` for each symbol, which calls its `draw` with turnout data written by hand, and the set in the test `symbols/sets`, which checks the elements that each set exports.
++ A line in `symbol-sets` in `manual.typ` with the set and its symbol files, so that the user manual shows them.
+
+== set.typ
+
+The `set.typ` of a new set is built like the one of `generic` (see Sets of symbols): its turnout draws with the symbol of the set when `symbol` is not given or is `auto`. An element without a symbol of its own comes from `generic`, so that it looks as in `generic`.
+
+The following example builds a set with the symbol `ring` for the turnout and draws with it. In place of the first import and the definition of `ring`, the block in `set.typ` imports `/src/model.typ`, `/src/symbols/generic/set.typ` as `generic`, and the symbol files of the set.
+
+#example(dir: ttb, ```typc
+// The set
+let (track, buffer-stop, turnout) = {
+  import railtoolkit-trackschematics: model, generic
+
+  let ring = (
+    default-styles: (stroke: 1pt),
+    draw: (turnout, ..styles) => {
+      cetz.draw.circle((0, 0), radius: .2, ..styles)
+    },
+  )
+
+  let turnout(..args) = {
+    let named = args.named()
+
+    if named.at("symbol", default: auto) == auto {
+      named.insert("symbol", ring)
+    }
+
+    model.turnout(..args.pos(), ..named)
+  }
+
+  (generic.track, generic.buffer-stop, turnout)
+}
+
+// A track schematic drawn with the set
+track((), (east: 4), name: "tr-1")
+track("tr-1.1", (north-east: 1), (east: 2))
+turnout("tr-1.1")
+
+track((5, 0), (east: 4), name: "tr-2")
+track("tr-2.1", (north-east: 1), (east: 2))
+track("tr-2.1", (south-east: 1), (east: 2))
+turnout("tr-2.1")
+```)

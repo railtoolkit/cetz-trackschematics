@@ -58,8 +58,9 @@
   c.fold(raw(""), (acc, code) => if type(code) == str { raw(acc.text + code) } else { raw(acc.text + code.text) })
 }
 
-// An example does not break across pages
-#let example(code) = block(breakable: false, tidy.show-example.show-example(
+// An example does not break across pages. options go to the layout of tidy, for example
+// dir: ttb puts a long example above its picture.
+#let example(code, ..options) = block(breakable: false, tidy.show-example.show-example(
   wrap-code(code),
   scope: (
     cetz: cetz,
@@ -68,4 +69,5 @@
   mode: "code",
   code-block: block.with(radius: 3pt, stroke: .5pt + luma(200)),
   preview-block: block.with(radius: 3pt, fill: rgb("#e4e5ea")),
+  ..options,
 ))
