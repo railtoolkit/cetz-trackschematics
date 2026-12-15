@@ -130,6 +130,8 @@ The roles are determined by applying the following rules in order. The first rul
 
 If neither or both legs belong to tracks named in `preferred`, the next rule determines their roles.
 
+A turnout is normally set to one leg. So in a three-way turnout, `preferred` can name the track of only one of the two diverging legs, and naming both is an error. A symbol never gets a three-way turnout with both diverging legs preferred.
+
 The order of these rules is part of the specification and can be relied upon by symbol implementations. Track geometry takes precedence over drawing order: a through leg is preferred over a diverging leg, even if the diverging leg belongs to the track drawn first. Only the `preferred` parameter takes precedence over geometry.
 
 The figures illustrate the roles for all four turnout types, with two examples also showing the effect of `preferred`. Preferred legs are shown in blue, alternative legs in green, and legs without a role remain black. Dashed arcs indicate the short gaps.

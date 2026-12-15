@@ -1,6 +1,9 @@
 #import "/src/utils/init.typ": cetz, init, resolve-rounded, track-points-in-frame
 #import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, track-id
-#import "/src/utils/turnouts.typ": could-still-match, is-preferred-tracks, no-pattern-message, track-legs, turnout-draw-data
+#import "/src/utils/turnouts.typ": (
+  could-still-match, is-preferred-tracks, no-pattern-message, track-legs, turnout-draw-data,
+  two-preferred-diverging-legs, two-preferred-message,
+)
 #import "/src/utils/error.typ": element-to-string
 // Change style to named element
 // Important so user can change default styles
@@ -134,6 +137,12 @@
     }
 
     if turnout != none {
+      let diverging = two-preferred-diverging-legs(turnout)
+
+      if diverging != none {
+        assert(false, message: element-to-string("turnout", t.center-raw, t.name) + two-preferred-message(diverging))
+      }
+
       cetz.draw.scope({
         cetz.draw.set-origin(t.center)
         (t.draw)(turnout, ..t.styles)

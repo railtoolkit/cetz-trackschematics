@@ -52,6 +52,9 @@
 #assert.eq(roles-of(simple, ("tr-2",)), (gap(45, 0),))
 #assert.eq(roles-of(symmetric, ("tr-3",)), (gap(315, 45),))
 #assert.eq(roles-of(slip, ("tr-2",)), (gap(45, 0), gap(225, 180)))
+
+// Also the tracks of both diverging legs of a three-way turnout. turnout stops with an
+// error for this (see turnout-two-preferred), but only after the roles are computed.
 #assert.eq(roles-of(three-way, ("tr-2", "tr-3")), (gap(45, 0), gap(315, 0)))
 
 // The through leg of a three-way turnout is preferred in both short gaps, so naming its track

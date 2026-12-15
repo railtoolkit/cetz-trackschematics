@@ -1,6 +1,6 @@
 #import "/src/utils/init.typ": cetz
 #import "/src/utils/track.typ": point-is-on-line, track-name
-#import "/src/utils/error.typ": degrees
+#import "/src/utils/error.typ": degrees, to-str
 
 // The terms of this file (center, leg, gap and short gap) are defined in the
 // implementation manual, in the chapter "Turnout symbol".
@@ -281,5 +281,30 @@
       preferred: leg-at(gap.preferred),
       alternative: leg-at(gap.alternative),
     )),
+  )
+}
+
+// The two diverging legs of a three-way turnout if preferred names the tracks of both,
+// else none. This is an error, because a turnout is normally set to one leg. `turnout` is
+// the data from turnout-draw-data.
+//
+// Both short gaps then have the through leg as their alternative leg. Only the two short
+// gaps of a three-way turnout share a leg, so no other layout gives two short gaps with
+// the same alternative leg.
+#let two-preferred-diverging-legs(turnout) = {
+  let gaps = turnout.short-gaps
+
+  if gaps.len() == 2 and gaps.first().alternative == gaps.last().alternative {
+    gaps.map(gap => gap.preferred)
+  }
+}
+
+// What to tell the user if preferred names the tracks of both diverging legs `legs` of a
+// three-way turnout, see two-preferred-diverging-legs
+#let two-preferred-message(legs) = {
+  (
+    "preferred names the tracks of both diverging legs: "
+      + to-str(legs.map(leg => leg.track).dedup())
+      + ". A turnout is normally set to one leg, so name the track of only one of them."
   )
 }

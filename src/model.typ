@@ -306,6 +306,7 @@
   /// The two legs on either side of a short gap are a preferred and an alternative leg, which a symbol can tell apart (see "Turnout symbol" in the implementation manual).
   /// The preferred one is the leg of a track named here, if exactly one of the two is.
   /// Otherwise it is the leg that runs straight through the turnout, and if both or neither do, the leg of the track that was drawn first.
+  /// A turnout is normally set to one leg, so in a three-way turnout name the track of only one of the two diverging legs: naming both is an error.
   /// -> auto | str | array
   preferred: auto,
 
