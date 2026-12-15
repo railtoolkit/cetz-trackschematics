@@ -213,6 +213,14 @@ The symbols come in sets.
 The set is chosen with the line that imports the elements, for example `import railtoolkit-trackschematics.generic: *`.
 Nothing else in a track schematic depends on the set, so another set changes how it looks, not what it shows.
 The examples in this manual import `generic`.
+To try another set, change `generic` in that line, for example to `open-turnout`.
+
+A second import line takes single elements from another set, because a later import takes precedence over an earlier one:
+
+```typc
+import railtoolkit-trackschematics.generic: *
+import railtoolkit-trackschematics.open-turnout: turnout
+```
 
 Sets for further standards are welcome in the package.
 The chapter "Writing a set" of the implementation manual shows how to add one.
@@ -222,6 +230,7 @@ Each section of this chapter shows one set, its symbols and the styles they take
 // The sets of symbols, each with the files of its symbols. A new set is one line here.
 #let symbol-sets = (
   generic: ("/src/symbols/generic/turnout.typ",),
+  open-turnout: ("/src/symbols/open-turnout/turnout.typ",),
 )
 
 #for (name, files) in symbol-sets {

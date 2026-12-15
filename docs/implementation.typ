@@ -428,7 +428,7 @@ The imports keep the model and the symbols apart, and only `set.typ` brings them
 
 = Writing a set
 
-A set for a standard that no set covers yet is added to the package in five steps:
+A set for a standard that no set covers yet is added to the package in five steps. The set `open-turnout` is an example of each of them:
 
 + A folder `src/symbols/<set>/` with one file per symbol of its own, each with its documentation for tidy: what the symbol shows, for example after which standard, and its styles with their defaults.
 + `set.typ` in that folder, built as described below.
