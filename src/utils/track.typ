@@ -44,8 +44,8 @@
 // The name of the track with the id `id`, none if the track has none
 #let track-name(id) = if id.starts-with("unnamed.") { none } else { id }
 
-/// Position `pos` on the track `name`, which is given by its points.
-/// Takes the points instead of the context, so the caller decides where they come from.
+// Position `pos` on the track `name`, which is given by its points.
+// Takes the points instead of the context, so the caller decides where they come from.
 #let pos-on-track(points, name, pos) = {
   let c
 

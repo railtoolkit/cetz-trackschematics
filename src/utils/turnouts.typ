@@ -2,7 +2,7 @@
 #import "/src/utils/track.typ": point-is-on-line, track-name
 #import "/src/utils/error.typ": degrees, to-str
 
-// The terms of this file (center, leg, gap and short gap) are defined in the
+// The terms of this file (center, leg, gap, short gap, pattern and role) are defined in the
 // implementation manual, in the chapter "Turnout symbol".
 //
 // Everything here is computed from its arguments: nothing reads the context of the
@@ -19,11 +19,11 @@
   degrees * 1deg
 }
 
-/// The legs that a track (given by its points and its id) contributes to a turnout at
-/// `center`, each as `(angle, id)`. Looks at every segment, so a track that ends, bends
-/// or passes straight through the turnout is counted correctly: it gives one leg or
-/// two. A leg is a pair and not a dictionary, because dictionaries in the context make
-/// a track schematic with 240 turnouts compile 7.5 % slower.
+// The legs that a track (given by its points and its id) gives a turnout at `center`,
+// each as `(angle, id)`. Looks at every segment, so a track that ends, bends or passes
+// straight through the turnout gives one leg or two. A leg is a pair and not a
+// dictionary, because dictionaries in the context make a track schematic with 240
+// turnouts compile 7.5 % slower.
 #let track-legs(center, pts, id) = {
   let legs = ()
 
@@ -66,9 +66,8 @@
   false
 }
 
-// The turnouts that are drawn: the four sequences of gaps of the implementation manual.
-// `gaps` are the angles between each leg and the next one, going around. A turnout
-// matches in any rotation, and mirrored.
+// The four patterns of a turnout, each as its gaps going around the center. A turnout fits
+// a pattern in any rotation, and mirrored.
 #let turnout-patterns = (
   // Slip
   (gaps: (45deg, 135deg, 45deg, 135deg)),
@@ -85,7 +84,7 @@
 // given by the angles of the two legs on its sides, as a pair going counterclockwise.
 #let short-gaps-in-pattern(leg-angles, pattern-gaps) = {
   // The angles of the legs in their order around the turnout, so that every leg is
-  // followed by its neighbour. Only they are sorted: the gaps keep that order.
+  // followed by its neighbor. Only they are sorted: the gaps keep that order.
   let around = leg-angles.map(normalize-angle).sorted()
   let pattern-gaps = pattern-gaps.map(snap)
   let short = calc.min(..pattern-gaps)
@@ -177,7 +176,7 @@
   (
     "No turnout fits its legs at "
       + degrees(leg-angles.map(normalize-angle).sorted())
-      + ".\nGoing around the turnout, the angles between neighbouring legs have to be one of these, starting at any leg and in either direction:\n"
+      + ".\nGoing around the turnout, the angles between neighboring legs have to be one of these, starting at any leg and in either direction:\n"
       + turnout-patterns.map(pattern => "  " + degrees(pattern.gaps)).join("\n")
       + "\nA track that ends or starts at the turnout gives one leg, a track that runs through or bends at it gives two. Two tracks on top of each other count twice."
   )
@@ -204,7 +203,7 @@
 
 // The roles of the two legs of every short gap (pairs of angles, see
 // short-gaps-for-legs): `(preferred:, alternative:)` as angles. The first rule that
-// decides gives the preferred leg:
+// decides gives the preferred leg (see "Roles" in the implementation manual):
 //
 // 1. the leg of the tracks named in `preferred`, if the short gap has exactly one,
 // 2. the through leg, if the other leg is not one,
@@ -231,19 +230,13 @@
   (preferred: if alternative == a1 { a2 } else { a1 }, alternative: alternative)
 })
 
-// What the draw function of a turnout gets, or none if its legs fit no pattern: the legs
-// ordered by their angle as (angle:, track:, through:, role:), and every short gap as
-// (legs:, preferred:, alternative:), with its two legs, the one that comes first
-// counterclockwise first. track is the name of the track or none, through says whether a
-// leg lies opposite, and role is "alternative" for the alternative leg of a short gap,
-// "preferred" for any other leg of a short gap, and none for a leg in no short gap.
+// What the draw function of a turnout gets (see "Draw function" in the implementation
+// manual), or none if its legs fit no pattern. `legs` are the legs of the turnout as
+// (angle, id), in the order in which they were drawn, and `preferred` is auto or a list of
+// the names of the preferred tracks.
 //
-// `legs` are the legs of the turnout as (angle, id), in the order in which they were
-// drawn, and `preferred` is auto or a list of the names of the preferred tracks.
-//
-// Symbols that are not part of the package rely on this data, as "Draw function" in the
-// implementation manual describes it. An attribute can be added, but renaming or
-// removing one breaks them.
+// Symbols that are not part of the package rely on this data: an attribute can be added,
+// but renaming or removing one breaks them.
 #let turnout-draw-data(legs, preferred: auto) = {
   let short-gaps = short-gaps-for-legs(legs.map(leg => leg.first()))
 
@@ -281,7 +274,7 @@
 // the data from turnout-draw-data.
 //
 // Both short gaps then have the through leg as their alternative leg. Only the two short
-// gaps of a three-way turnout share a leg, so no other layout gives two short gaps with
+// gaps of a three-way turnout share a leg, so no other pattern gives two short gaps with
 // the same alternative leg.
 #let two-preferred-diverging-legs(turnout) = {
   let gaps = turnout.short-gaps

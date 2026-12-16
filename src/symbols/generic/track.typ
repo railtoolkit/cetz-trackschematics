@@ -18,7 +18,6 @@
 /// - `stroke`: how to stroke the line, `1pt` by default. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
 /// - `main`: the styles of a main track, the kind that a track has by default, `(stroke: 2pt)` by default.
 #let track = (
-  // The styles that the symbol reads, with their defaults
   default-styles: (stroke: 1pt, main: (stroke: 2pt)),
   // Draws the line through the points of the track, given the data of the track and the
   // styles (see "Track symbol" in the implementation manual)

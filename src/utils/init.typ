@@ -7,7 +7,7 @@
 
 #let round-point(point) = point.map(value => calc.round(value, digits: point-digits))
 
-/// Like `cetz.coordinate.resolve`, but the points are rounded to `point-digits`.
+// Like `cetz.coordinate.resolve`, but the points are rounded to `point-digits`.
 #let resolve-rounded(ctx, ..coordinates) = {
   let (ctx, ..points) = cetz.coordinate.resolve(ctx, ..coordinates)
 
@@ -41,7 +41,6 @@
       return
     }
 
-    // Add trackschematics dict to context
     cetz.draw.set-ctx(ctx => {
       ctx.insert("trackschematics", (
         turnouts: (),
@@ -54,7 +53,8 @@
     // Positions on a track, like "track.2", are not resolved here but by the anchors of
     // the track, see track-anchors
     cetz.draw.register-coordinate-resolver((ctx, c) => {
-      // Shortcut for drawing in cardinal directions
+      // A direction, such as (east: 2), or a direction up to a track, such as
+      // (east: "tr-1") (see "Coordinates" in the manual)
       if (type(c) == dictionary and c.keys().len() == 1) {
         let key = c.keys().at(0)
         let v = c.values().at(0)
@@ -104,7 +104,7 @@
               continue
             }
 
-            // Direction is respected
+            // Only an intersection ahead of the previous point, in the direction, counts
             if dir.at(0) != 0 {
               let diff = intersection.at(0) - point3.at(0)
               if diff == 0 {

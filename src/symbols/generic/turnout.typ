@@ -6,7 +6,7 @@
 // noise in the angle needs no rounding.
 #let point-on-leg(a, size) = (a, size / calc.max(calc.abs(calc.cos(a)), calc.abs(calc.sin(a))))
 
-/// The triangle: a filled triangle in each of the narrowest angles between neighbouring legs of the turnout.
+/// The triangle: a filled triangle in each of the narrowest angles between neighboring legs of the turnout.
 /// It shows all legs alike, so `preferred` does not change it.
 ///
 /// ```examplec
@@ -26,7 +26,6 @@
 /// - `fill`: how to fill the triangle. The default `auto` takes the fill set for the canvas with `set-style`, and without one the color of the stroke of the canvas.
 /// - `stroke`: how to stroke the triangle, `none` by default. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
 #let turnout = (
-  // The styles that the symbol reads, with their defaults
   default-styles: (fill: auto, stroke: none),
   // Draws the symbol with the center as the origin, given the data of the turnout and the
   // styles (see "Draw function" in the implementation manual)

@@ -35,7 +35,7 @@
 
 How an element looks is up to its symbol. A symbol is a dictionary with two entries:
 
-/ default-styles: The styles that the symbol uses, with their default values. A style without a meaningful default is set to `auto` or `none`.
+/ default-styles: The styles that the symbol reads, with their default values. A style without a meaningful default is set to `auto` or `none`.
 
 / draw: The function that draws the element. It receives the data of the element as its first argument and the styles as named arguments.
 
@@ -43,18 +43,18 @@ An element draws with the symbol that its set binds to it (see Sets of symbols),
 
 The styles passed to `draw` are exactly those listed in `default-styles`. An argument of the element takes precedence over `set-style` for the element, for example `set-style(track: ...)`, which takes precedence over the default. Other styles are not passed, so `draw` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole canvas, for example with `set-style(fill: blue)`. A fill of `auto` without a fill for the whole canvas becomes the color of the stroke of the canvas.
 
-The data is the interface between the library and the symbols. Future versions may add attributes, while renaming or removing one is a breaking change. A symbol should therefore read only the attributes it needs.
+The data is the interface between the package and the symbols. Future versions may add attributes, while renaming or removing one is a breaking change. A symbol should therefore read only the attributes it needs.
 
 = Track symbol
 
-A track symbol draws how a track looks, for example as a line. Everything else about the track stays with the library, whatever the symbol draws:
+A track symbol draws how a track looks, for example as a line. Everything else about the track stays with the package, whatever the symbol draws:
 
 - The positions and anchors of the track, such as `"tr-1.2"` and `"tr-1.end"`, are those of a line through its points.
 - Its ends, such as a buffer stop, are drawn after the symbol, with a symbol of their own (see Track end symbol).
 - The turnouts that the track completes are drawn after it, so they lie on top of it.
 - The track counts for the size of the canvas, also where the symbol draws nothing.
 
-The library calls `draw` once for each track. The symbol draws in the frame of the track, at the points as they are given. The following symbol draws a track as a line with a ring at each of its points:
+The package calls `draw` once for each track. The symbol draws in the frame of the track, at the points as they are given. The following symbol draws a track as a line with a ring at each of its points:
 
 #example(```typc
 let marked = (
@@ -85,7 +85,7 @@ For the first of these tracks, `draw` receives:
 
 = Track end symbol
 
-A track end symbol draws how the end of a track looks, for example a buffer stop. The library finds the track that starts or ends at the point of the end, the one drawn last if several do, and calls `draw` once for each end. The end is the origin, and the symbol is turned away from its track: the track runs towards negative x, and positive x points beyond the end. So a symbol that is drawn for one direction fits every direction.
+A track end symbol draws how the end of a track looks, for example a buffer stop. The package finds the track that starts or ends at the point of the end, the one drawn last if several do, and calls `draw` once for each end. The end is the origin, and the symbol is turned away from its track: the track runs towards negative x, and positive x points beyond the end. So a symbol that is drawn for one direction fits every direction.
 
 The following symbol draws an end as a bar across the track, longer on a main track:
 
@@ -130,19 +130,22 @@ For the end of `tr-1`, `draw` receives:
 
 = Turnout symbol
 
-A turnout symbol must be compatible with the track geometry detected by the library. This chapter introduces the terminology used to describe it: the center, the legs, the gaps, the short gaps, and the roles. The last section, Draw function, describes the data that a turnout symbol receives.
+A turnout symbol draws a turnout from the tracks that the package detects at it. This chapter introduces the terms used to describe them: the center, the legs, the gaps, the short gaps, and the roles. The last section, Draw function, describes the data that a turnout symbol receives.
 
-Except in the last section, the figures show only the track geometry; the turnout symbols are omitted.
+Except in the last section, the figures show only the tracks; the turnout symbols are omitted.
 
 == Legs
 
 A turnout is positioned at a specific point, called its _center_.
-The library examines the tracks connected to this point to identify the turnout's _legs_.
+The package examines the tracks connected to this point to identify the turnout's _legs_.
 
 #example(```typc
 track((), (east: 4), name: "tr-1")
-track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
-// The turnout would be placed at "tr-1.2", the center
+track(
+  "tr-1.2", (north-east: 1), (east: 1),
+  name: "tr-2",
+)
+// The center would be "tr-1.2"
 >>>
 >>>set-style(mark: (start: "|", end: ">", fill: purple), stroke: (dash: "dashed", paint: purple), content: (padding: .1))
 >>>
@@ -173,15 +176,16 @@ The direction of a leg is defined by the direction of its first segment at the c
 
 Leg directions are absolute: they do not depend on the other legs or on how the turnout is used.
 
-The legs are ordered counterclockwise around the center by their angles, regardless of the order in which the tracks were drawn.
-
 / Through leg: A leg with another leg opposite it, 180° away. The two legs make a straight line through the center, also when they belong to two tracks. Any other leg is a _diverging leg_.
 
 == Gaps
 
 #example(```typc
 track((), (east: 4), name: "tr-1")
-track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
+track(
+  "tr-1.2", (north-east: 1), (east: 1),
+  name: "tr-2",
+)
 >>>
 >>>set-style(mark: (start: "|", end: ">", fill: purple), stroke: (dash: "dashed", paint: purple), content: (padding: .1))
 >>>
@@ -198,16 +202,16 @@ track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
 
 / Short gap: The smallest gap of a turnout. A turnout has either one or two short gaps. In this example, the short gap is 45°.
 
-When going around the center, the gaps of a turnout must follow one of these four sequences:
+When going around the center, the gaps of a turnout must follow one of these four patterns:
 - 45°, 135°, 180°: Simple turnout
 - 90°, 135°, 135°: Symmetric turnout
 - 45°, 45°, 135°, 135°: Three-way turnout
 - 45°, 135°, 45°, 135°: Slip
 The order of the gaps matters. For example, a slip and a three-way turnout have the same gap angles (two gaps of 45° and two of 135°), but arranged differently: in a slip, the short gaps alternate with the larger gaps; in a three-way turnout, the two short gaps are adjacent.
 
-The sequence can start at any gap and be read in either direction. This means that turnouts can be rotated or mirrored without changing their gap sequence. The absolute angles of the legs change, but the gaps remain the same.
+A pattern can start at any gap and be read in either direction. This means that turnouts can be rotated or mirrored without changing their pattern. The absolute angles of the legs change, but the gaps remain the same.
 
-Two legs pointing in the same direction create a gap of 0°, which is not valid for a turnout. Any other arrangement of leg directions that does not match one of the four sequences above is also invalid.
+Two legs pointing in the same direction create a gap of 0°, which is not valid for a turnout. Any other arrangement of leg directions that does not match one of the four patterns above is also invalid.
 
 == Roles
 
@@ -225,13 +229,11 @@ The roles are determined by applying the following rules in order. The first rul
 - If exactly one of the two legs is a through leg, the other leg is the alternative leg.
 - If both legs are through legs, or neither is, the leg belonging to the track drawn later is the alternative leg. If both legs belong to the same track, the leg pointing towards the end of the track is the alternative leg.
 
-If neither or both legs belong to tracks named in `preferred`, the next rule determines their roles.
+Naming the tracks of both diverging legs of a three-way turnout is an error (see `preferred` in the user manual), so a symbol never gets a three-way turnout with both diverging legs preferred.
 
-A turnout is normally set to one leg. So in a three-way turnout, `preferred` can name the track of only one of the two diverging legs, and naming both is an error. A symbol never gets a three-way turnout with both diverging legs preferred.
+Symbols can rely on the order of these rules: a through leg is preferred over a diverging leg, even if the diverging leg belongs to the track drawn first.
 
-The order of these rules is part of the specification and can be relied upon by symbol implementations. Track geometry takes precedence over drawing order: a through leg is preferred over a diverging leg, even if the diverging leg belongs to the track drawn first. Only the `preferred` parameter takes precedence over geometry.
-
-The figures illustrate the roles for all four turnout types, with two examples also showing the effect of `preferred`. Preferred legs are shown in blue, alternative legs in green, and legs without a role remain black. Dashed arcs indicate the short gaps.
+The figures illustrate the roles for all four patterns, with two examples also showing the effect of `preferred`. Preferred legs are shown in blue, alternative legs in green, and legs without a role remain black. Dashed arcs indicate the short gaps.
 
 // A term stays on the page of the figure that follows it
 #[
@@ -440,9 +442,9 @@ track("tr-2.1", (south-east: 1), (east: 2))
 turnout("tr-2.1", symbol: bar, stroke: red)
 ```)
 
-The library calls `draw` with the center of the turnout as the origin. The symbol is not rotated: all angles in the data are absolute, as in the previous sections. The symbol determines its own shape and size.
+The package calls `draw` with the center of the turnout as the origin. The symbol is not rotated: all angles in the data are absolute, as in the previous sections. The symbol determines its own shape and size.
 
-This happens whenever the legs match one of the four gap sequences. If the turnout is placed before some of its tracks, `draw` may be called more than once: first with the legs available so far, then again when later tracks add legs. Anything drawn by an earlier call remains on the canvas. Each call comes after the track that added the last legs, so the symbol lies on top of all tracks of its turnout and can cover a part of every leg.
+This happens whenever the legs match one of the four patterns. If the turnout is placed before some of its tracks, `draw` may be called more than once: first with the legs available so far, then again when later tracks add legs. Anything drawn by an earlier call remains on the canvas. Each call comes after the track that added the last legs, so the symbol lies on top of all tracks of its turnout and can cover a part of every leg.
 
 For the simple turnout from the section Legs, with `tr-1` running east and `tr-2` branching off to the north-east, `draw` receives:
 
@@ -460,7 +462,7 @@ let (east, north-east, west) = (
 )
 ```
 
-/ legs: All legs of the turnout, sorted by angle.
+/ legs: All legs of the turnout, sorted by angle, regardless of the order in which the tracks were drawn.
 
 / short-gaps: All short gaps of the turnout, sorted by the angle of their first leg.
 
@@ -481,13 +483,7 @@ A turnout symbol should iterate over the short gaps instead of assuming a fixed 
 
 = Sets of symbols
 
-A set of symbols gives the elements a common look, for example that of a standard. The set is chosen with the line that imports the elements:
-
-```typc
-import railtoolkit-trackschematics.generic: *
-```
-
-A second import line can take single elements from another set, because a later import takes precedence over an earlier one.
+A set of symbols gives the elements a common look, for example that of a standard. The set is chosen with the line that imports the elements (see the chapter "Symbols" of the user manual).
 
 == Structure
 

@@ -91,7 +91,7 @@
   result
 }
 
-/// The open turnout: the preferred legs run on, and each alternative leg starts with a small gap. Track diagrams in several countries draw turnouts this way, for example in Great Britain, Italy and the Czech Republic.
+/// The open turnout: the preferred legs run on, and each alternative leg starts with a small gap. Track schematics in several countries draw turnouts this way, for example in Great Britain, Italy and the Czech Republic.
 /// An alternative leg starts beside a line that runs on through the center, first parallel to it and then in its own direction.
 /// The parameter `preferred` of `turnout` chooses which legs run on.
 ///
@@ -114,7 +114,6 @@
 /// - `stroke`: how to stroke the lines of the symbol. The default `none` takes the stroke of main tracks, the kind that a track has by default.
 /// - `background`: the color that covers the part of the alternative legs. The default `auto` takes `background` set with `set-style`, else the `background` of `cetz.canvas`, else white.
 #let turnout = (
-  // The styles that the symbol reads, with their defaults
   default-styles: (stroke: none, background: auto),
   // Draws the symbol with the center as the origin, given the data of the turnout and the
   // styles (see "Draw function" in the implementation manual)

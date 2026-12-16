@@ -21,7 +21,7 @@
 //
 //   /// Draws a marker on a track.
 //   ///
-//   /// The marker is a small circle at the given position.
+//   /// A marker stands at a position on a track.
 //   ///
 //   /// ```examplec
 //   /// >>> cetz.canvas({
@@ -31,18 +31,23 @@
 //   /// >>> })
 //   /// ```
 //   #let marker(
-//     /// Position on the track.
+//     /// The position of the marker on a track.
 //     /// -> coordinate
 //     point,
 //
-//     /// How to stroke the marker.
-//     /// -> auto | stroke
-//     stroke: auto,
+//     /// The symbol that draws the marker.
+//     /// -> auto | dictionary
+//     symbol: auto,
+//
+//     /// Styles for the symbol, as named arguments.
+//     /// -> any
+//     ..styles,
 //   ) = {
 //     ...
 //   }
 //
-// The manual builds without a description or a type, so look at the entry in the manual.
+// tidy does not stop when a description or a type is missing: the manual then shows the
+// parameter without it, or not at all. So look at the entry in the manual.
 // Doc comments are Typst markup: text in angle brackets is a label and does not show.
 //
 // The manual lists the parameters in the order of the function, and every element keeps
@@ -95,11 +100,11 @@
 /// >>> })
 /// ```
 #let track-end(
-  /// Positional coordinate: the start or the end of a track.
+  /// The start or the end of a track.
   /// -> coordinate
   point,
 
-  /// Kind of the end, in full or by its short form. Can be:
+  /// The kind of the end, in full or as its short form:
   /// - `"buffer-stop"` or `"]"`: a buffer stop
   /// - `"sliding-buffer-stop"` or `"]--"`: a sliding buffer stop, which brakes a train by sliding along the rails
   /// -> str
@@ -156,11 +161,11 @@
   /// -> coordinate
   ..points,
 
-  /// Anchor name.
+  /// The name of the track, for its positions and anchors, such as `"tr-1.2"`.
   /// -> none | str
   name: none,
 
-  /// Kind of track. Can be either `"main"` or `"secondary"`.
+  /// The kind of the track: `"main"`, the default, or `"secondary"`.
   ///
   /// ```examplec
   /// >>> cetz.canvas({
@@ -255,12 +260,12 @@
 
 /// Draws a turnout where tracks meet.
 ///
-/// A turnout is placed at a point, and the tracks that meet there are its legs:
+/// A turnout is placed at a point, its center, and the tracks that meet there give its legs:
 /// a track that ends or starts there gives one leg, a track that runs through or bends there gives two.
 /// Two tracks on top of each other count twice.
 /// The tracks can be drawn before or after the turnout, in any order.
 ///
-/// The legs have to form one of four layouts, turned in steps of 45°:
+/// The legs have to form one of four patterns, turned in steps of 45°:
 ///
 /// - simple turnout: a straight track and a leg that diverges at 45°
 /// - symmetric turnout: two legs that diverge at 45° to either side
@@ -298,7 +303,7 @@
 /// >>> })
 /// ```
 ///
-/// The turnout is drawn as soon as its legs form one of the layouts: when it is placed, or after the track that completes the layout.
+/// The turnout is drawn as soon as its legs form one of the patterns: when it is placed, or after the track that completes the pattern.
 /// So it lies on top of its tracks.
 /// If a later track adds a leg, the turnout is drawn again, so a three-way turnout may first be drawn as a simple turnout.
 /// Other tracks that are drawn later lie on top of it.
@@ -307,23 +312,23 @@
 /// So a turnout outside a group misses the legs of the tracks inside it.
 ///
 #let turnout(
-  /// Positional coordinate to draw the turnout.
+  /// The center of the turnout, where its tracks meet.
   /// -> coordinate
   point,
 
-  /// Anchor name.
+  /// The name of the turnout, an anchor at its center.
   /// -> none | str
   name: none,
 
   /// The track or tracks whose legs are preferred, by name.
-  /// The two legs on either side of a short gap are a preferred and an alternative leg, which a symbol can tell apart (see "Turnout symbol" in the implementation manual).
-  /// The preferred one is the leg of a track named here, if exactly one of the two is.
-  /// Otherwise it is the leg that runs straight through the turnout, and if both or neither do, the leg of the track that was drawn first.
+  /// The two legs on either side of a short gap are a preferred and an alternative leg, which a symbol can show differently (see the chapter "Symbols").
+  /// With `auto`, the default, the preferred leg is the one that runs straight through the turnout, and if both or neither do, the leg of the track that was drawn first.
+  /// A name decides where exactly one of the two legs belongs to a named track. A name that no track of the turnout has changes nothing.
   /// A turnout is normally set to one leg, so in a three-way turnout name the track of only one of the two diverging legs: naming both is an error.
   /// -> auto | str | array
   preferred: auto,
 
-  /// Raise an error if the legs of the turnout form none of the layouts and no track that is drawn later can still add a missing leg.
+  /// Raise an error if the legs of the turnout form none of the patterns and no track that is drawn later can still add a missing leg.
   /// With `false` such a turnout is left out without a message.
   /// A turnout with fewer than three legs is never an error, it is just not drawn.
   /// -> bool

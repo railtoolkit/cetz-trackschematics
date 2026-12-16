@@ -14,8 +14,8 @@
     and type(symbol.at("draw", default: none)) == function
 )
 
-// Stops with an error if `symbol`, the symbol of an element of the kind `element` (such as
-// "track") at `point` with the name `name`, is auto, so missing, or is not a symbol
+// Stops with an error if `symbol`, the symbol of the element `element` (such as "track")
+// at `point` with the name `name`, is auto, so missing, or is not a symbol
 #let check-symbol(element, symbol, point, name) = {
   assert(
     symbol != auto,
@@ -41,8 +41,9 @@
   let element-fill = ctx.style.at(root, default: (:)).at("fill", default: defaults.at("fill", default: none))
   styles = cetz.styles.resolve(ctx.style, merge: styles, root: root, base: defaults)
 
-  // If fill is not specified (auto) default to stroke paint
-  // This implicates that fill=none on global level is always ignored for trackschematics
+  // A fill of auto without a fill for the whole canvas is the color of the stroke of the
+  // canvas. A fill of none set for the whole canvas looks the same as no fill, so it gives
+  // that color too.
   if element-fill == auto {
     if styles.fill == none and "paint" in ctx.style.stroke {
       styles.fill = ctx.style.stroke.paint
@@ -99,8 +100,8 @@
   cetz.util.apply-transform(transform, pos-on-track(pts, name, float(position)))
 }
 
-/// Adds the legs of a new track with the id `id` to the turnouts that have been placed
-/// before it.
+// Adds the legs of a new track with the id `id` to the turnouts that have been placed
+// before it.
 #let link-track-to-turnouts(ctx, pts, id) = {
   for (index, t) in ctx.trackschematics.turnouts.enumerate() {
     let legs = track-legs(t.center, pts, id)
@@ -154,9 +155,9 @@
   }
 }
 
-// A track: the library keeps its model, that is its points, its name with the positions
+// A track: the package keeps its model, that is its points, its name with the positions
 // and anchors, and the elements at its ends. The draw function of the type-def only draws
-// how the track looks, given the track as (name:, points:, kind:) and the styles.
+// how the track looks (see "Track symbol" in the implementation manual).
 #let track-type(type-def, points, name: none, kind: none, start: none, end: none, ..args) = {
   init()
 
@@ -252,11 +253,10 @@
         + "A turnout was already placed at this position. Only one turnout per position is allowed.",
     )
 
-    // Add anchor for turnout center
     if name != none {
       cetz.draw.anchor(name, center)
-    } // Update previous position when having no anchor
-    else {
+    } else {
+      // Also without a name, () after the turnout is its center
       cetz.draw.set-ctx(ctx => {
         ctx.prev.insert("pt", center)
         ctx
@@ -265,7 +265,7 @@
 
     let legs = ()
 
-    // Loop over all tracks to check if turnout is on existing track
+    // The legs of the tracks drawn before the turnout
     for (id, track) in ctx.trackschematics.tracks {
       legs += track-legs(center, track-points-in-frame(track, ctx.transform), id)
     }
@@ -294,10 +294,9 @@
   cetz.draw.get-ctx(ctx => draw-finished-turnouts(ctx))
 }
 
-// The end of a track of the kind `kind` at `point`: the library finds the track that starts
-// or ends there, and the draw function of the type-def draws the end, given the end as
-// (kind:, anchor:, track:) and the styles. It draws with the end as the origin, turned away
-// from the track, and the points of the track are given in this frame.
+// The end of a track of the kind `kind` at `point`: the package finds the track that starts
+// or ends there, and the draw function of the type-def draws the end (see "Track end
+// symbol" in the implementation manual).
 #let end-of-track-type(type-def, point, kind: none, ..args) = {
   init()
 
@@ -330,7 +329,7 @@
       }
     }
 
-    assert(found != none, message: "Could not find track end or start.")
+    assert(found != none, message: "A track end needs a track that starts or ends at its point.")
 
     let (id, track-kind, pts, anchor, next) = found
     let dir = cetz.vector.angle2(next, point)

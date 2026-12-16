@@ -1,7 +1,7 @@
 #import "/tests/util.typ": cetz
 #import "/src/types.typ": track-type
 
-// The library keeps the model of a track: its name with the positions and anchors, and the
+// The package keeps the model of a track: its name with the positions and anchors, and the
 // elements at its ends. The draw function only draws how the track looks, given the track
 // as (name:, points:, kind:) and the styles.
 

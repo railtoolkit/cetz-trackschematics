@@ -5,7 +5,8 @@
 // The styles that the draw function of a turnout is given: the default styles of its symbol,
 // below what the user has set for the turnout with set-style, below the arguments of the
 // turnout. It is given only the styles that its symbol has defaults for, and the defaults of
-// another symbol have no effect on it. A fill of auto is the fill of the canvas, or without one the color of its stroke.
+// another symbol have no effect on it. A fill of auto is the fill of the canvas, or without
+// one the color of its stroke.
 
 #let thickness(stroke) = stroke.at("thickness", default: none)
 #let paint(stroke) = stroke.at("paint", default: none)

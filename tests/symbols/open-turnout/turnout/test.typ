@@ -57,10 +57,10 @@
   })
 }
 
-// The layouts as legs (angle, role, through) and short gaps (preferred, alternative), each
-// with the roles that the package gives without `preferred` and, where one exists, with
-// the ones that `preferred` gives when it names another track
-#let layouts = (
+// A turnout of every pattern, as legs (angle, role, through) and short gaps (preferred,
+// alternative), each with the roles that the package gives without `preferred` and, where
+// one exists, with the ones that `preferred` gives when it names another track
+#let turnouts = (
   // The simple turnout, with the through leg preferred and with the diverging leg
   (((0, "preferred", true), (45, "alternative", false), (180, none, true)), ((0, 45),)),
   (((0, "alternative", true), (45, "preferred", false), (180, none, true)), ((45, 0),)),
@@ -86,23 +86,23 @@
   ),
 )
 
-#let simple = layouts.first()
+#let simple = turnouts.first()
 
-// Every layout
+// Every pattern
 #grid(
-  columns: layouts.len(),
-  ..layouts.map(layout => picture(data(..layout))),
+  columns: turnouts.len(),
+  ..turnouts.map(turnout => picture(data(..turnout))),
 )
 
 #pagebreak()
 
-// Every layout in all eight directions, and mirrored: every line is on the 45° grid
+// Every pattern in all eight directions, and mirrored: every line is on the 45° grid
 #grid(
   columns: 8,
-  ..for layout in layouts {
+  ..for turnout in turnouts {
     for mirror in (false, true) {
       for turn in range(0, 360, step: 45) {
-        (picture(data(..layout, turn: turn, mirror: mirror)),)
+        (picture(data(..turnout, turn: turn, mirror: mirror)),)
       }
     }
   },

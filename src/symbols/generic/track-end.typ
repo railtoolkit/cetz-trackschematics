@@ -18,7 +18,6 @@
 /// Styles:
 /// - `stroke`: how to stroke the bracket, `1.25pt` by default. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
 #let track-end = (
-  // The styles that the symbol reads, with their defaults
   default-styles: (stroke: 1.25pt),
   // Draws the end, given the data of the end and the styles (see "Track end symbol" in the
   // implementation manual)

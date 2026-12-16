@@ -38,7 +38,7 @@
 #assert(message.contains("90°, 135°, 135°"))
 
 // The legs come in the order in which their tracks are drawn. They are sorted by their
-// direction, so that every leg is followed by its neighbour around the turnout, and the
+// direction, so that every leg is followed by its neighbor around the turnout, and the
 // gaps between them keep that order. The slip and the three-way turnout have the same
 // gaps, two of 45° and two of 135°: in the slip they take turns, in the three-way
 // turnout the two of 45° are next to each other. Every order of the legs gives the same
@@ -47,7 +47,7 @@
   items.enumerate().map(((i, item)) => permutations(items.slice(0, i) + items.slice(i + 1)).map(rest => (item,) + rest)).join()
 }
 
-// The legs of every kind of turnout, also turned, mirrored and with its short gaps on both
+// The legs of every pattern, also turned, mirrored and with its short gaps on both
 // sides of 0°, and the short gaps that they give
 #let turnouts = (
   // A simple turnout

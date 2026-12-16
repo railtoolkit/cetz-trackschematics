@@ -22,7 +22,7 @@
 #let three-way = ((180, "tr-1"), (0, "tr-1"), (45, "tr-2"), (315, "tr-3"))
 #let slip = ((180, "tr-1"), (0, "tr-1"), (225, "tr-2"), (45, "tr-2"))
 
-// Every layout with every choice of preferred tracks, in every direction and mirrored.
+// Every pattern with every choice of preferred tracks, in every direction and mirrored.
 // Only the three-way turnout with the tracks of both diverging legs named is the error.
 // If the through track is named as well, the through leg stays preferred by the rule (see
 // turnout-preferred), and that is no error.

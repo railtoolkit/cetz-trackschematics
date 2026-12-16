@@ -50,19 +50,18 @@
 
 = Coordinates
 
-This package adopts the CeTZ coordinate system. All of CeTZ's coordinate definitions also work within this package.
-For further reading consult the #link("https://cetz-package.github.io/docs/basics/coordinate-systems/")[CeTZ documentation].
+The package uses the coordinates of CeTZ, so every coordinate of the #link("https://cetz-package.github.io/docs/basics/coordinate-systems/")[CeTZ documentation] works here too.
+For tracks it adds three forms: a direction, a position on a track, and a direction up to another track.
 
-To simplify the process of drawing track infrastructure, several options for defining coordinates have been added.
-
-== Relative position in cardinal direction
+== Directions
 
 #grid(
   columns: (1fr, 1fr),
   align: (left, center),
   [
-    Support for drawing tracks in all eight directions. \
-    For example #t-raw[(e: 2)] describes to go two units east and is internally translated to: #t-raw[(rel: (2, 0))]
+    A direction goes a number of units from the previous point.
+    For example #t-raw[(east: 2)] goes two units east, the same as #t-raw[(rel: (2, 0))].
+    On a diagonal it goes as many units along each axis: #t-raw[(north-east: 1)] is #t-raw[(rel: (1, 1))].
   ],
   [
     #cetz.canvas({
@@ -81,7 +80,7 @@ To simplify the process of drawing track infrastructure, several options for def
 
 #t-raw[(#t("key"): #t("number"))]
 
-#t("key"): one of the cardinal directions: #t-raw[north, north-east, east, south-east, south, south-west, west, north-west]. \
+#t("key"): one of the eight directions: #t-raw[north, north-east, east, south-east, south, south-west, west, north-west]. \
 
 #example(```typc
 
@@ -109,24 +108,23 @@ track(
 >>>content("n", [(north: 1)], anchor: "west")
 >>>content("nw", [(north-west: 1)], anchor: "south-west")
 >>>content("w", [(west: 1)], anchor: "south")
->>>content("sw", [(south-west: 1)], anchor: "south-east")
+>>>content("sw", [(south-west: 3)], anchor: "south-east")
 ```)
 
-== Position on track
+== Positions on a track
 
-To position elements on a referenced track.
+A position is a point on a track, given by the name of the track and a number.
+It places an element on the track, such as a turnout or a circle of CeTZ.
 
 #t-raw[#t("str").#t("int")] or #t-raw[(name: #t("str"), anchor: #t("number"))]
 
-The syntax is identical to the anchor syntax of CeTZ.
-For tracks the default functionality of CeTZ is overwritten to match with the length calculations of track schematics.
-A position counts the steps of the grid along the track, also on a diagonal.
+It is written like an anchor of CeTZ, but the number counts the steps of the grid along the track, also on a diagonal, and not the length.
 Position 1 of a track from (1, 1) to (2, 2) is its end at (2, 2), and not the point at a length of 1 along the line.
 
-In the short form a position is a whole number, because a dot separates the parts of a name.
-For a position with decimals use the long form with a number, for example #t-raw[(name: "tr-1", anchor: 1.5)].
+The short form takes a whole number, because a dot separates the parts of a name.
+A position with decimals needs the long form, for example #t-raw[(name: "tr-1", anchor: 1.5)].
 
-The default anchors #t-raw[start] and #t-raw[end] are also supported.
+The anchors #t-raw[start] and #t-raw[end] of a track work too.
 
 A track in a group is reached with the name of the group in front, like every element of CeTZ:
 #t-raw["group.tr-1.2"] or #t-raw[(name: "group", anchor: ("tr-1", 1.5))].
@@ -135,12 +133,13 @@ A track in a group is reached with the name of the group in front, like every el
 #example(```typc
 >>> set-style(circle: (radius: .15, stroke: none))
 track(
-  (), (east: 3), (north-east:2), (east:3),
-  name: "tr-1"
+  (), (east: 3),
+  (north-east: 2), (east: 3),
+  name: "tr-1",
 )
 circle("tr-1.start", fill: red)
 circle("tr-1.1", fill: purple)
-// long syntax:
+// The long form
 circle(
   (name: "tr-1", anchor: 4),
   fill: orange
@@ -159,28 +158,38 @@ circle("tr-1.end", fill: green)
 ```)
 
 #example(```typc
-// A position on a track in a group, which is moved up by one here
+>>> set-style(circle: (radius: .15, stroke: none))
+// A track in a group that is moved up
 group(name: "station", {
   translate((0, 1))
-  track((0, 0), (east: 2), (north-east: 2), (east: 2), name: "tr-1")
+  track(
+    (0, 0), (east: 2),
+    (north-east: 2), (east: 2),
+    name: "tr-1",
+  )
 })
-circle("station.tr-1.3", radius: .15, fill: purple, stroke: none)
-// A position with decimals needs the long form with a number
-circle((name: "station", anchor: ("tr-1", 3.5)), radius: .15, fill: orange, stroke: none)
+circle("station.tr-1.3", fill: purple)
+// Decimals need the long form
+circle(
+  (name: "station", anchor: ("tr-1", 3.5)),
+  fill: orange,
+)
 ```)
 
-== Track intersection in cardinal direction
+== Up to another track
 
-Draw the track until it intersects with the specified track.
+A direction with the name of a track in place of the number goes from the previous point in that direction until it meets the track.
 
 #t-raw[(#t("key"): #t("str"))]
 
-#t("key"): one of the cardinal directions: #t-raw[north, north-east, east, south-east, south, south-west, west, north-west]. \
-#t("str"): track name.
+#t("key"): one of the eight directions: #t-raw[north, north-east, east, south-east, south, south-west, west, north-west]. \
+#t("str"): the name of a track.
 
 #example(```typc
-track((), (east: 7), name:  "tr-1")
-track((0, 1), (east: 1), (south-east: "tr-1"))
+track((), (east: 7), name: "tr-1")
+track(
+  (0, 1), (east: 1), (south-east: "tr-1"),
+)
 >>>
 >>>set-style(mark: (end: ("|", ">"), start: "|"), fill: purple, stroke: (dash: "dashed", paint: purple), content: (padding: .25))
 >>>
@@ -208,9 +217,9 @@ track((0, 1), (east: 1), (south-east: "tr-1"))
 
 = Symbols
 
-A track schematic shows what the railway is made of: tracks, turnouts and buffer stops, where they are and how they connect.
+A track schematic shows what the railway is made of, such as tracks, their ends and turnouts, where they are and how they connect.
 A symbol says how an element is drawn and which styles it takes.
-The library keeps the two apart, because standards draw the same railway in different ways.
+The package keeps the two apart, because standards draw the same railway in different ways.
 
 The symbols come in sets.
 The set is chosen with the line that imports the elements, for example `import railtoolkit-trackschematics.generic: *`.
@@ -232,7 +241,7 @@ The implementation manual describes how to write one, in the chapters "Track sym
 Sets for further standards are welcome in the package.
 The chapter "Writing a set" of the implementation manual shows how to add one.
 
-Each section of this chapter shows one set, its symbols and the styles they take.
+Each section of this chapter shows one set, its symbols and the styles they read.
 
 // The sets of symbols, each with the files of its symbols. A new set is one line here.
 #let symbol-sets = (

@@ -83,8 +83,8 @@
 #assert.eq(roles-of(slip, ("tr-2",), turn: 90), (gap(135, 90), gap(315, 270)))
 #assert.eq(roles-of(three-way, ("tr-3",), turn: 225), (gap(180, 225), gap(225, 270)))
 
-// The track geometry decides before the order of drawing: the through leg is preferred,
-// also if the diverging leg was drawn first. Only the names come before it.
+// The through leg decides before the order of drawing: it is preferred, also if the
+// diverging leg was drawn first. Only the names come before it.
 #assert.eq(roles-of(simple.rev(), auto), (gap(0, 45),))
 #assert.eq(roles-of(simple.rev(), ("tr-2",)), (gap(45, 0),))
 
