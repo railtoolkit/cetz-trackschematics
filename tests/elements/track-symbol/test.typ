@@ -149,27 +149,6 @@
   })
 }
 
-// The example of the parameter symbol in the manual, as it is there: the line of generic,
-// and a track drawn with dashed, a dashed line through its points
-#cetz.canvas({
-  import cetz.draw: *
-  import railtoolkit-trackschematics.generic: *
-
-  let (definition, schematic) = example("/src/model.typ", "dashed", prefix: "/// ")
-  let line(..args) = {
-    note("lines", args)
-    cetz.draw.line(..args)
-  }
-  let dashed = eval(definition + "\ndashed", mode: "code", scope: (line: line))
-  eval(schematic, mode: "code", scope: (track: track, dashed: dashed))
-
-  get-ctx(ctx => {
-    let (only,) = ctx.lines
-    assert.eq(only.pos(), ((0, -1, 0), (4, -1, 0)))
-    assert.eq((thickness(only.named().stroke), only.named().stroke.dash), (1pt, "dashed"))
-  })
-})
-
 // The example of "Track symbol" in the implementation manual, as it is there: marked draws
 // a line through the points of each track and a ring at each point, and draw is given for
 // the first track the data that the manual shows

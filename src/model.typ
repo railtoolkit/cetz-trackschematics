@@ -45,6 +45,11 @@
 // The manual builds without a description or a type, so look at the entry in the manual.
 // Doc comments are Typst markup: text in angle brackets is a label and does not show.
 //
+// The manual lists the parameters in the order of the function, and every element keeps
+// the same order, from where it is to how it looks: the coordinates, name, kind, what
+// else it is in the track schematic (such as the ends of a track or the preferred legs of
+// a turnout), checks such as strict, and last symbol and the styles.
+//
 // The manual is built from the documentation in this file with tidy. Documentation is
 // written with three slashes, so this header uses two to stay out of it.
 
@@ -89,9 +94,6 @@
 /// )
 /// >>> })
 /// ```
-///
-/// How an end looks is up to its symbol: the one of the set that it is imported from (see the chapter "Symbols"), or the one given with the parameter `symbol`.
-///
 #let track-end(
   /// Positional coordinate: the start or the end of a track.
   /// -> coordinate
@@ -104,11 +106,8 @@
   kind: "buffer-stop",
 
   /// The symbol that draws the end.
-  /// With `auto`, the default, the end is drawn with the symbol of the set that it is imported from: after `import railtoolkit-trackschematics.generic: *` with the bracket of `generic` for a buffer stop (see the chapter "Symbols").
-  /// Another symbol draws this end in place of it, and the end then takes the styles of that symbol.
-  ///
-  /// A symbol is a dictionary with `default-styles`, the styles that it reads and their defaults, and `draw`, the function that draws it.
-  /// How to write one is described in "Track end symbol" in the implementation manual.
+  /// With `auto`, the default, it is the symbol of the set that the end is imported from.
+  /// A symbol given here draws the end instead, and the end then takes the styles of that symbol (see the chapter "Symbols").
   /// -> auto | dictionary
   symbol: auto,
 
@@ -142,8 +141,7 @@
   end-of-track-type(type-def, point, kind: kind, ..styles)
 }
 
-/// Draws a track
-///
+/// Draws a track.
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -151,9 +149,6 @@
 /// track((), (east: 3), (north-east: 2), (east: 4))
 /// >>> })
 /// ```
-///
-/// How a track looks is up to its symbol: the one of the set that it is imported from (see the chapter "Symbols"), or the one given with the parameter `symbol`.
-///
 #let track(
   /// Two or more coordinates of the track, as positional arguments.
   /// Named arguments that are not parameters of `track` are styles for its symbol, for example `stroke: red`. They take precedence over `set-style(track: ...)`.
@@ -161,55 +156,25 @@
   /// -> coordinate
   ..points,
 
+  /// Anchor name.
+  /// -> none | str
+  name: none,
+
   /// Kind of track. Can be either `"main"` or `"secondary"`.
   ///
   /// ```examplec
   /// >>> cetz.canvas({
   /// >>> import railtoolkit-trackschematics.generic: *
-  /// track((), (east: 7))
-  /// >>> })
-  /// ```
-  ///
-  /// ```examplec
-  /// >>> cetz.canvas({
-  /// >>> import railtoolkit-trackschematics.generic: *
-  /// track((), (east: 7), kind: "secondary")
+  /// track((0, 0), (east: 7))
+  /// track(
+  ///   (0, -1), (east: 7),
+  ///   kind: "secondary",
+  /// )
   /// >>> })
   /// ```
   ///
   /// -> str
   kind: "main",
-
-  /// Anchor name.
-  /// -> none | str
-  name: none,
-
-  /// The symbol that draws the track.
-  /// With `auto`, the default, the track is drawn with the symbol of the set that it is imported from: after `import railtoolkit-trackschematics.generic: *` with the line of `generic` (see the chapter "Symbols").
-  /// Another symbol draws this track in place of it, and the track then takes the styles of that symbol.
-  ///
-  /// ```examplec
-  /// >>> cetz.canvas({
-  /// >>> import railtoolkit-trackschematics.generic: *
-  /// >>> import cetz.draw: line
-  /// // symbol: auto, the line of generic
-  /// track((0, 0), (east: 4))
-  ///
-  /// // A symbol that draws a dashed line
-  /// let dashed = (
-  ///   default-styles: (stroke: (thickness: 1pt, dash: "dashed")),
-  ///   draw: (track, ..styles) => {
-  ///     line(..track.points, ..styles)
-  ///   },
-  /// )
-  /// track((0, -1), (east: 4), symbol: dashed)
-  /// >>> })
-  /// ```
-  ///
-  /// A symbol is a dictionary with `default-styles`, the styles that it reads and their defaults, and `draw`, the function that draws it.
-  /// How to write one is described in "Track symbol" in the implementation manual.
-  /// -> auto | dictionary
-  symbol: auto,
 
   /// The ends of the track, at its first and its last point: given by their kind, such as `"buffer-stop"`, or as `track-end` with arguments of its own (see `track-end`).
   /// With `none`, the default, none are drawn.
@@ -240,6 +205,12 @@
   /// Like `start`, at the last point of the track.
   /// -> auto | none | str | function
   end: auto,
+
+  /// The symbol that draws the track.
+  /// With `auto`, the default, it is the symbol of the set that the track is imported from.
+  /// A symbol given here draws the track instead, and the track then takes the styles of that symbol (see the chapter "Symbols").
+  /// -> auto | dictionary
+  symbol: auto,
 
   // The symbol that draws the ends given by their kind. A set binds its own (see "Sets of
   // symbols" in the implementation manual); the user manual leaves this parameter out.
@@ -335,8 +306,6 @@
 /// A turnout sees the tracks of its own group and the tracks drawn before the group, but not the tracks of other groups.
 /// So a turnout outside a group misses the legs of the tracks inside it.
 ///
-/// How a turnout looks is up to its symbol: the one of the set that it is imported from (see the chapter "Symbols"), or the one given with the parameter `symbol`.
-///
 #let turnout(
   /// Positional coordinate to draw the turnout.
   /// -> coordinate
@@ -346,12 +315,6 @@
   /// -> none | str
   name: none,
 
-  /// Raise an error if the legs of the turnout form none of the layouts and no track that is drawn later can still add a missing leg.
-  /// With `false` such a turnout is left out without a message.
-  /// A turnout with fewer than three legs is never an error, it is just not drawn.
-  /// -> bool
-  strict: true,
-
   /// The track or tracks whose legs are preferred, by name.
   /// The two legs on either side of a short gap are a preferred and an alternative leg, which a symbol can tell apart (see "Turnout symbol" in the implementation manual).
   /// The preferred one is the leg of a track named here, if exactly one of the two is.
@@ -360,34 +323,15 @@
   /// -> auto | str | array
   preferred: auto,
 
+  /// Raise an error if the legs of the turnout form none of the layouts and no track that is drawn later can still add a missing leg.
+  /// With `false` such a turnout is left out without a message.
+  /// A turnout with fewer than three legs is never an error, it is just not drawn.
+  /// -> bool
+  strict: true,
+
   /// The symbol that draws the turnout.
-  /// With `auto`, the default, the turnout is drawn with the symbol of the set that it is imported from: after `import railtoolkit-trackschematics.generic: *` with the triangle of `generic` (see the chapter "Symbols").
-  /// Another symbol draws this turnout in place of it, and the turnout then takes the styles of that symbol.
-  ///
-  /// ```examplec
-  /// >>> cetz.canvas({
-  /// >>> import railtoolkit-trackschematics.generic: *
-  /// >>> import cetz.draw: circle
-  /// // symbol: auto, the triangle of generic
-  /// track((0, 0), (east: 3), name: "tr-1")
-  /// turnout("tr-1.1")
-  /// track((), (north-east: 1), (east: 1))
-  ///
-  /// // A symbol that draws a dot
-  /// let dot = (
-  ///   default-styles: (fill: auto),
-  ///   draw: (turnout, ..styles) => {
-  ///     circle((0, 0), radius: .2, ..styles)
-  ///   },
-  /// )
-  /// track((4, 0), (east: 3), name: "tr-2")
-  /// turnout("tr-2.1", symbol: dot)
-  /// track((), (north-east: 1), (east: 1))
-  /// >>> })
-  /// ```
-  ///
-  /// A symbol is a dictionary with `default-styles`, the styles that it reads and their defaults, and `draw`, the function that draws it.
-  /// How to write one is described in "Draw function" in the implementation manual.
+  /// With `auto`, the default, it is the symbol of the set that the turnout is imported from.
+  /// A symbol given here draws the turnout instead, and the turnout then takes the styles of that symbol (see the chapter "Symbols").
   /// -> auto | dictionary
   symbol: auto,
 

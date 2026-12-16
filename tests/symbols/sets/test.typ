@@ -12,8 +12,8 @@
 // A track schematic gets its symbols from the set that it imports the elements from. A set
 // has exactly the elements of generic and differs from it only in their symbols.
 // open-turnout and dot-set are sets built on generic, with the open turnout and with dot
-// as the turnout, and dot-set with ends of its own. dot and bar, and the track schematics and the set at the end, are the code of
-// the examples in the manual and the implementation manual.
+// as the turnout, and dot-set with ends of its own. bar and ring, and the track schematics
+// that use them, are the code of the examples in the implementation manual.
 
 #let model = railtoolkit-trackschematics.model
 #let generic = railtoolkit-trackschematics.generic
@@ -189,22 +189,6 @@
     })
   })
 }
-
-// The example of the parameter symbol in the manual, as it is there: a turnout with
-// auto, the triangle, and one with dot, which is filled like the stroke of the canvas
-#cetz.canvas({
-  import cetz.draw: *
-  import generic: *
-
-  let schematic = example("/src/model.typ", "dot", prefix: "/// ").schematic
-  eval(schematic, mode: "code", scope: (track: track, turnout: turnout, dot: dot))
-
-  get-ctx(ctx => {
-    let (first, second) = ctx.trackschematics.turnouts
-    assert(first.draw == triangle.draw and second.draw == dot.draw)
-    assert.eq(second.styles, (fill: ctx.style.stroke.paint))
-  })
-})
 
 // The example of "Draw function" in the implementation manual, as it is there: bar with
 // its default stroke, and with a red one given to the turnout, on a simple and a three-way

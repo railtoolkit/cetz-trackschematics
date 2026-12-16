@@ -7,7 +7,10 @@
 /// >>> cetz.canvas({
 /// >>> import railtoolkit-trackschematics.generic: *
 /// track((0, 0), (east: 6))
-/// track((0, -1), (east: 6), kind: "secondary")
+/// track(
+///   (0, -1), (east: 6),
+///   kind: "secondary",
+/// )
 /// >>> })
 /// ```
 ///
