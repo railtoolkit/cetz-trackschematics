@@ -39,7 +39,7 @@ How an element looks is up to its symbol. A symbol is a dictionary with two entr
 
 / draw: The function that draws the element. It receives the data of the element as its first argument and the styles as named arguments.
 
-An element draws with the symbol that its set binds to it (see Sets of symbols), or with a symbol given to it with the parameter `symbol`. The track and the turnout have symbols.
+An element draws with the symbol that its set binds to it (see Sets of symbols), or with a symbol given to it with the parameter `symbol`. The track, the end of a track and the turnout have symbols.
 
 The styles passed to `draw` are exactly those listed in `default-styles`. An argument of the element takes precedence over `set-style` for the element, for example `set-style(track: ...)`, which takes precedence over the default. Other styles are not passed, so `draw` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole canvas, for example with `set-style(fill: blue)`. A fill of `auto` without a fill for the whole canvas becomes the color of the stroke of the canvas.
 
@@ -50,7 +50,7 @@ The data is the interface between the library and the symbols. Future versions m
 A track symbol draws how a track looks, for example as a line. Everything else about the track stays with the library, whatever the symbol draws:
 
 - The positions and anchors of the track, such as `"tr-1.2"` and `"tr-1.end"`, are those of a line through its points.
-- The elements at its ends, such as a buffer stop, are drawn after the symbol.
+- Its ends, such as a buffer stop, are drawn after the symbol, with a symbol of their own (see Track end symbol).
 - The turnouts that the track completes are drawn after it, so they lie on top of it.
 - The track counts for the size of the canvas, also where the symbol draws nothing.
 
@@ -82,6 +82,51 @@ For the first of these tracks, `draw` receives:
 / points: Its points, in the order given, as coordinates `(x, y, z)`.
 
 / kind: Its kind: `"main"`, the default, or `"secondary"`.
+
+= Track end symbol
+
+A track end symbol draws how the end of a track looks, for example a buffer stop. The library finds the track that starts or ends at the point of the end, the one drawn last if several do, and calls `draw` once for each end. The end is the origin, and the symbol is turned away from its track: the track runs towards negative x, and positive x points beyond the end. So a symbol that is drawn for one direction fits every direction.
+
+The following symbol draws an end as a bar across the track, longer on a main track:
+
+#example(```typc
+let crossbar = (
+  default-styles: (stroke: 1pt),
+  draw: (end, ..styles) => {
+    let main = end.track.kind == "main"
+    let half = if main { .3 } else { .15 }
+    line((0, -half), (0, half), ..styles)
+  },
+)
+
+let bar = track-end.with(symbol: crossbar)
+track(
+  (), (east: 3),
+  name: "tr-1",
+  ends: bar,
+)
+track(
+  "tr-1.1", (north-east: 1), (east: 1),
+  kind: "secondary",
+  end: bar,
+)
+```)
+
+For the end of `tr-1`, `draw` receives:
+
+```typc
+(
+  kind: "buffer-stop",
+  anchor: "end",
+  track: (name: "tr-1", points: ((-3, 0, 0), (0, 0, 0)), kind: "main"),
+)
+```
+
+/ kind: The kind of the end, always in full, for example `"buffer-stop"` also where `"]"` was given (see the parameter `kind` of `track-end` in the user manual).
+
+/ anchor: Where the end is on its track: `"start"` or `"end"`.
+
+/ track: Its track, with the attributes that a track symbol receives, but with the points in the frame of the end.
 
 = Turnout symbol
 
@@ -454,7 +499,7 @@ Each set is a folder in `src/symbols/`, named after the set. It contains:
 
 `lib.typ` exports the model as `model` and each set under its name, one line per set. The user manual shows the documentation of the symbol files of each set listed in `symbol-sets` in `manual.typ`.
 
-Every set exports the elements `track`, `buffer-stop` and `turnout`, so that a track schematic written for one set also compiles with another. For an element without a symbol of its own, a set passes on the element of `generic`.
+Every set exports the elements `track`, `track-end` and `turnout`, so that a track schematic written for one set also compiles with another. For an element without a symbol of its own, a set passes on the element of `generic`.
 
 A track schematic imports `set.typ` with `*`, so it must export nothing else. Typst exports every name of a module, including the names that it imports, and these could hide names of CeTZ in the track schematic. `set.typ` therefore binds the elements in a block, so that its imports stay inside. The block returns the elements by name. This is the set `generic`:
 
@@ -462,7 +507,7 @@ A track schematic imports `set.typ` with `*`, so it must export nothing else. Ty
 #let set-source = read("/src/symbols/generic/set.typ")
 #raw(set-source.slice(set-source.position("#let (")), lang: "typ", block: true)
 
-`model.bind` gives an element the symbol of the set: here the track draws with the line and the turnout with the triangle when `symbol` is not given or is `auto`, and a symbol given to the element takes its place. The track and the turnout of `model` belong to no set, so they need a symbol: without one they stop with an error.
+`model.bind` gives an element the symbol of the set: here the track draws with the line, the end of a track with the bracket, and the turnout with the triangle when `symbol` is not given or is `auto`, and a symbol given to the element takes its place. A further symbol is bound in the same way to the parameter that it is named after: here `_end-symbol` gives the track the bracket for its ends. A parameter whose name starts with `_` is only for sets, and the user manual leaves it out. The elements of `model` belong to no set, so they need a symbol: without one they stop with an error.
 
 == Imports
 
@@ -484,13 +529,13 @@ A set for a standard that no set covers yet is added to the package in five step
 
 == set.typ
 
-The `set.typ` of a new set is built like the one of `generic` (see Sets of symbols): it binds each symbol of the set to its element with `model.bind`. The other elements come from `generic`, so that they look as in `generic`. The block therefore starts with all elements of `generic`, `..dictionary(generic)`, and then names only the elements that the set draws differently.
+The `set.typ` of a new set is built like the one of `generic` (see Sets of symbols): it binds each symbol of the set to its element with `model.bind`. The other elements come from `generic`, so that they look as in `generic`. The block therefore starts with all elements of `generic`, `..dictionary(generic)`, and then names only the elements that the set draws differently. A set with a symbol of its own for the ends binds it to `track-end`, and also to `track` with `_end-symbol`, because a track draws the ends given to it as a kind, such as `ends: "buffer-stop"`, with that symbol.
 
 The following example builds a set with the symbol `ring` for the turnout and draws with it. In place of the first import and the definition of `ring`, the block in `set.typ` imports `/src/model.typ`, `/src/symbols/generic/set.typ` as `generic`, and the symbol files of the set.
 
 #example(dir: ttb, ```typc
 // The set
-let (track, buffer-stop, turnout) = {
+let (track, track-end, turnout) = {
   import railtoolkit-trackschematics: model, generic
 
   let ring = (

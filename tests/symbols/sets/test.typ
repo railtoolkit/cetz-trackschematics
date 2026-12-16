@@ -5,12 +5,14 @@
 #import "/tests/symbols/sets/dot.typ": turnout as dot
 #import "/tests/symbols/sets/dot-set.typ" as dot-set
 #import "/tests/symbols/sets/examples.typ": example
+#import "/tests/symbols/sets/noting-end.typ": noted-ends, noting-end
+#import "/src/symbols/generic/track.typ": track as line
 #import "/tests/util.typ": cetz
 
 // A track schematic gets its symbols from the set that it imports the elements from. A set
 // has exactly the elements of generic and differs from it only in their symbols.
 // open-turnout and dot-set are sets built on generic, with the open turnout and with dot
-// as the turnout. dot and bar, and the track schematics and the set at the end, are the code of
+// as the turnout, and dot-set with ends of its own. dot and bar, and the track schematics and the set at the end, are the code of
 // the examples in the manual and the implementation manual.
 
 #let model = railtoolkit-trackschematics.model
@@ -20,17 +22,74 @@
 // The package exports the model and the sets, and nothing else
 #assert.eq(dictionary(railtoolkit-trackschematics).keys().sorted(), ("generic", "model", "open-turnout"))
 
-// Every set has exactly the elements of generic, and only the turnout differs
+// Every set has exactly the elements of generic. In open-turnout only the turnout differs,
+// in dot-set also the track and its ends.
 #let elements = dictionary(generic).keys().sorted()
-#assert.eq(elements, ("buffer-stop", "track", "turnout"))
+#assert.eq(elements, ("track", "track-end", "turnout"))
 
 #for symbols in (generic, open-turnout, dot-set) {
   assert.eq(dictionary(symbols).keys().sorted(), elements, message: repr(symbols))
 }
 
-#for symbols in (open-turnout, dot-set) {
-  assert(symbols.track == generic.track and symbols.buffer-stop == generic.buffer-stop, message: repr(symbols))
-  assert(symbols.turnout != generic.turnout, message: repr(symbols))
+#for (symbols, same) in ((open-turnout, ("track", "track-end")), (dot-set, ())) {
+  for (element, value) in dictionary(symbols) {
+    assert.eq(value == dictionary(generic).at(element), element in same, message: element)
+  }
+}
+
+// The track of a set draws the ends that it is given as a kind with the symbol of the ends of
+// that set, as its track-end does, also with a second import line. dot-set notes the ends
+// that it draws.
+#for (schematic-set, track-set, noted) in (
+  (generic, none, 0),
+  (open-turnout, none, 0),
+  (dot-set, none, 4),
+  (generic, dot-set, 2),
+  (dot-set, generic, 2),
+  (open-turnout, dot-set, 2),
+) {
+  cetz.canvas({
+    import cetz.draw: get-ctx
+    import schematic-set: *
+    import (if track-set == none { schematic-set } else { track-set }): track
+
+    track((0, 0), (east: 2), ends: "]")
+    track((0, 1), (east: 2))
+    track-end((0, 1))
+    track-end((2, 1))
+
+    get-ctx(ctx => {
+      let kinds = noted-ends(ctx, "dot-set").map(entry => entry.end.kind)
+      assert.eq(kinds, ("buffer-stop",) * noted, message: repr((schematic-set, track-set)))
+    })
+  })
+}
+
+// bind binds further symbols to the parameters that they are named after: the track draws
+// the ends that it is given as a kind with the symbol bound to _end-symbol, also when
+// _end-symbol is auto, and a symbol given to _end-symbol takes its place, as for symbol.
+// none stands for no argument.
+#for (track, end-symbol, expected) in (
+  (model.bind(model.track, line, _end-symbol: noting-end("a")), none, "a"),
+  (model.bind(model.track, line, _end-symbol: noting-end("a")), auto, "a"),
+  (model.bind(model.track, line, _end-symbol: noting-end("a")), noting-end("b"), "b"),
+  (model.bind(model.bind(model.track, line, _end-symbol: noting-end("a")), line, _end-symbol: noting-end("b")), none, "b"),
+  (model.bind(generic.track, line, _end-symbol: noting-end("a")), none, "a"),
+  (model.bind(dot-set.track, line, _end-symbol: noting-end("a")), none, "a"),
+  (model.bind(model.track.with(_end-symbol: noting-end("a")), line), none, "a"),
+) {
+  cetz.canvas({
+    import cetz.draw: get-ctx
+
+    track((0, 0), (east: 2), start: "]", end: "buffer-stop", ..if end-symbol != none { (_end-symbol: end-symbol) })
+
+    get-ctx(ctx => {
+      for key in ("a", "b", "dot-set") {
+        let kinds = noted-ends(ctx, key).map(entry => entry.end.kind)
+        assert.eq(kinds, if key == expected { ("buffer-stop",) * 2 } else { () }, message: key)
+      }
+    })
+  })
 }
 
 // Draws a simple turnout with `turnout` and checks that it has the symbol `expected`
@@ -103,7 +162,8 @@
 #check-symbol(model.turnout.with(symbol: bar), bar, "model with bar")
 
 // The same track schematic with the elements of another set changes only the symbol of the
-// turnout, and a second import line takes one element from another set
+// turnout, also in dot-set, whose track draws the same line as the one of generic, and a
+// second import line takes one element from another set
 #for (schematic-set, turnout-set, expected) in (
   (generic, none, triangle),
   (open-turnout, none, open-turnout-symbol),

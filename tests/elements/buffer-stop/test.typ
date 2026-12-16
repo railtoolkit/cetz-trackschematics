@@ -11,7 +11,7 @@
   }
 
   for dir in ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west") {
-    buffer-stop("tr-" + dir + ".end")
+    track-end("tr-" + dir + ".end")
   }
 })
 
@@ -25,7 +25,7 @@
   }
 
   for dir in ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west") {
-    buffer-stop("tr-" + dir + ".start")
+    track-end("tr-" + dir + ".start")
   }
 })
 
@@ -35,7 +35,7 @@
   import railtoolkit-trackschematics.generic: *
 
   for dir in ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west") {
-    track((0, 0), ((dir): 1), end: buffer-stop)
+    track((0, 0), ((dir): 1), end: track-end)
   }
 })
 
@@ -46,7 +46,7 @@
   import railtoolkit-trackschematics.generic: *
 
   for dir in ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west") {
-    track((rel: ((dir): 1), to: (0, 0)), (0, 0), start: buffer-stop)
+    track((rel: ((dir): 1), to: (0, 0)), (0, 0), start: track-end)
   }
 })
 
@@ -68,5 +68,36 @@
 
   for dir in ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west") {
     track((rel: ((dir): 1), to: (0, 0)), (0, 0), start: "]")
+  }
+})
+
+#pagebreak()
+
+#cetz.canvas({
+  import railtoolkit-trackschematics.generic: *
+
+  for dir in ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west") {
+    track((0, 0), ((dir): 1), end: "buffer-stop")
+  }
+})
+
+#pagebreak()
+
+#cetz.canvas({
+  import railtoolkit-trackschematics.generic: *
+
+  for dir in ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west") {
+    track((0, 0), ((dir): 1), name: "tr-" + dir)
+    track-end("tr-" + dir + ".end", kind: "sliding-buffer-stop")
+  }
+})
+
+#pagebreak()
+
+#cetz.canvas({
+  import railtoolkit-trackschematics.generic: *
+
+  for dir in ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west") {
+    track((rel: ((dir): 1), to: (0, 0)), (0, 0), start: "]--")
   }
 })

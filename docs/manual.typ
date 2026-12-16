@@ -197,6 +197,9 @@ track((0, 1), (east: 1), (south-east: "tr-1"))
   first-heading-level: 1,
   show-module-name: false,
   show-outline: false,
+  // A parameter that starts with _ is only for sets (see "Sets of symbols" in the
+  // implementation manual)
+  omit-private-parameters: true,
   style: (
     ..style,
     show-example: (..args) => block(breakable: false, (style.show-example)(..args)),
@@ -229,7 +232,11 @@ Each section of this chapter shows one set, its symbols and the styles they take
 
 // The sets of symbols, each with the files of its symbols. A new set is one line here.
 #let symbol-sets = (
-  generic: ("/src/symbols/generic/track.typ", "/src/symbols/generic/turnout.typ"),
+  generic: (
+    "/src/symbols/generic/track.typ",
+    "/src/symbols/generic/track-end.typ",
+    "/src/symbols/generic/turnout.typ",
+  ),
   open-turnout: ("/src/symbols/open-turnout/turnout.typ",),
 )
 

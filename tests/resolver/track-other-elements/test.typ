@@ -43,7 +43,7 @@
   circle((name: "tr-1", anchor: 5.5), radius: .1, fill: purple, stroke: none)
 
   // An element of the package, at the last position, which is the end of the track
-  buffer-stop("tr-1.7")
+  track-end("tr-1.7")
 
   // The same name in two groups, from outside the groups and from another group
   group(name: "g", {

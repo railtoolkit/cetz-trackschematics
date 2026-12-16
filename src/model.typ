@@ -48,62 +48,98 @@
 // The manual is built from the documentation in this file with tidy. Documentation is
 // written with three slashes, so this header uses two to stay out of it.
 
-#import "/src/types.typ": cetz, check-symbol, end-of-track-type, track-type, turnout-type
+#import "/src/types.typ": check-symbol, end-of-track-type, track-type, turnout-type
+#import "/src/utils/error.typ": element-to-string
 
-/// Draws a buffer stop
+// The kinds of the ends of a track that the model knows, and their short forms
+#let end-kinds = ("buffer-stop", "sliding-buffer-stop")
+#let end-short-forms = ("]": "buffer-stop", "]--": "sliding-buffer-stop")
+
+/// Draws the end of a track.
 ///
-/// The direction is inferred from the track.
-/// Buffer stops must be drawn at the start or the end of a track.
+/// An end is drawn at the start or the end of a track, turned away from the track.
+/// If several tracks start or end there, it belongs to the one drawn last.
+/// Its kind says what is there.
 ///
-/// ```examplec
-/// >>> cetz.canvas({
-/// >>> import railtoolkit-trackschematics.generic: *
-/// track((), (east: 4), (north-east: 2), name: "tr-1")
-/// buffer-stop(())
-/// buffer-stop("tr-1.start")
-/// >>> })
-/// ```
-///
-/// Buffer stops can also be added directly to a track with the start and end parameter.
 /// ```examplec
 /// >>> cetz.canvas({
 /// >>> import railtoolkit-trackschematics.generic: *
 /// track(
-///   (),  (east: 4), (north-east: 2),
-///   start: buffer-stop,
-///   end: buffer-stop,
-///   name: "tr-1"
+///   (), (east: 4), (north-east: 2),
+///   name: "tr-1",
+/// )
+/// track-end(())
+/// track-end(
+///   "tr-1.start",
+///   kind: "sliding-buffer-stop",
 /// )
 /// >>> })
 /// ```
-#let buffer-stop(
-  /// Positional coordinate to draw the buffer stop.
+///
+/// A track draws its ends itself, given their kinds with its parameters `ends`, `start` and `end`.
+/// An end with arguments of its own is given there as `track-end` with these arguments:
+///
+/// ```examplec
+/// >>> cetz.canvas({
+/// >>> import railtoolkit-trackschematics.generic: *
+/// track(
+///   (), (east: 3),
+///   ends: "]",
+///   end: track-end.with(stroke: red),
+/// )
+/// >>> })
+/// ```
+///
+/// How an end looks is up to its symbol: the one of the set that it is imported from (see the chapter "Symbols"), or the one given with the parameter `symbol`.
+///
+#let track-end(
+  /// Positional coordinate: the start or the end of a track.
   /// -> coordinate
   point,
 
-  /// How to stroke the buffer stop. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for more details.
-  /// -> auto | none | length | color | gradient | stroke | tiling | dictionary
-  stroke: auto,
-) = {
-  let type-def = (
-    name: "buffer-stop",
-    default-styles: (stroke: 1.25pt),
-    draw: (..styles) => {
-      let h = .25
-      let w = .1
+  /// Kind of the end, in full or by its short form. Can be:
+  /// - `"buffer-stop"` or `"]"`: a buffer stop
+  /// - `"sliding-buffer-stop"` or `"]--"`: a sliding buffer stop, which brakes a train by sliding along the rails
+  /// -> str
+  kind: "buffer-stop",
 
-      cetz.draw.translate(x: -styles.named().stroke.thickness / 2)
-      cetz.draw.line(
-        (-w, -h / 2),
-        (0, -h / 2),
-        (0, h / 2),
-        (-w, h / 2),
-        ..styles,
-      )
-    },
+  /// The symbol that draws the end.
+  /// With `auto`, the default, the end is drawn with the symbol of the set that it is imported from: after `import railtoolkit-trackschematics.generic: *` with the bracket of `generic` for a buffer stop (see the chapter "Symbols").
+  /// Another symbol draws this end in place of it, and the end then takes the styles of that symbol.
+  ///
+  /// A symbol is a dictionary with `default-styles`, the styles that it reads and their defaults, and `draw`, the function that draws it.
+  /// How to write one is described in "Track end symbol" in the implementation manual.
+  /// -> auto | dictionary
+  symbol: auto,
+
+  /// Styles for the symbol, as named arguments, for example `stroke: red`. They take precedence over `set-style(track-end: ...)`.
+  /// A style that the symbol does not have is ignored.
+  /// -> any
+  ..styles,
+) = {
+  check-symbol("track end", symbol, point, none)
+
+  assert(
+    styles.pos().len() == 0,
+    message: element-to-string("track end", point, none)
+      + "Only the coordinate is positional, the styles are named arguments, got "
+      + repr(styles.pos()),
+  )
+  // The kind in full, also where it is given by its short form
+  let kind = if type(kind) == str { end-short-forms.at(kind, default: kind) } else { kind }
+  assert(
+    kind in end-kinds,
+    message: element-to-string("track end", point, none)
+      + "The kind of an end can be "
+      + end-kinds.map(repr).join(", ", last: " or ")
+      + ", or a short form of one ("
+      + end-short-forms.keys().map(repr).join(", ")
+      + "), got "
+      + repr(kind),
   )
 
-  end-of-track-type(type-def, point, stroke: stroke)
+  let type-def = (name: "track-end", default-styles: symbol.default-styles, draw: symbol.draw)
+  end-of-track-type(type-def, point, kind: kind, ..styles)
 }
 
 /// Draws a track
@@ -144,51 +180,6 @@
   /// -> str
   kind: "main",
 
-  /// Element at start of track e.g. `buffer-stop`
-  ///```examplec
-  /// >>> cetz.canvas({
-  /// >>> import railtoolkit-trackschematics.generic: *
-  /// track(
-  ///   (),  (east: 2),
-  ///   start: buffer-stop,
-  ///   name: "tr-1"
-  /// )
-  /// >>> })
-  /// ```
-  /// Elements at the end of track are aliased:
-  /// - "\]" #sym.arrow `buffer-stop`
-  ///
-  /// ```examplec
-  /// >>> cetz.canvas({
-  /// >>> import railtoolkit-trackschematics.generic: *
-  /// track(
-  ///   (),  (east: 2),
-  ///   start: "]",
-  ///   name: "tr-1"
-  /// )
-  /// >>> })
-  /// ```
-  ///
-  /// -> none | function
-  start: none,
-
-  /// Element at end of track e.g. `buffer-stop`
-  ///```examplec
-  /// >>> cetz.canvas({
-  /// >>> import railtoolkit-trackschematics.generic: *
-  /// track(
-  ///   (),  (east: 2),
-  ///   end: buffer-stop,
-  ///   name: "tr-1"
-  /// )
-  /// >>> })
-  /// ```
-  ///
-  /// Aliases can also be used. See start attribute.
-  ///
-  /// -> none | function
-  end: none,
-
   /// Anchor name.
   /// -> none | str
   name: none,
@@ -219,18 +210,61 @@
   /// How to write one is described in "Track symbol" in the implementation manual.
   /// -> auto | dictionary
   symbol: auto,
+
+  /// The ends of the track, at its first and its last point: given by their kind, such as `"buffer-stop"`, or as `track-end` with arguments of its own (see `track-end`).
+  /// With `none`, the default, none are drawn.
+  /// `start` and `end` give one of them another value.
+  ///
+  /// ```examplec
+  /// >>> cetz.canvas({
+  /// >>> import railtoolkit-trackschematics.generic: *
+  /// track(
+  ///   (), (east: 3),
+  ///   ends: "buffer-stop",
+  /// )
+  /// track(
+  ///   (0, -1), (east: 3),
+  ///   ends: "buffer-stop",
+  ///   end: "sliding-buffer-stop",
+  /// )
+  /// >>> })
+  /// ```
+  /// -> none | str | function
+  ends: none,
+
+  /// The end at the first point of the track, like `ends`.
+  /// With `auto`, the default, it is the value of `ends`.
+  /// -> auto | none | str | function
+  start: auto,
+
+  /// Like `start`, at the last point of the track.
+  /// -> auto | none | str | function
+  end: auto,
+
+  // The symbol that draws the ends given by their kind. A set binds its own (see "Sets of
+  // symbols" in the implementation manual); the user manual leaves this parameter out.
+  _end-symbol: auto,
 ) = {
   check-symbol("track", symbol, points.pos(), name)
 
-  let aliases = (
-    "]": buffer-stop,
-  )
-
-  // The element at one end of the track, from the value of the parameter `start` or `end`
-  // (`which`): a function, the alias of one, or none
+  // The element at one end of the track, from the value of the parameter `ends`, `start` or
+  // `end` (`which`): a function, an end of a kind or of the short form of one, or none. The
+  // track checks the kind itself, so that an error names the track.
   let end-element(element, which) = if type(element) == str {
-    assert(element in aliases, message: "Alias for " + which + " can not be found: " + element)
-    aliases.at(element)
+    assert(
+      end-short-forms.at(element, default: element) in end-kinds,
+      message: element-to-string("track", points.pos(), name)
+        + "The "
+        + which
+        + " of a track can be a kind of end ("
+        + end-kinds.map(repr).join(", ")
+        + "), a short form of one ("
+        + end-short-forms.keys().map(repr).join(", ")
+        + ") or an element, got "
+        + repr(element),
+    )
+
+    point => track-end(point, kind: element, symbol: _end-symbol)
   } else if type(element) == function {
     element
   }
@@ -241,8 +275,8 @@
     points.pos(),
     name: name,
     kind: kind,
-    start: end-element(start, "start"),
-    end: end-element(end, "end"),
+    start: if start == auto { end-element(ends, "ends") } else { end-element(start, "start") },
+    end: if end == auto { end-element(ends, "ends") } else { end-element(end, "end") },
     ..points.named(),
   )
 }
@@ -370,13 +404,26 @@
 
 // The element `element` with the symbol `symbol` bound to it, as a set gives it to a track
 // schematic. It draws with `symbol` when its parameter symbol is not given or is auto, and a
-// symbol given to it takes the place of `symbol`.
-#let bind(element, symbol) = (..args) => {
-  let named = args.named()
+// symbol given to it takes the place of `symbol`. Further symbols are bound the same way to
+// the parameters that they are named after, such as the symbol of the ends of a track:
+// bind(track, line, _end-symbol: bracket).
+#let bind(element, symbol, ..symbols) = {
+  assert.eq(
+    symbols.pos(),
+    (),
+    message: "bind takes the symbol of the element, and further symbols by the name of their parameter",
+  )
+  let symbols = (symbol: symbol, ..symbols.named())
 
-  if named.at("symbol", default: auto) == auto {
-    named.insert("symbol", symbol)
+  (..args) => {
+    let named = args.named()
+
+    for (parameter, symbol) in symbols {
+      if named.at(parameter, default: auto) == auto {
+        named.insert(parameter, symbol)
+      }
+    }
+
+    element(..args.pos(), ..named)
   }
-
-  element(..args.pos(), ..named)
 }

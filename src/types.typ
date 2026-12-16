@@ -1,5 +1,5 @@
-#import "/src/utils/init.typ": cetz, init, resolve-rounded, track-points-in-frame
-#import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, track-id
+#import "/src/utils/init.typ": cetz, init, resolve-rounded, round-point, track-points-in-frame
+#import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, track-id, track-name
 #import "/src/utils/turnouts.typ": (
   could-still-match, is-preferred-tracks, no-pattern-message, track-legs, turnout-draw-data,
   two-preferred-diverging-legs, two-preferred-message,
@@ -35,30 +35,8 @@
   )
 }
 
-#let base-type(type-def) = {
-  init()
-
-  assert("name" in type-def.keys())
-  assert("default-styles" in type-def.keys())
-
-  let (default-styles, name) = type-def
-
-  // Add the default styles of the type, keeping the styles that the user has set before
-  cetz.draw.set-ctx(ctx => {
-    let user-style = ctx.style.at(name, default: (:))
-    let style = cetz.styles.resolve(default-styles, merge: user-style)
-
-    if style != user-style {
-      ctx.style = cetz.styles.merge(ctx.style, ((name): style))
-    }
-
-    ctx
-  })
-}
-
 // The styles of an element: the default styles of its symbol, below the styles that the
-// user has set for it, below its arguments. The defaults of a buffer stop are kept among
-// the styles of the canvas, see base-type, so they are not passed here.
+// user has set for it, below its arguments
 #let resolve-styles(ctx, styles, root, defaults: (:)) = {
   let element-fill = ctx.style.at(root, default: (:)).at("fill", default: defaults.at("fill", default: none))
   styles = cetz.styles.resolve(ctx.style, merge: styles, root: root, base: defaults)
@@ -201,8 +179,11 @@
       // Add the legs of the track to the turnouts that were placed before it
       ctx = link-track-to-turnouts(ctx, pts, id)
 
-      // All tracks are kept by id, with the frame they were drawn in
-      ctx.trackschematics.tracks.insert(id, (transform: ctx.transform, pts: pts))
+      // All tracks are kept by id, with the frame they were drawn in and their kind. Only a
+      // track that is not a main track keeps its kind: a field in every track makes a track
+      // schematic with many tracks compile slower.
+      let track = (transform: ctx.transform, pts: pts, ..if kind != "main" { (kind: kind) })
+      ctx.trackschematics.tracks.insert(id, track)
 
       ctx
     })
@@ -313,36 +294,61 @@
   cetz.draw.get-ctx(ctx => draw-finished-turnouts(ctx))
 }
 
-#let end-of-track-type(type-def, point, ..args) = {
-  base-type(type-def)
+// The end of a track of the kind `kind` at `point`: the library finds the track that starts
+// or ends there, and the draw function of the type-def draws the end, given the end as
+// (kind:, anchor:, track:) and the styles. It draws with the end as the origin, turned away
+// from the track, and the points of the track are given in this frame.
+#let end-of-track-type(type-def, point, kind: none, ..args) = {
+  init()
 
+  assert("name" in type-def.keys())
+  assert("default-styles" in type-def.keys())
   assert("draw" in type-def.keys())
 
   cetz.draw.get-ctx(ctx => {
     let (ctx, point) = resolve-rounded(ctx, point)
-    let styles = resolve-styles(ctx, args.named(), type-def.name)
 
-    let dir
-    for track in ctx.trackschematics.tracks.values() {
+    // The symbol is given only the styles that it has defaults for, which are those that it reads
+    let styles = resolve-styles(ctx, args.named(), type-def.name, defaults: type-def.default-styles)
+    styles = type-def.default-styles.keys().map(key => (key, styles.at(key))).to-dict()
+
+    // The track, the anchor of the end on it, and the point of the track next to the end.
+    // The track drawn last comes first, so that a track that draws its ends finds itself,
+    // also where another track starts or ends at the same point.
+    let found = none
+    for (id, track) in ctx.trackschematics.tracks.pairs().rev() {
       let pts = track-points-in-frame(track, ctx.transform)
 
-      if pts.at(0) == point {
-        dir = cetz.vector.angle2(pts.at(1), point)
+      if pts.first() == point {
+        found = (id, track.at("kind", default: "main"), pts, "start", pts.at(1))
         break
       }
 
-      if pts.at(-1) == point {
-        dir = cetz.vector.angle2(pts.at(-2), point)
+      if pts.last() == point {
+        found = (id, track.at("kind", default: "main"), pts, "end", pts.at(-2))
         break
       }
     }
 
-    assert(dir != none, message: "Could not find track end or start.")
+    assert(found != none, message: "Could not find track end or start.")
+
+    let (id, track-kind, pts, anchor, next) = found
+    let dir = cetz.vector.angle2(next, point)
+
+    // The points of the track in the frame of the end, moved by -point and turned by -dir
+    let (cos, sin) = (calc.cos(dir), calc.sin(dir))
+    let points = pts.map(pt => {
+      let (x, y, z) = cetz.vector.sub(pt, point)
+      round-point((x * cos + y * sin, y * cos - x * sin, z))
+    })
 
     cetz.draw.scope({
       cetz.draw.set-origin(point)
       cetz.draw.rotate(dir)
-      (type-def.draw)(..styles)
+      (type-def.draw)(
+        (kind: kind, anchor: anchor, track: (name: track-name(id), points: points, kind: track-kind)),
+        ..styles,
+      )
     })
   })
 }

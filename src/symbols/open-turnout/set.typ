@@ -4,7 +4,7 @@
 // their own come from generic. As in generic, the elements are bound in a block, so that
 // only they are exported and the imports stay inside it.
 
-#let (track, buffer-stop, turnout) = {
+#let (track, track-end, turnout) = {
   import "/src/model.typ"
   import "/src/symbols/generic/set.typ" as generic
   import "/src/symbols/open-turnout/turnout.typ" as symbols

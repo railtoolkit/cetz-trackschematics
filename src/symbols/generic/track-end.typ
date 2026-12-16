@@ -1,0 +1,45 @@
+#import "/src/utils/init.typ": cetz
+
+/// The end of a track, drawn by its kind:
+/// - `"buffer-stop"` or `"]"`: a bracket across the end of the track, open towards the track
+/// - `"sliding-buffer-stop"` or `"]--"`: the same bracket, set back from the end, so that the track goes on behind it
+///
+/// ```examplec
+/// >>> cetz.canvas({
+/// >>> import railtoolkit-trackschematics.generic: *
+/// track(
+///   (0, 0), (east: 6),
+///   start: "buffer-stop",
+///   end: "sliding-buffer-stop",
+/// )
+/// >>> })
+/// ```
+///
+/// Styles:
+/// - `stroke`: how to stroke the bracket, `1.25pt` by default. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
+#let track-end = (
+  // The styles that the symbol reads, with their defaults
+  default-styles: (stroke: 1.25pt),
+  // Draws the end, given the data of the end and the styles (see "Track end symbol" in the
+  // implementation manual)
+  draw: (end, ..styles) => {
+    // How far the bracket stands back from the end: a sliding buffer stop leaves the track
+    // on which it slides. The kinds and their short forms are those of the model (end-kinds
+    // and end-short-forms in model.typ), and the symbol is given the kind in full.
+    let back = (buffer-stop: 0, sliding-buffer-stop: .3).at(end.kind, default: none)
+    if back != none {
+      let h = .25
+      let w = .1
+
+      // The bracket lies on the track, not beyond the point where it stands
+      cetz.draw.translate(x: -styles.named().stroke.thickness / 2)
+      cetz.draw.line(
+        (-back - w, -h / 2),
+        (-back, -h / 2),
+        (-back, h / 2),
+        (-back - w, h / 2),
+        ..styles,
+      )
+    }
+  },
+)
