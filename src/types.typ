@@ -5,14 +5,34 @@
   two-preferred-diverging-legs, two-preferred-message,
 )
 #import "/src/utils/error.typ": element-to-string
-// Change style to named element
-// Important so user can change default styles
-#let set-style-to(style, name) = {
-  if type(style) == arguments {
-    style = style.named()
-  }
 
-  cetz.styles.resolve(style, merge: style.at(name))
+// Whether `symbol` is a symbol: a dictionary with default-styles, the styles that it reads
+// and their defaults, and draw, the function that draws it. Other entries are allowed.
+#let is-symbol(symbol) = (
+  type(symbol) == dictionary
+    and type(symbol.at("default-styles", default: none)) == dictionary
+    and type(symbol.at("draw", default: none)) == function
+)
+
+// Stops with an error if `symbol`, the symbol of an element of the kind `element` (such as
+// "track") at `point` with the name `name`, is auto, so missing, or is not a symbol
+#let check-symbol(element, symbol, point, name) = {
+  assert(
+    symbol != auto,
+    message: element-to-string(element, point, name)
+      + "This "
+      + element
+      + " belongs to no set of symbols and has no symbol of its own. Import the elements from a set, for example with import railtoolkit-trackschematics.generic: *, or give the "
+      + element
+      + " a symbol.",
+  )
+
+  assert(
+    is-symbol(symbol),
+    message: element-to-string(element, point, name)
+      + "A symbol is a dictionary with default-styles, the styles that it reads and their defaults, and draw, the function that draws it, got "
+      + repr(symbol),
+  )
 }
 
 #let base-type(type-def) = {
@@ -37,8 +57,8 @@
 }
 
 // The styles of an element: the default styles of its symbol, below the styles that the
-// user has set for it, below its arguments. The defaults of a track and a buffer stop are
-// kept among the styles of the canvas, see base-type, so they are not passed here.
+// user has set for it, below its arguments. The defaults of a buffer stop are kept among
+// the styles of the canvas, see base-type, so they are not passed here.
 #let resolve-styles(ctx, styles, root, defaults: (:)) = {
   let element-fill = ctx.style.at(root, default: (:)).at("fill", default: defaults.at("fill", default: none))
   styles = cetz.styles.resolve(ctx.style, merge: styles, root: root, base: defaults)
@@ -160,16 +180,20 @@
 // and anchors, and the elements at its ends. The draw function of the type-def only draws
 // how the track looks, given the track as (name:, points:, kind:) and the styles.
 #let track-type(type-def, points, name: none, kind: none, start: none, end: none, ..args) = {
-  base-type(type-def)
+  init()
 
   assert("name" in type-def.keys())
+  assert("default-styles" in type-def.keys())
   assert("draw" in type-def.keys())
 
   assert(points.len() > 1, message: "track expects at least two points, got " + str(points.len()))
 
   cetz.draw.get-ctx(ctx => {
     let (ctx, ..pts) = resolve-rounded(ctx, ..points)
-    let styles = resolve-styles(ctx, args.named(), type-def.name)
+
+    // The symbol is given only the styles that it has defaults for, which are those that it reads
+    let styles = resolve-styles(ctx, args.named(), type-def.name, defaults: type-def.default-styles)
+    styles = type-def.default-styles.keys().map(key => (key, styles.at(key))).to-dict()
 
     cetz.draw.set-ctx(ctx => {
       let id = track-id(name, ctx.trackschematics.tracks.len())

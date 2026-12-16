@@ -229,7 +229,7 @@ Each section of this chapter shows one set, its symbols and the styles they take
 
 // The sets of symbols, each with the files of its symbols. A new set is one line here.
 #let symbol-sets = (
-  generic: ("/src/symbols/generic/turnout.typ",),
+  generic: ("/src/symbols/generic/track.typ", "/src/symbols/generic/turnout.typ"),
   open-turnout: ("/src/symbols/open-turnout/turnout.typ",),
 )
 

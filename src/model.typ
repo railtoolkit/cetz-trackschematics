@@ -48,9 +48,7 @@
 // The manual is built from the documentation in this file with tidy. Documentation is
 // written with three slashes, so this header uses two to stay out of it.
 
-#import "/src/types.typ": cetz, end-of-track-type, set-style-to, track-type, turnout-type
-#import "/src/utils/error.typ": element-to-string
-#import "/src/utils/turnouts.typ": is-symbol
+#import "/src/types.typ": cetz, check-symbol, end-of-track-type, track-type, turnout-type
 
 /// Draws a buffer stop
 ///
@@ -117,8 +115,13 @@
 /// track((), (east: 3), (north-east: 2), (east: 4))
 /// >>> })
 /// ```
+///
+/// How a track looks is up to its symbol: the one of the set that it is imported from (see the chapter "Symbols"), or the one given with the parameter `symbol`.
+///
 #let track(
-  /// Positional two or more coordinates to draw tracks.
+  /// Two or more coordinates of the track, as positional arguments.
+  /// Named arguments that are not parameters of `track` are styles for its symbol, for example `stroke: red`. They take precedence over `set-style(track: ...)`.
+  /// A style that the symbol does not have is ignored.
   /// -> coordinate
   ..points,
 
@@ -140,10 +143,6 @@
   ///
   /// -> str
   kind: "main",
-
-  /// How to stroke the track. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for more details.
-  /// -> none | length | color | gradient | stroke | tiling | dictionary
-  stroke: auto,
 
   /// Element at start of track e.g. `buffer-stop`
   ///```examplec
@@ -193,7 +192,36 @@
   /// Anchor name.
   /// -> none | str
   name: none,
+
+  /// The symbol that draws the track.
+  /// With `auto`, the default, the track is drawn with the symbol of the set that it is imported from: after `import railtoolkit-trackschematics.generic: *` with the line of `generic` (see the chapter "Symbols").
+  /// Another symbol draws this track in place of it, and the track then takes the styles of that symbol.
+  ///
+  /// ```examplec
+  /// >>> cetz.canvas({
+  /// >>> import railtoolkit-trackschematics.generic: *
+  /// >>> import cetz.draw: line
+  /// // symbol: auto, the line of generic
+  /// track((0, 0), (east: 4))
+  ///
+  /// // A symbol that draws a dashed line
+  /// let dashed = (
+  ///   default-styles: (stroke: (thickness: 1pt, dash: "dashed")),
+  ///   draw: (track, ..styles) => {
+  ///     line(..track.points, ..styles)
+  ///   },
+  /// )
+  /// track((0, -1), (east: 4), symbol: dashed)
+  /// >>> })
+  /// ```
+  ///
+  /// A symbol is a dictionary with `default-styles`, the styles that it reads and their defaults, and `draw`, the function that draws it.
+  /// How to write one is described in "Track symbol" in the implementation manual.
+  /// -> auto | dictionary
+  symbol: auto,
 ) = {
+  check-symbol("track", symbol, points.pos(), name)
+
   let aliases = (
     "]": buffer-stop,
   )
@@ -207,18 +235,7 @@
     element
   }
 
-  let type-def = (
-    name: "track",
-    default-styles: (stroke: 1pt, main: (stroke: 2pt)),
-    draw: (track, ..styles) => {
-      if track.kind == "main" {
-        styles = set-style-to(styles, "main")
-      }
-
-      cetz.draw.line(..track.points, ..styles)
-    },
-  )
-
+  let type-def = (name: "track", default-styles: symbol.default-styles, draw: symbol.draw)
   track-type(
     type-def,
     points.pos(),
@@ -226,7 +243,7 @@
     kind: kind,
     start: end-element(start, "start"),
     end: end-element(end, "end"),
-    stroke: stroke,
+    ..points.named(),
   )
 }
 
@@ -345,18 +362,7 @@
   /// -> any
   ..styles,
 ) = {
-  assert(
-    symbol != auto,
-    message: element-to-string("turnout", point, name)
-      + "This turnout belongs to no set of symbols and has no symbol of its own. Import the elements from a set, for example with import railtoolkit-trackschematics.generic: *, or give the turnout a symbol.",
-  )
-
-  assert(
-    is-symbol(symbol),
-    message: element-to-string("turnout", point, name)
-      + "A symbol is a dictionary with default-styles, the styles that it reads and their defaults, and draw, the function that draws it, got "
-      + repr(symbol),
-  )
+  check-symbol("turnout", symbol, point, name)
 
   let type-def = (name: "turnout", default-styles: symbol.default-styles, draw: symbol.draw)
   turnout-type(type-def, point, name: name, strict: strict, preferred: preferred, ..styles)

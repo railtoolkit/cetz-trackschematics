@@ -9,7 +9,7 @@
 
 // A track schematic gets its symbols from the set that it imports the elements from. A set
 // has exactly the elements of generic and differs from it only in their symbols.
-// open-turnout and dot-set are sets built like generic, with the open turnout and with dot
+// open-turnout and dot-set are sets built on generic, with the open turnout and with dot
 // as the turnout. dot and bar, and the track schematics and the set at the end, are the code of
 // the examples in the manual and the implementation manual.
 

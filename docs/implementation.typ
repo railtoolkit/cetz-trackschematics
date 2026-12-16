@@ -31,9 +31,61 @@
 
 #outline(depth: 2)
 
+= Symbols
+
+How an element looks is up to its symbol. A symbol is a dictionary with two entries:
+
+/ default-styles: The styles that the symbol uses, with their default values. A style without a meaningful default is set to `auto` or `none`.
+
+/ draw: The function that draws the element. It receives the data of the element as its first argument and the styles as named arguments.
+
+An element draws with the symbol that its set binds to it (see Sets of symbols), or with a symbol given to it with the parameter `symbol`. The track and the turnout have symbols.
+
+The styles passed to `draw` are exactly those listed in `default-styles`. An argument of the element takes precedence over `set-style` for the element, for example `set-style(track: ...)`, which takes precedence over the default. Other styles are not passed, so `draw` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole canvas, for example with `set-style(fill: blue)`. A fill of `auto` without a fill for the whole canvas becomes the color of the stroke of the canvas.
+
+The data is the interface between the library and the symbols. Future versions may add attributes, while renaming or removing one is a breaking change. A symbol should therefore read only the attributes it needs.
+
+= Track symbol
+
+A track symbol draws how a track looks, for example as a line. Everything else about the track stays with the library, whatever the symbol draws:
+
+- The positions and anchors of the track, such as `"tr-1.2"` and `"tr-1.end"`, are those of a line through its points.
+- The elements at its ends, such as a buffer stop, are drawn after the symbol.
+- The turnouts that the track completes are drawn after it, so they lie on top of it.
+- The track counts for the size of the canvas, also where the symbol draws nothing.
+
+The library calls `draw` once for each track. The symbol draws in the frame of the track, at the points as they are given. The following symbol draws a track as a line with a ring at each of its points:
+
+#example(```typc
+let marked = (
+  default-styles: (stroke: 1pt),
+  draw: (track, ..styles) => {
+    line(..track.points, ..styles)
+    for point in track.points {
+      circle(point, radius: .1, ..styles)
+    }
+  },
+)
+
+track((), (east: 2), (north-east: 1), (east: 1), name: "tr-1", symbol: marked)
+track("tr-1.1", (south-east: 1), (east: 2), symbol: marked)
+```)
+
+For the first of these tracks, `draw` receives:
+
+```typc
+(name: "tr-1", points: ((0, 0, 0), (2, 0, 0), (3, 1, 0), (4, 1, 0)), kind: "main")
+```
+
+/ name: The name of the track, or `none` if it has no name.
+
+/ points: Its points, in the order given, as coordinates `(x, y, z)`.
+
+/ kind: Its kind: `"main"`, the default, or `"secondary"`.
+
 = Turnout symbol
 
-A turnout symbol must be compatible with the track geometry detected by the library. This chapter introduces the terminology used to describe it: the center, the legs, the gaps, the short gaps, and the roles. The last section, Draw function, describes what a symbol is and which data it receives.
+A turnout symbol must be compatible with the track geometry detected by the library. This chapter introduces the terminology used to describe it: the center, the legs, the gaps, the short gaps, and the roles. The last section, Draw function, describes the data that a turnout symbol receives.
 
 Except in the last section, the figures show only the track geometry; the turnout symbols are omitted.
 
@@ -320,13 +372,7 @@ turnout("tr-1.2")
 
 == Draw function
 
-A symbol defines how a turnout is drawn. It is a dictionary with two entries:
-
-/ default-styles: The styles that the symbol uses, with their default values. A style without a meaningful default is set to `auto` or `none`.
-
-/ draw: The function that draws the symbol. It receives the turnout data as its first argument and the styles as named arguments.
-
-A symbol is passed to `turnout` with the parameter `symbol`. The following symbol draws a bar along the alternative leg of each short gap:
+The following turnout symbol draws a bar along the alternative leg of each short gap:
 
 #example(```typc
 let bar = (
@@ -386,9 +432,7 @@ Each short gap has three attributes:
 
 The legs of a short gap are the same dictionaries as in `legs`. A leg that bounds two short gaps, such as the through leg of a three-way turnout, appears in both.
 
-The styles passed to `draw` are exactly those listed in `default-styles`. An argument of `turnout` takes precedence over `set-style(turnout: ...)`, which takes precedence over the default. Other styles are not passed, so `draw` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole canvas, for example with `set-style(fill: blue)`. A fill of `auto` without a fill for the whole canvas becomes the color of the stroke of the canvas.
-
-The turnout data is the interface between the library and the symbols. Future versions may add attributes, while renaming or removing one is a breaking change. A symbol should therefore read only the attributes it needs, and iterate over the short gaps instead of assuming a fixed number of them.
+A turnout symbol should iterate over the short gaps instead of assuming a fixed number of them.
 
 = Sets of symbols
 
@@ -418,13 +462,13 @@ A track schematic imports `set.typ` with `*`, so it must export nothing else. Ty
 #let set-source = read("/src/symbols/generic/set.typ")
 #raw(set-source.slice(set-source.position("#let (")), lang: "typ", block: true)
 
-`model.bind` gives an element the symbol of the set: here the turnout draws with the triangle when `symbol` is not given or is `auto`, and a symbol given to the turnout takes its place. The turnout of `model` belongs to no set, so it needs a symbol: without one it stops with an error.
+`model.bind` gives an element the symbol of the set: here the track draws with the line and the turnout with the triangle when `symbol` is not given or is `auto`, and a symbol given to the element takes its place. The track and the turnout of `model` belong to no set, so they need a symbol: without one they stop with an error.
 
 == Imports
 
 The imports keep the model and the symbols apart, and only `set.typ` brings them together.
 
-- A symbol file imports only `cetz` (from `utils/init.typ`), symbols of other sets, and helpers from `utils/` that work without the context of the canvas. It never imports `model.typ`, `types.typ` or `utils/turnouts.typ`, the logic of the turnout: everything a symbol needs to know about a turnout comes with the data that `draw` is given.
+- A symbol file imports only `cetz` (from `utils/init.typ`), symbols of other sets, and helpers from `utils/` that work without the context of the canvas. It never imports `model.typ`, `types.typ` or `utils/turnouts.typ`, the logic of the turnout: everything a symbol needs to know about its element comes with the data that `draw` is given.
 - `set.typ` imports `model.typ`, the symbols of its set, and other sets.
 - `model.typ` imports no set and no symbol, so the model does not depend on any look.
 
@@ -435,7 +479,7 @@ A set for a standard that no set covers yet is added to the package in five step
 + A folder `src/symbols/<set>/` with one file per symbol of its own, each with its documentation for tidy: what the symbol shows, for example after which standard, and its styles with their defaults.
 + `set.typ` in that folder, built as described below.
 + A line in `lib.typ` that exports the set under its name.
-+ A test in `tests/symbols/<set>/` for each symbol, which calls its `draw` with turnout data written by hand, and the set in the test `symbols/sets`, which checks the elements that each set exports.
++ A test in `tests/symbols/<set>/` for each symbol, which calls its `draw` with data written by hand, and the set in the test `symbols/sets`, which checks the elements that each set exports.
 + A line in `symbol-sets` in `manual.typ` with the set and its symbol files, so that the user manual shows them.
 
 == set.typ

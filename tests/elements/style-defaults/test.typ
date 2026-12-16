@@ -1,92 +1,48 @@
 #import "/src/lib.typ" as railtoolkit-trackschematics
 #import "/tests/util.typ": cetz
 
-// The default styles of an element are added to the styles that the user has set for it
-// before its first use: what the user has set stays, what is missing is added, at every
-// depth. The styles are the same when the element is used again. A turnout is not one of
-// them: its defaults belong to its symbol, see turnout-styles.
+// The default styles of a buffer stop are added to the styles that the user has set for
+// it before its first use: what the user has set stays, what is missing is added. The
+// styles are the same when it is used again. A track and a turnout are not like this:
+// their defaults belong to their symbols, see track-symbol and turnout-styles.
 
 #let thickness(stroke) = stroke.at("thickness", default: none)
 #let paint(stroke) = stroke.at("paint", default: none)
 
-// Sets the styles `user` (or none), draws the element twice and checks its styles with `check`
-#let check-styles(name, user, check) = cetz.canvas({
+// Sets the styles `user` (or none), draws a buffer stop twice and checks its styles with `check`
+#let check-styles(user, check) = cetz.canvas({
   import cetz.draw: *
   import railtoolkit-trackschematics.generic: *
-
-  // The element number `i`, drawn above the one before
-  let elements = (
-    track: i => track((0, i), (east: 4)),
-    buffer-stop: i => {
-      track((0, i), (east: 4))
-      buffer-stop((4, i))
-    },
-  )
 
   if user != none {
     set-style(..user)
   }
 
+  // The buffer stop number `i`, drawn above the one before
   for i in range(2) {
-    (elements.at(name))(i)
-    get-ctx(ctx => check(ctx.style.at(name)))
+    track((0, i), (east: 4))
+    buffer-stop((4, i))
+    get-ctx(ctx => check(ctx.style.buffer-stop))
   }
 })
 
-// Defaults of track: stroke 1pt, and main tracks stroke 2pt
-#check-styles("track", none, s => {
-  assert.eq(thickness(s.stroke), 1pt)
-  assert.eq(thickness(s.main.stroke), 2pt)
-})
-
-// Some of the keys: the others are added
-#check-styles("track", (track: (stroke: red)), s => {
-  assert.eq(paint(s.stroke), red)
-  assert.eq(thickness(s.stroke), 1pt)
-  assert.eq(thickness(s.main.stroke), 2pt)
-})
-
-// All of the keys, with part of their values: the rest of the values is added
-#check-styles("track", (track: (stroke: red, main: (stroke: blue))), s => {
-  assert.eq(paint(s.stroke), red)
-  assert.eq(thickness(s.stroke), 1pt)
-  assert.eq(paint(s.main.stroke), blue)
-  assert.eq(thickness(s.main.stroke), 2pt)
-})
-
-// A key below another key that is not set at all
-#check-styles("track", (track: (main: (dash: "dashed"))), s => {
-  assert.eq(s.main.dash, "dashed")
-  assert.eq(thickness(s.stroke), 1pt)
-  assert.eq(thickness(s.main.stroke), 2pt)
-})
-
-// A value of the user wins over the default, also if the default is a different kind of value
-#check-styles("track", (track: (stroke: 3pt, main: (stroke: 5pt))), s => {
-  assert.eq(thickness(s.stroke), 3pt)
-  assert.eq(thickness(s.main.stroke), 5pt)
-})
-
 // Defaults of buffer-stop: stroke 1.25pt
-#check-styles("buffer-stop", none, s => assert.eq(thickness(s.stroke), 1.25pt))
+#check-styles(none, s => assert.eq(thickness(s.stroke), 1.25pt))
 
-#check-styles("buffer-stop", (buffer-stop: (stroke: red)), s => {
+#check-styles((buffer-stop: (stroke: red)), s => {
   assert.eq(paint(s.stroke), red)
   assert.eq(thickness(s.stroke), 1.25pt)
 })
 
-// The styles of one element do not change another one: a track gets its defaults whatever is set
-// for the turnout that is drawn with it
+// The styles of one element do not change another one: a buffer stop gets its defaults
+// whatever is set for the track and the turnout that are drawn with it
 #cetz.canvas({
   import cetz.draw: *
   import railtoolkit-trackschematics.generic: *
 
-  set-style(turnout: (fill: red))
-  track((0, 0), (east: 4), name: "tr")
+  set-style(track: (stroke: 3pt), turnout: (stroke: 5pt))
+  track((0, 0), (east: 4), name: "tr", end: buffer-stop)
   turnout("tr.2")
 
-  get-ctx(ctx => {
-    assert.eq(thickness(ctx.style.track.stroke), 1pt)
-    assert.eq(ctx.style.turnout.fill, red)
-  })
+  get-ctx(ctx => assert.eq(thickness(ctx.style.buffer-stop.stroke), 1.25pt))
 })

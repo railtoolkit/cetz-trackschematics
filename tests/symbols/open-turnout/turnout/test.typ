@@ -40,8 +40,9 @@
 
 // Draws the legs of the turnout from the center, and then the symbol over them as the
 // package calls it: with all its default styles, below the styles given here. `setup`
-// comes first, for the styles of the canvas.
-#let picture(turnout, setup: none, leg-stroke: auto, canvas-background: none, ..styles) = {
+// comes first, for the styles of the canvas. The legs have the stroke `leg-stroke`, by
+// default the one of main tracks, which the lines of the symbol take too.
+#let picture(turnout, setup: none, leg-stroke: 2pt, canvas-background: none, ..styles) = {
   cetz.canvas(background: canvas-background, {
     import cetz.draw: *
     setup

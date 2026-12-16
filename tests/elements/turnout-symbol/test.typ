@@ -1,6 +1,6 @@
 #import "/src/lib.typ" as railtoolkit-trackschematics
 #import "/src/symbols/generic/turnout.typ": turnout as triangle
-#import "/src/utils/turnouts.typ": is-symbol
+#import "/src/types.typ": is-symbol
 #import "/tests/util.typ": cetz
 
 // The parameter symbol of a turnout: the symbol given to it draws the turnout, with

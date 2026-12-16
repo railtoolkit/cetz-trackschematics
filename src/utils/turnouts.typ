@@ -191,14 +191,6 @@
     or (type(preferred) == array and preferred.len() > 0 and preferred.all(name => type(name) == str))
 )
 
-// Whether `symbol`, as given to turnout, is a symbol: a dictionary with the dictionary
-// default-styles and the function draw
-#let is-symbol(symbol) = (
-  type(symbol) == dictionary
-    and type(symbol.at("default-styles", default: none)) == dictionary
-    and type(symbol.at("draw", default: none)) == function
-)
-
 // The angles of the legs of the short gap `gap` (a pair of angles, see
 // short-gaps-for-legs) that belong to the preferred tracks, given by name. `legs` are
 // dictionaries with `angle` and `track`.

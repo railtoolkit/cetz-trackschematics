@@ -1,4 +1,5 @@
 #import "/src/utils/init.typ": cetz
+#import "/src/symbols/generic/track.typ": track as generic-track-symbol
 
 // How far the connection of an alternative leg keeps away from the line that it runs
 // beside, and how far it runs beside it
@@ -118,14 +119,13 @@
   // Draws the symbol with the center as the origin, given the data of the turnout and the
   // styles (see "Draw function" in the implementation manual)
   draw: (turnout, stroke: none, background: auto) => cetz.draw.get-ctx(ctx => {
-    // A turnout is drawn after its tracks, so the styles of the tracks are there: the
-    // styles of main tracks are those of tracks with the ones under main over them. Without
-    // them, the stroke of the canvas is taken.
+    // The stroke of main tracks: the styles set for tracks over the defaults of the track of
+    // generic, with the ones under main over them
     let stroke = if stroke != none {
       stroke
     } else {
-      let track = cetz.styles.resolve(ctx.style, root: "track")
-      cetz.styles.resolve(track, merge: track.at("main", default: (:))).at("stroke", default: ctx.style.stroke)
+      let track = cetz.styles.resolve(ctx.style, root: "track", base: generic-track-symbol.default-styles)
+      cetz.styles.resolve(track, merge: track.main).stroke
     }
 
     let background = if background not in (auto, none) {

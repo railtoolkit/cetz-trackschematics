@@ -6,11 +6,12 @@
 
 #let (track, buffer-stop, turnout) = {
   import "/src/model.typ"
-  import "/src/symbols/generic/turnout.typ" as symbols
+  import "/src/symbols/generic/track.typ": track as track-symbol
+  import "/src/symbols/generic/turnout.typ": turnout as turnout-symbol
 
   (
-    track: model.track,
+    track: model.bind(model.track, track-symbol),
     buffer-stop: model.buffer-stop,
-    turnout: model.bind(model.turnout, symbols.turnout),
+    turnout: model.bind(model.turnout, turnout-symbol),
   )
 }
