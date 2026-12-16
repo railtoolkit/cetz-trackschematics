@@ -198,37 +198,36 @@
     "]": buffer-stop,
   )
 
+  // The element at one end of the track, from the value of the parameter `start` or `end`
+  // (`which`): a function, the alias of one, or none
+  let end-element(element, which) = if type(element) == str {
+    assert(element in aliases, message: "Alias for " + which + " can not be found: " + element)
+    aliases.at(element)
+  } else if type(element) == function {
+    element
+  }
+
   let type-def = (
     name: "track",
     default-styles: (stroke: 1pt, main: (stroke: 2pt)),
-    draw: (pts, ..styles) => {
-      if kind == "main" {
+    draw: (track, ..styles) => {
+      if track.kind == "main" {
         styles = set-style-to(styles, "main")
       }
 
-      cetz.draw.line(..pts, ..styles, name: name)
-
-      if type(start) == function {
-        (start)(pts.first())
-      }
-
-      if type(end) == function {
-        (end)(pts.last())
-      }
-
-      if type(start) == str {
-        assert(start in aliases, message: "Alias for start can not be found: " + start)
-        (aliases.at(start))(pts.first())
-      }
-
-      if type(end) == str {
-        assert(end in aliases, message: "Alias for end can not be found: " + end)
-        (aliases.at(end))(pts.last())
-      }
+      cetz.draw.line(..track.points, ..styles)
     },
   )
 
-  track-type(type-def, points.pos(), stroke: stroke, name: name)
+  track-type(
+    type-def,
+    points.pos(),
+    name: name,
+    kind: kind,
+    start: end-element(start, "start"),
+    end: end-element(end, "end"),
+    stroke: stroke,
+  )
 }
 
 

@@ -156,7 +156,10 @@
   }
 }
 
-#let track-type(type-def, points, name: none, ..args) = {
+// A track: the library keeps its model, that is its points, its name with the positions
+// and anchors, and the elements at its ends. The draw function of the type-def only draws
+// how the track looks, given the track as (name:, points:, kind:) and the styles.
+#let track-type(type-def, points, name: none, kind: none, start: none, end: none, ..args) = {
   base-type(type-def)
 
   assert("name" in type-def.keys())
@@ -180,7 +183,22 @@
       ctx
     })
 
-    (type-def.draw)(pts, ..styles)
+    // A line that shows nothing carries the name, so the anchors are those of a line,
+    // whatever the draw function draws. Like the track, it counts for the size of the
+    // canvas. Hiding a line with hide takes more time.
+    if name != none {
+      cetz.draw.line(..pts, name: name, stroke: none, fill: none, mark: none)
+    }
+
+    (type-def.draw)((name: name, points: pts, kind: kind), ..styles)
+
+    if start != none {
+      start(pts.first())
+    }
+
+    if end != none {
+      end(pts.last())
+    }
 
     // The turnouts that this track completes are drawn after it, so that their symbols lie
     // on top of it
