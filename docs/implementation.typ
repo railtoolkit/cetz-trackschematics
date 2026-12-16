@@ -412,13 +412,13 @@ Each set is a folder in `src/symbols/`, named after the set. It contains:
 
 Every set exports the elements `track`, `buffer-stop` and `turnout`, so that a track schematic written for one set also compiles with another. For an element without a symbol of its own, a set passes on the element of `generic`.
 
-A track schematic imports `set.typ` with `*`, so it must export nothing else. Typst exports every name of a module, including the names that it imports, and these could hide names of CeTZ in the track schematic. `set.typ` therefore binds the elements in a block, so that its imports stay inside. This is the set `generic`:
+A track schematic imports `set.typ` with `*`, so it must export nothing else. Typst exports every name of a module, including the names that it imports, and these could hide names of CeTZ in the track schematic. `set.typ` therefore binds the elements in a block, so that its imports stay inside. The block returns the elements by name. This is the set `generic`:
 
 // The binding, without the header comment of the file
 #let set-source = read("/src/symbols/generic/set.typ")
 #raw(set-source.slice(set-source.position("#let (")), lang: "typ", block: true)
 
-The turnout of a set draws with the symbol of the set when `symbol` is not given or is `auto`. Any other symbol given to it takes its place. The turnout of `model` belongs to no set, so it needs a symbol: without one it stops with an error.
+`model.bind` gives an element the symbol of the set: here the turnout draws with the triangle when `symbol` is not given or is `auto`, and a symbol given to the turnout takes its place. The turnout of `model` belongs to no set, so it needs a symbol: without one it stops with an error.
 
 == Imports
 
@@ -440,7 +440,7 @@ A set for a standard that no set covers yet is added to the package in five step
 
 == set.typ
 
-The `set.typ` of a new set is built like the one of `generic` (see Sets of symbols): its turnout draws with the symbol of the set when `symbol` is not given or is `auto`. An element without a symbol of its own comes from `generic`, so that it looks as in `generic`.
+The `set.typ` of a new set is built like the one of `generic` (see Sets of symbols): it binds each symbol of the set to its element with `model.bind`. The other elements come from `generic`, so that they look as in `generic`. The block therefore starts with all elements of `generic`, `..dictionary(generic)`, and then names only the elements that the set draws differently.
 
 The following example builds a set with the symbol `ring` for the turnout and draws with it. In place of the first import and the definition of `ring`, the block in `set.typ` imports `/src/model.typ`, `/src/symbols/generic/set.typ` as `generic`, and the symbol files of the set.
 
@@ -456,17 +456,8 @@ let (track, buffer-stop, turnout) = {
     },
   )
 
-  let turnout(..args) = {
-    let named = args.named()
-
-    if named.at("symbol", default: auto) == auto {
-      named.insert("symbol", ring)
-    }
-
-    model.turnout(..args.pos(), ..named)
-  }
-
-  (generic.track, generic.buffer-stop, turnout)
+  // The elements of generic, with ring
+  (..dictionary(generic), turnout: model.bind(model.turnout, ring))
 }
 
 // A track schematic drawn with the set

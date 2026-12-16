@@ -9,16 +9,6 @@
   import "/src/symbols/generic/set.typ" as generic
   import "/src/symbols/open-turnout/turnout.typ" as symbols
 
-  // The turnout draws with the open turnout when symbol is auto or not given
-  let turnout(..args) = {
-    let named = args.named()
-
-    if named.at("symbol", default: auto) == auto {
-      named.insert("symbol", symbols.turnout)
-    }
-
-    model.turnout(..args.pos(), ..named)
-  }
-
-  (generic.track, generic.buffer-stop, turnout)
+  // The elements of generic, but with the open turnout
+  (..dictionary(generic), turnout: model.bind(model.turnout, symbols.turnout))
 }

@@ -10,7 +10,7 @@
 // puts an element into the canvas (the context, names and anchors, styles, and when it
 // is drawn), and utils/ holds the calculations, such as angles and positions on a
 // track. A track schematic imports the elements from a set of symbols, which binds its
-// symbols to them.
+// symbols to them with bind at the end of this file.
 //
 // Documenting an element
 //
@@ -361,4 +361,17 @@
 
   let type-def = (name: "turnout", default-styles: symbol.default-styles, draw: symbol.draw)
   turnout-type(type-def, point, name: name, strict: strict, preferred: preferred, ..styles)
+}
+
+// The element `element` with the symbol `symbol` bound to it, as a set gives it to a track
+// schematic. It draws with `symbol` when its parameter symbol is not given or is auto, and a
+// symbol given to it takes the place of `symbol`.
+#let bind(element, symbol) = (..args) => {
+  let named = args.named()
+
+  if named.at("symbol", default: auto) == auto {
+    named.insert("symbol", symbol)
+  }
+
+  element(..args.pos(), ..named)
 }

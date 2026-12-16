@@ -13,6 +13,7 @@
 // as the turnout. dot and bar, and the track schematics and the set at the end, are the code of
 // the examples in the manual and the implementation manual.
 
+#let model = railtoolkit-trackschematics.model
 #let generic = railtoolkit-trackschematics.generic
 #let open-turnout = railtoolkit-trackschematics.open-turnout
 
@@ -64,9 +65,42 @@
 #check-symbol(dot-set.turnout.with(symbol: bar), bar, "dot-set with bar")
 #check-symbol(generic.turnout.with(symbol: dot).with(symbol: bar), bar, "bound twice")
 
+// A symbol bound to the element of another set takes the place of the symbol of that set,
+// and the symbol bound last is the one that draws
+#check-symbol(model.bind(generic.turnout, dot), dot, "generic bound to dot")
+#check-symbol(model.bind(open-turnout.turnout, bar), bar, "open-turnout bound to bar")
+#check-symbol(model.bind(model.bind(model.turnout, dot), bar), bar, "bound to dot, then bar")
+#check-symbol(model.bind(generic.turnout, dot).with(symbol: bar), bar, "bound to dot, with bar")
+
+// A bound element passes on all other arguments: the coordinate, the name, preferred,
+// strict and the styles
+#for (point, name, preferred, strict, fill) in (
+  ("tr-1.2", "w1", "tr-2", false, red),
+  ((2, 0), "w2", ("tr-1", "tr-2"), true, blue),
+) {
+  cetz.canvas({
+    import cetz.draw: get-ctx
+    import generic: track
+    let turnout = model.bind(model.turnout, dot)
+
+    track((0, 0), (east: 4), name: "tr-1")
+    track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
+    turnout(point, name: name, preferred: preferred, strict: strict, fill: fill)
+
+    get-ctx(ctx => {
+      let turnout = ctx.trackschematics.turnouts.first()
+      assert(turnout.draw == dot.draw, message: name)
+      assert.eq(
+        (turnout.center-raw, turnout.name, turnout.preferred, turnout.strict, turnout.styles),
+        (point, name, (preferred,).flatten(), strict, (fill: fill)),
+      )
+    })
+  })
+}
+
 // The turnout of the model belongs to no set: given a symbol, it draws with it
-#check-symbol(railtoolkit-trackschematics.model.turnout.with(symbol: dot), dot, "model with dot")
-#check-symbol(railtoolkit-trackschematics.model.turnout.with(symbol: bar), bar, "model with bar")
+#check-symbol(model.turnout.with(symbol: dot), dot, "model with dot")
+#check-symbol(model.turnout.with(symbol: bar), bar, "model with bar")
 
 // The same track schematic with the elements of another set changes only the symbol of the
 // turnout, and a second import line takes one element from another set

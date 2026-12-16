@@ -8,16 +8,9 @@
   import "/src/model.typ"
   import "/src/symbols/generic/turnout.typ" as symbols
 
-  // The turnout draws with the triangle when symbol is auto or not given
-  let turnout(..args) = {
-    let named = args.named()
-
-    if named.at("symbol", default: auto) == auto {
-      named.insert("symbol", symbols.turnout)
-    }
-
-    model.turnout(..args.pos(), ..named)
-  }
-
-  (model.track, model.buffer-stop, turnout)
+  (
+    track: model.track,
+    buffer-stop: model.buffer-stop,
+    turnout: model.bind(model.turnout, symbols.turnout),
+  )
 }
