@@ -1,8 +1,8 @@
 #import "/src/utils/init.typ": cetz
 
-/// The end of a track, drawn by its kind:
-/// - `"buffer-stop"` or `"]"`: a bracket across the end of the track, open towards the track
-/// - `"sliding-buffer-stop"` or `"]--"`: the same bracket, set back from the end, so that the track goes on behind it
+/// The @track-end[end] of a @track, drawn by its @kind:
+/// - `"buffer-stop"` or `"]"`: a bracket across the @track-end[end] of the @track, open towards the @track
+/// - `"sliding-buffer-stop"` or `"]--"`: the same bracket, set back from the @track-end[end], so that the @track goes on behind it
 ///
 /// ```examplec
 /// >>> cetz.canvas({

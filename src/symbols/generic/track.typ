@@ -1,7 +1,7 @@
 #import "/src/utils/init.typ": cetz
 
-/// The track: a line through the points of the track.
-/// A main track takes the styles under `main` in place of the ones above them.
+/// The @track: a line through the points of the @track.
+/// A @main-track takes the styles under `main` in place of the ones above them.
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -16,7 +16,7 @@
 ///
 /// Styles:
 /// - `stroke`: how to stroke the line, `1pt` by default. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
-/// - `main`: the styles of a main track, the kind that a track has by default, `(stroke: 2pt)` by default.
+/// - `main`: the styles of a @main-track, the @kind that a @track has by default, `(stroke: 2pt)` by default.
 #let track = (
   default-styles: (stroke: 1pt, main: (stroke: 2pt)),
   // Draws the line through the points of the track, given the data of the track and the

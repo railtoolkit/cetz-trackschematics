@@ -65,11 +65,11 @@
 #let end-kinds = ("buffer-stop", "sliding-buffer-stop")
 #let end-short-forms = ("]": "buffer-stop", "]--": "sliding-buffer-stop")
 
-/// Draws the end of a track.
+/// Draws the @track-end[end] of a @track.
 ///
-/// An end is drawn at the start or the end of a track, turned away from the track.
-/// If several tracks start or end there, it belongs to the one drawn last.
-/// Its kind says what is there.
+/// An @track-end[end] is drawn at the @track-end[start] or the @track-end[end] of a @track, turned away from the @track.
+/// If several @track:pl start or end there, it belongs to the one drawn last.
+/// Its @kind says what is there.
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -86,8 +86,8 @@
 /// >>> })
 /// ```
 ///
-/// A track draws its ends itself, given their kinds with its parameters `ends`, `start` and `end`.
-/// An end with arguments of its own is given there as `track-end` with these arguments:
+/// A @track draws its @track-end[ends] itself, given their @kind:pl with its parameters `ends`, `start` and `end`.
+/// An @track-end[end] with arguments of its own is given there as `track-end` with these arguments:
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -100,24 +100,24 @@
 /// >>> })
 /// ```
 #let track-end(
-  /// The start or the end of a track.
+  /// The @track-end[start] or the @track-end[end] of a @track.
   /// -> coordinate
   point,
 
-  /// The kind of the end, in full or as its short form:
-  /// - `"buffer-stop"` or `"]"`: a buffer stop
-  /// - `"sliding-buffer-stop"` or `"]--"`: a sliding buffer stop, which brakes a train by sliding along the rails
+  /// The @kind of the @track-end[end], in full or as its short form:
+  /// - `"buffer-stop"` or `"]"`: a @buffer-stop
+  /// - `"sliding-buffer-stop"` or `"]--"`: a @sliding-buffer-stop, which brakes a train by sliding along the rails
   /// -> str
   kind: "buffer-stop",
 
-  /// The symbol that draws the end.
-  /// With `auto`, the default, it is the symbol of the set that the end is imported from.
-  /// A symbol given here draws the end instead, and the end then takes the styles of that symbol (see the chapter "Symbols").
+  /// The @symbol that draws the @track-end[end].
+  /// With `auto`, the default, it is the @symbol of the @set that the @track-end[end] is imported from.
+  /// A @symbol given here draws the @track-end[end] instead, and the @track-end[end] then takes the styles of that @symbol (see the chapter "Symbols").
   /// -> auto | dictionary
   symbol: auto,
 
-  /// Styles for the symbol, as named arguments, for example `stroke: red`. They take precedence over `set-style(track-end: ...)`.
-  /// A style that the symbol does not have is ignored.
+  /// Styles for the @symbol, as named arguments, for example `stroke: red`. They take precedence over `set-style(track-end: ...)`.
+  /// A style that the @symbol does not have is ignored.
   /// -> any
   ..styles,
 ) = {
@@ -146,7 +146,7 @@
   end-of-track-type(type-def, point, kind: kind, ..styles)
 }
 
-/// Draws a track.
+/// Draws a @track.
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -155,17 +155,19 @@
 /// >>> })
 /// ```
 #let track(
-  /// Two or more coordinates of the track, as positional arguments.
-  /// Named arguments that are not parameters of `track` are styles for its symbol, for example `stroke: red`. They take precedence over `set-style(track: ...)`.
-  /// A style that the symbol does not have is ignored.
+  /// Two or more coordinates of the @track, as positional arguments.
+  /// Named arguments that are not parameters of `track` are styles for its @symbol, for example `stroke: red`. They take precedence over `set-style(track: ...)`.
+  /// A style that the @symbol does not have is ignored.
   /// -> coordinate
   ..points,
 
-  /// The name of the track, for its positions and anchors, such as `"tr-1.2"`.
+  /// The name of the @track, for its @position:pl and anchors, such as `"tr-1.2"`.
   /// -> none | str
   name: none,
 
-  /// The kind of the track: `"main"`, the default, or `"secondary"`.
+  /// The @kind of the @track:
+  /// - `"main"`, the default: a @main-track
+  /// - `"secondary"`: a @secondary-track
   ///
   /// ```examplec
   /// >>> cetz.canvas({
@@ -181,7 +183,7 @@
   /// -> str
   kind: "main",
 
-  /// The ends of the track, at its first and its last point: given by their kind, such as `"buffer-stop"`, or as `track-end` with arguments of its own (see `track-end`).
+  /// The @track-end[ends] of the @track, at its first and its last point: given by their @kind, such as `"buffer-stop"`, or as `track-end` with arguments of its own (see `track-end`).
   /// With `none`, the default, none are drawn.
   /// `start` and `end` give one of them another value.
   ///
@@ -202,18 +204,18 @@
   /// -> none | str | function
   ends: none,
 
-  /// The end at the first point of the track, like `ends`.
+  /// The @track-end at the first point of the @track, like `ends`.
   /// With `auto`, the default, it is the value of `ends`.
   /// -> auto | none | str | function
   start: auto,
 
-  /// Like `start`, at the last point of the track.
+  /// Like `start`, at the last point of the @track.
   /// -> auto | none | str | function
   end: auto,
 
-  /// The symbol that draws the track.
-  /// With `auto`, the default, it is the symbol of the set that the track is imported from.
-  /// A symbol given here draws the track instead, and the track then takes the styles of that symbol (see the chapter "Symbols").
+  /// The @symbol that draws the @track.
+  /// With `auto`, the default, it is the @symbol of the @set that the @track is imported from.
+  /// A @symbol given here draws the @track instead, and the @track then takes the styles of that @symbol (see the chapter "Symbols").
   /// -> auto | dictionary
   symbol: auto,
 
@@ -258,19 +260,19 @@
 }
 
 
-/// Draws a turnout where tracks meet.
+/// Draws a @turnout where @track:pl meet.
 ///
-/// A turnout is placed at a point, its center, and the tracks that meet there give its legs:
-/// a track that ends or starts there gives one leg, a track that runs through or bends there gives two.
-/// Two tracks on top of each other count twice.
-/// The tracks can be drawn before or after the turnout, in any order.
+/// A @turnout is placed at a point, its center, and the @track:pl that meet there give its @leg:pl:
+/// a @track that ends or starts there gives one @leg, a @track that runs through or bends there gives two.
+/// Two @track:pl on top of each other count twice.
+/// The @track:pl can be drawn before or after the @turnout, in any order.
 ///
-/// The legs have to form one of four patterns, turned in steps of 45°:
+/// The @leg:pl have to form one of four patterns, turned in steps of 45°:
 ///
-/// - simple turnout: a straight track and a leg that diverges at 45°
-/// - symmetric turnout: two legs that diverge at 45° to either side
-/// - three-way turnout: a straight track and a leg that diverges at 45° to each side
-/// - slip: two straight tracks that cross at 45°
+/// - @simple-turnout: a straight @track and a @leg that diverges at 45°
+/// - @symmetric-turnout: two @leg:pl that diverge at 45° to either side
+/// - @three-way-turnout: a straight @track and a @leg that diverges at 45° to each side
+/// - @slip: two straight @track:pl that cross at 45°, the same @leg:pl as a @diamond-crossing
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -303,45 +305,45 @@
 /// >>> })
 /// ```
 ///
-/// The turnout is drawn as soon as its legs form one of the patterns: when it is placed, or after the track that completes the pattern.
-/// So it lies on top of its tracks.
-/// If a later track adds a leg, the turnout is drawn again, so a three-way turnout may first be drawn as a simple turnout.
-/// Other tracks that are drawn later lie on top of it.
+/// The @turnout is drawn as soon as its @leg:pl form one of the patterns: when it is placed, or after the @track that completes the pattern.
+/// So it lies on top of its @track:pl.
+/// If a later @track adds a @leg, the @turnout is drawn again, so a @three-way-turnout may first be drawn as a @simple-turnout.
+/// Other @track:pl that are drawn later lie on top of it.
 ///
-/// A turnout sees the tracks of its own group and the tracks drawn before the group, but not the tracks of other groups.
-/// So a turnout outside a group misses the legs of the tracks inside it.
+/// A @turnout sees the @track:pl of its own group and the @track:pl drawn before the group, but not the @track:pl of other groups.
+/// So a @turnout outside a group misses the @leg:pl of the @track:pl inside it.
 ///
 #let turnout(
-  /// The center of the turnout, where its tracks meet.
+  /// The center of the @turnout, where its @track:pl meet.
   /// -> coordinate
   point,
 
-  /// The name of the turnout, an anchor at its center.
+  /// The name of the @turnout, an anchor at its center.
   /// -> none | str
   name: none,
 
-  /// The track or tracks whose legs are preferred, by name.
-  /// The two legs on either side of a short gap are a preferred and an alternative leg, which a symbol can show differently (see the chapter "Symbols").
-  /// With `auto`, the default, the preferred leg is the one that runs straight through the turnout, and if both or neither do, the leg of the track that was drawn first.
-  /// A name decides where exactly one of the two legs belongs to a named track. A name that no track of the turnout has changes nothing.
-  /// A turnout is normally set to one leg, so in a three-way turnout name the track of only one of the two diverging legs: naming both is an error.
+  /// The @track or @track:pl whose @leg:pl are preferred, by name.
+  /// The two @leg:pl on either side of a @short-gap are a @preferred-leg and an @alternative-leg, which a @symbol can show differently (see the chapter "Symbols").
+  /// With `auto`, the default, the @preferred-leg is the one that runs straight through the @turnout, and if both or neither do, the @leg of the @track that was drawn first.
+  /// A name decides where exactly one of the two @leg:pl belongs to a named @track. A name that no @track of the @turnout has changes nothing.
+  /// A @turnout is normally set to one @leg, so in a @three-way-turnout name the @track of only one of the two @diverging-leg:pl: naming both is an error.
   /// -> auto | str | array
   preferred: auto,
 
-  /// Raise an error if the legs of the turnout form none of the patterns and no track that is drawn later can still add a missing leg.
-  /// With `false` such a turnout is left out without a message.
-  /// A turnout with fewer than three legs is never an error, it is just not drawn.
+  /// Raise an error if the @leg:pl of the @turnout form none of the patterns and no @track that is drawn later can still add a missing @leg.
+  /// With `false` such a @turnout is left out without a message.
+  /// A @turnout with fewer than three @leg:pl is never an error, it is just not drawn.
   /// -> bool
   strict: true,
 
-  /// The symbol that draws the turnout.
-  /// With `auto`, the default, it is the symbol of the set that the turnout is imported from.
-  /// A symbol given here draws the turnout instead, and the turnout then takes the styles of that symbol (see the chapter "Symbols").
+  /// The @symbol that draws the @turnout.
+  /// With `auto`, the default, it is the @symbol of the @set that the @turnout is imported from.
+  /// A @symbol given here draws the @turnout instead, and the @turnout then takes the styles of that @symbol (see the chapter "Symbols").
   /// -> auto | dictionary
   symbol: auto,
 
-  /// Styles for the symbol, as named arguments, for example `fill: red`. They take precedence over `set-style(turnout: ...)`.
-  /// A style that the symbol does not have is ignored.
+  /// Styles for the @symbol, as named arguments, for example `fill: red`. They take precedence over `set-style(turnout: ...)`.
+  /// A style that the @symbol does not have is ignored.
   /// -> any
   ..styles,
 ) = {

@@ -1,14 +1,17 @@
 #import "@preview/tidy:0.4.3"
 #import "@preview/cetz:0.5.2"
+#import "@preview/glossy:0.9.2": init-glossary, glossary as glossy-glossary
 
 #import "/src/lib.typ" as railtoolkit-trackschematics
+#import "glossary.typ": entries, groups
 
 // What the manual and the implementation manual have in common
 
 #let package = toml("/typst.toml").package
 
-// The settings of a document: its metadata, the footer, the numbering of the headings
-// and the look of the headings and of the terms. Use it as `#show: setup.with(title: [...])`.
+// The settings of a document: its metadata, the footer, the numbering of the headings, the
+// look of the headings and of the terms, and the glossary. Use it as
+// `#show: setup.with(title: [...])`.
 #let setup(title: none, body) = {
   set document(
     title: title,
@@ -50,8 +53,37 @@
     it
   }
 
+  // A term of the glossary, written as @leg, links to its entry
+  show: init-glossary.with(entries, term-links: true)
+
   body
 }
+
+// How the glossary of a manual looks: the manual writes the chapter and its introduction,
+// each topic has a heading outside the table of contents, and every entry is a term of a
+// definition list. The pages on which the term occurs stand together at the right, at
+// least 1em after the description. If they do not fit there, the box of 1em starts the
+// next line, so that the space to the right of it is kept.
+#let glossary-theme = (
+  section: (title, body) => body,
+  group: (name, index, total, body) => {
+    heading(level: 2, numbering: none, outlined: false, name)
+    body
+  },
+  entry: (entry, index, total) => terms.item(
+    [#(upper(entry.short.first()) + entry.short.slice(1))#entry.label],
+    [#entry.description #box(width: 1em)#h(1fr)#sym.wj#box(entry.pages.join(", "))],
+  ),
+)
+
+// The glossary of a manual, with the terms that it uses: by topic in the order of
+// glossary.typ, and within a topic in the order written there
+#let glossary = glossy-glossary.with(
+  title: "Glossary",
+  theme: glossary-theme,
+  groups: groups,
+  sort: false,
+)
 
 #let wrap-code(code) = {
   let c = (">>> cetz.canvas({ import railtoolkit-trackschematics.generic: *; import cetz.draw: *\n", code, "\n>>> })")

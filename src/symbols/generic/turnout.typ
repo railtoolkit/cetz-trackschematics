@@ -6,8 +6,8 @@
 // noise in the angle needs no rounding.
 #let point-on-leg(a, size) = (a, size / calc.max(calc.abs(calc.cos(a)), calc.abs(calc.sin(a))))
 
-/// The triangle: a filled triangle in each of the narrowest angles between neighboring legs of the turnout.
-/// It shows all legs alike, so `preferred` does not change it.
+/// The triangle: a filled triangle in each of the narrowest angles between neighboring @leg:pl of the @turnout.
+/// It shows all @leg:pl alike, so `preferred` does not change it.
 ///
 /// ```examplec
 /// >>> cetz.canvas({
