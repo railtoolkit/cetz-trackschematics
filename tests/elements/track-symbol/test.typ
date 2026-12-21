@@ -57,40 +57,54 @@
   })
 }
 
-// The styles that the line of generic is given: its defaults, below what set-style sets
-// for tracks, below the arguments of the track, at every depth, and the same for every
-// track. What is set for another element does not change them.
+// The styles that the line of generic is given, which are those for the kind of the track:
+// what set-style sets for tracks takes precedence over its defaults, at every depth, the
+// values under kind for its kind replace those of a main track, and the arguments of the
+// track take precedence over all of them. A kind without values of its own has the styles of
+// a main track. What is set for another element does not change them. `check` gets the
+// styles of a main track, a secondary track and a siding.
 #for (user, args, check) in (
-  (none, (:), s => {
-    assert.eq(thickness(s.stroke), 1pt)
-    assert.eq(thickness(s.main.stroke), 2pt)
+  (none, (:), (main, secondary, siding) => {
+    assert.eq(thickness(main.stroke), 2pt)
+    assert.eq(thickness(secondary.stroke), 1pt)
+    assert.eq(siding, main)
   }),
-  // Some of the keys: the others are added
-  ((track: (stroke: red)), (:), s => {
-    assert.eq((paint(s.stroke), thickness(s.stroke)), (red, 1pt))
-    assert.eq(thickness(s.main.stroke), 2pt)
+  // Some of the keys: the others are added, and the other kinds take them too
+  ((track: (stroke: red)), (:), (main, secondary, siding) => {
+    assert.eq((paint(main.stroke), thickness(main.stroke)), (red, 2pt))
+    assert.eq((paint(secondary.stroke), thickness(secondary.stroke)), (red, 1pt))
   }),
   // All of the keys, with part of their values: the rest of the values is added
-  ((track: (stroke: red, main: (stroke: blue))), (:), s => {
-    assert.eq((paint(s.stroke), thickness(s.stroke)), (red, 1pt))
-    assert.eq((paint(s.main.stroke), thickness(s.main.stroke)), (blue, 2pt))
+  ((track: (stroke: red, kind: (secondary: (stroke: blue)))), (:), (main, secondary, siding) => {
+    assert.eq((paint(main.stroke), thickness(main.stroke)), (red, 2pt))
+    assert.eq((paint(secondary.stroke), thickness(secondary.stroke)), (blue, 1pt))
   }),
   // A key below another key that is not set at all
-  ((track: (main: (dash: "dashed"))), (:), s => {
-    assert.eq(s.main.dash, "dashed")
-    assert.eq((thickness(s.stroke), thickness(s.main.stroke)), (1pt, 2pt))
+  ((track: (kind: (secondary: (stroke: (dash: "dashed"))))), (:), (main, secondary, siding) => {
+    assert.eq((secondary.stroke.dash, thickness(secondary.stroke)), ("dashed", 1pt))
+    assert.eq(main.stroke.at("dash", default: none), none)
+  }),
+  // A kind that the defaults do not have
+  ((track: (kind: (siding: (stroke: green)))), (:), (main, secondary, siding) => {
+    assert.eq((paint(siding.stroke), thickness(siding.stroke)), (green, 2pt))
+    assert.eq(thickness(secondary.stroke), 1pt)
   }),
   // A value of the user wins over the default, also if the default is a different kind of value
-  ((track: (stroke: 3pt, main: (stroke: 5pt))), (:), s => {
-    assert.eq((thickness(s.stroke), thickness(s.main.stroke)), (3pt, 5pt))
+  ((track: (stroke: 3pt, kind: (secondary: (stroke: 5pt)))), (:), (main, secondary, siding) => {
+    assert.eq((thickness(main.stroke), thickness(secondary.stroke)), (3pt, 5pt))
   }),
-  // An argument wins over set-style
-  ((track: (stroke: red, main: (stroke: blue))), (stroke: green, main: (stroke: 4pt)), s => {
-    assert.eq((paint(s.stroke), thickness(s.stroke)), (green, 1pt))
-    assert.eq((paint(s.main.stroke), thickness(s.main.stroke)), (blue, 4pt))
+  // An argument wins over set-style and over the styles of the kind
+  ((track: (stroke: red, kind: (secondary: (stroke: blue)))), (stroke: green + 4pt), (main, secondary, siding) => {
+    assert.eq((paint(main.stroke), thickness(main.stroke)), (green, 4pt))
+    assert.eq((paint(secondary.stroke), thickness(secondary.stroke)), (green, 4pt))
+  }),
+  ((:), (stroke: 4pt), (main, secondary, siding) => {
+    assert.eq((thickness(main.stroke), thickness(secondary.stroke)), (4pt, 4pt))
   }),
   // What is set for the turnout does not change the track
-  ((turnout: (stroke: 5pt)), (:), s => assert.eq(thickness(s.stroke), 1pt)),
+  ((turnout: (stroke: 5pt)), (:), (main, secondary, siding) => {
+    assert.eq((thickness(main.stroke), thickness(secondary.stroke)), (2pt, 1pt))
+  }),
 ) {
   cetz.canvas({
     import cetz.draw: *
@@ -101,19 +115,37 @@
     }
 
     let symbol = noting(default-styles: line-symbol.default-styles)
-    for i in range(2) {
-      track((0, i), (east: 4), symbol: symbol, ..args)
+    for (i, kind) in ("main", "secondary", "siding").enumerate() {
+      track((0, i), (east: 4), kind: kind, symbol: symbol, ..args)
     }
 
     get-ctx(ctx => {
-      assert.eq(ctx.given.len(), 2)
+      assert.eq(ctx.given.map(entry => entry.track.kind), ("main", "secondary", "siding"))
       for entry in ctx.given {
-        assert.eq(entry.styles.keys().sorted(), ("main", "stroke"), message: repr((user, args)))
-        check(entry.styles)
+        assert.eq(entry.styles.keys(), ("stroke",), message: repr((user, args)))
       }
+      check(..ctx.given.map(entry => entry.styles))
     })
   })
 }
+
+// A kind takes the styles of a main track that it does not set itself, also from the
+// defaults of the symbol
+#cetz.canvas({
+  import cetz.draw: *
+  import railtoolkit-trackschematics.generic: *
+
+  set-style(track: (kind: (secondary: (accent: red), siding: (accent: green))))
+  let symbol = noting(default-styles: (stroke: 2pt, accent: blue, kind: (secondary: (stroke: 1pt))))
+  for (i, kind) in ("main", "secondary", "siding").enumerate() {
+    track((0, i), (east: 4), kind: kind, symbol: symbol)
+  }
+
+  get-ctx(ctx => {
+    let given = ctx.given.map(entry => (thickness(entry.styles.stroke), entry.styles.accent))
+    assert.eq(given, ((2pt, blue), (1pt, red), (2pt, green)))
+  })
+})
 
 // A symbol is given only the styles that it has defaults for, and its own defaults: those of
 // a symbol drawn before have no effect on it

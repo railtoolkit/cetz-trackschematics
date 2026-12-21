@@ -83,6 +83,8 @@ For the first of these @track:pl, `draw` receives:
 
 / kind: Its @kind: `"main"` for a @main-track, the default, or `"secondary"` for a @secondary-track.
 
+The styles in `default-styles` of a @track @symbol are those of a @main-track. Under the style `kind`, a @symbol can give another @kind values of its own, such as `kind: (secondary: (stroke: 1pt))` in `generic`, and `set-style` can set them too (see `track` in the user manual). For a @track of that @kind, these values replace the ones of a @main-track, and the other styles stay as they are. Arguments of the @track still take precedence. The style `kind` itself is not passed to `draw`.
+
 = Track end symbol
 
 A @track-end @symbol draws how the @track-end[end] of a @track looks, for example a @buffer-stop. The package finds the @track that starts or ends at the point of the @track-end[end], the one drawn last if several do, and calls `draw` once for each @track-end[end]. The @track-end[end] is the origin, and the @symbol is turned away from its @track: the @track runs towards negative x, and positive x points beyond the @track-end[end]. So a @symbol that is drawn for one direction fits every direction.

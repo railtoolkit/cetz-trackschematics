@@ -1,5 +1,5 @@
 #import "/src/utils/init.typ": cetz, init, resolve-rounded, round-point, track-points-in-frame
-#import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, track-id, track-name
+#import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, styles-of-kind, track-id, track-name
 #import "/src/utils/turnouts.typ": (
   could-still-match, is-preferred-tracks, no-pattern-message, track-legs, turnout-draw-data,
   two-preferred-diverging-legs, two-preferred-message,
@@ -184,9 +184,15 @@
   cetz.draw.get-ctx(ctx => {
     let (ctx, ..pts) = resolve-rounded(ctx, ..points)
 
-    // The symbol is given only the styles that it has defaults for, which are those that it reads
-    let styles = resolve-styles(ctx, args.named(), type-def.name, defaults: type-def.default-styles)
-    styles = type-def.default-styles.keys().map(key => (key, styles.at(key))).to-dict()
+    // The styles for the kind of the track: what set-style sets takes precedence over the
+    // defaults, the values for its kind replace those of a main track, and the arguments of
+    // the track take precedence over all of them. The symbol is given only the styles that it
+    // has defaults for, which are those that it reads, without kind.
+    let styles = styles-of-kind(resolve-styles(ctx, (:), type-def.name, defaults: type-def.default-styles), kind)
+    if args.named() != (:) {
+      styles = cetz.styles.resolve(styles, merge: args.named())
+    }
+    styles = type-def.default-styles.keys().filter(key => key != "kind").map(key => (key, styles.at(key))).to-dict()
 
     cetz.draw.set-ctx(ctx => {
       let id = track-id(name, ctx.trackschematics.tracks.len())

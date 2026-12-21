@@ -6,15 +6,15 @@
 // The data of a turnout, from its legs as (angle, role, through) and its short gaps as
 // (preferred, alternative), with every angle in degrees, turned by `turn` and mirrored at
 // the x-axis if `mirror`. The track of each leg runs from the center along the leg, and it
-// is a secondary track if the leg is in `secondary`, else a main track. As in the data of
-// the package, the legs are ordered by their angle, the two legs of a short gap with the
-// one first that comes first counterclockwise, and the short gaps by their first leg.
-#let data(legs, gaps, turn: 0, mirror: false, secondary: ()) = {
+// is a track of the kind `kind` if the leg is in `secondary`, else a main track. As in the
+// data of the package, the legs are ordered by their angle, the two legs of a short gap with
+// the one first that comes first counterclockwise, and the short gaps by their first leg.
+#let data(legs, gaps, turn: 0, mirror: false, secondary: (), kind: "secondary") = {
   let angle(a) = calc.rem-euclid(if mirror { -a } else { a } + turn, 360) * 1deg
   let track(a) = (
     name: none,
     points: ((0, 0, 0), (1.2 * calc.cos(angle(a)), 1.2 * calc.sin(angle(a)), 0)),
-    kind: if a in secondary { "secondary" } else { "main" },
+    kind: if a in secondary { kind } else { "main" },
   )
   let legs = legs
     .map(((a, role, through)) => (angle: angle(a), track: track(a), through: through, role: role))

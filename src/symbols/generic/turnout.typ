@@ -50,15 +50,15 @@
       }
     } else {
       cetz.draw.get-ctx(ctx => {
-        // How the line of a main track and the line of another track look: half its width
-        // and its color. They are computed once, and not in a closure: a closure that uses
-        // cetz is slow to call.
-        let strokes = track-strokes(ctx)
-        let (main-leg, other-leg) = for stroke in (strokes.main, strokes.other) {
+        // How the line of a track of each kind looks: half its width and its color. They are
+        // computed once, and not in a closure: a closure that uses cetz is slow to call. A
+        // kind without styles of its own looks like a main track.
+        let looks = (:)
+        for (kind, stroke) in track-strokes(ctx) {
           let stroke = cetz.util.resolve-stroke(stroke)
-          ((half: cetz.util.resolve-number(ctx, stroke.thickness / 2), paint: stroke.paint),)
+          looks.insert(kind, (half: cetz.util.resolve-number(ctx, stroke.thickness / 2), paint: stroke.paint))
         }
-        let look(leg) = if leg.track.kind == "main" { main-leg } else { other-leg }
+        let look(leg) = looks.at(leg.track.kind, default: looks.main)
 
         for gap in turnout.short-gaps {
           let (leg1, leg2) = gap.legs

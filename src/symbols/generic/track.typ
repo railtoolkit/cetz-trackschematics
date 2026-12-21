@@ -1,7 +1,7 @@
 #import "/src/utils/init.typ": cetz
+#import "/src/utils/track.typ": styles-of-kind
 
 /// The @track: a line through the points of the @track.
-/// A @main-track takes the styles under `main` in place of the ones above them.
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -15,27 +15,23 @@
 /// ```
 ///
 /// Styles:
-/// - `stroke`: how to stroke the line, `1pt` by default. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
-/// - `main`: the styles of a @main-track, the @kind that a @track has by default, `(stroke: 2pt)` by default.
+/// - `stroke`: how to stroke the line, `2pt` by default. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
+/// - `kind`: values of their own for other @kind:pl, in place of the ones above (see `track`), `(secondary: (stroke: 1pt))` by default.
 #let track = (
-  default-styles: (stroke: 1pt, main: (stroke: 2pt)),
+  default-styles: (stroke: 2pt, kind: (secondary: (stroke: 1pt))),
   // Draws the line through the points of the track, given the data of the track and the
   // styles (see "Track symbol" in the implementation manual)
-  draw: (track, ..styles) => {
-    let styles = styles.named()
-
-    if track.kind == "main" {
-      styles = cetz.styles.resolve(styles, merge: styles.main)
-    }
-
-    cetz.draw.line(..track.points, ..styles)
-  },
+  draw: (track, ..styles) => cetz.draw.line(..track.points, ..styles),
 )
 
-// The stroke of a main track and the one of any other track, as (main:, other:): the styles
-// set for tracks in `ctx` over the default styles of the track above, and for main tracks
-// the ones under main over them. Symbols of turnouts draw like the tracks with them.
+// The stroke of a track of each kind, by kind, as the package gives it to the track above
+// for a track without arguments: from what set-style sets for tracks in `ctx` and from the
+// defaults. Symbols of turnouts use them to draw like the tracks.
 #let track-strokes(ctx) = {
   let styles = cetz.styles.resolve(ctx.style, root: "track", base: track.default-styles)
-  (main: cetz.styles.resolve(styles, merge: styles.main).stroke, other: styles.stroke)
+  let strokes = (main: styles-of-kind(styles, "main").stroke)
+  for kind in styles.kind.keys() {
+    strokes.insert(kind, styles-of-kind(styles, kind).stroke)
+  }
+  strokes
 }

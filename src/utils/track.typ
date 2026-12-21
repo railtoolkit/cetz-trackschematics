@@ -44,6 +44,13 @@
 // The name of the track with the id `id`, none if the track has none
 #let track-name(id) = if id.starts-with("unnamed.") { none } else { id }
 
+// The styles for a track of the kind `kind`, without the entry kind: `styles` are those of a
+// main track, and the values under kind for `kind` replace them
+#let styles-of-kind(styles, kind) = {
+  let kinds = styles.remove("kind", default: (:))
+  if kind in kinds { cetz.styles.resolve(styles, merge: kinds.at(kind)) } else { styles }
+}
+
 // Position `pos` on the track `name`, which is given by its points.
 // Takes the points instead of the context, so the caller decides where they come from.
 #let pos-on-track(points, name, pos) = {

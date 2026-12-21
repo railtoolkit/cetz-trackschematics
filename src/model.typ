@@ -180,6 +180,7 @@
   /// >>> })
   /// ```
   ///
+  /// The styles set for @track:pl apply to every @kind. Values under `kind` replace them for one @kind: `set-style(track: (kind: (secondary: (stroke: red))))` makes @secondary-track:pl red.
   /// -> str
   kind: "main",
 

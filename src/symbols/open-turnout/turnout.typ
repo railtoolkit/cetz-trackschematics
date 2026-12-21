@@ -118,20 +118,20 @@
   // Draws the symbol with the center as the origin, given the data of the turnout and the
   // styles (see "Draw function" in the implementation manual)
   draw: (turnout, stroke: auto, background: auto) => cetz.draw.get-ctx(ctx => {
-    // How a leg of a main track and a leg of another track look: the stroke of its line,
-    // which is the stroke of the turnout or with auto the one of the track, half the width of
-    // the leg, and half the width of the cover over it if it is an alternative leg. Without a
-    // line the leg is as wide as its track. They are computed once, and not in a closure: a
-    // closure that uses cetz is slow to call.
-    let strokes = track-strokes(ctx)
-    let (main-leg, other-leg) = for track-stroke in (strokes.main, strokes.other) {
+    // How a leg of a track of each kind looks: the stroke of its line, which is the stroke
+    // of the turnout or with auto the one of the track, half the width of the leg, and half
+    // the width of the cover over it if it is an alternative leg. Without a line the leg is as
+    // wide as its track. They are computed once, and not in a closure: a closure that uses
+    // cetz is slow to call. A kind without styles of its own looks like a main track.
+    let looks = (:)
+    for (kind, track-stroke) in track-strokes(ctx) {
       let stroke = if stroke == auto { track-stroke } else { stroke }
       let width = cetz.util.resolve-stroke(if stroke == none { track-stroke } else { stroke }).thickness
       let half = cetz.util.resolve-number(ctx, width / 2)
       let cover = cetz.util.resolve-number(ctx, width / 2 + 1pt)
-      ((stroke: stroke, half: half, cover: cover),)
+      looks.insert(kind, (stroke: stroke, half: half, cover: cover))
     }
-    let look(leg) = if leg.track.kind == "main" { main-leg } else { other-leg }
+    let look(leg) = looks.at(leg.track.kind, default: looks.main)
 
     let background = if background not in (auto, none) {
       background

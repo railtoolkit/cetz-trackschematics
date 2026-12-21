@@ -43,13 +43,21 @@
 )
 
 #grid(
-  columns: 3,
+  columns: 4,
   // The styles set for tracks, here a wide main track on the preferred leg and a narrow
   // secondary track on the alternative leg, under the main track
   picture(
     data(..simple, secondary: (45,)),
-    setup: cetz.draw.set-style(track: (stroke: green + 1pt, main: (stroke: blue + 3pt))),
+    setup: cetz.draw.set-style(track: (stroke: blue + 3pt, kind: (secondary: (stroke: green + 1pt)))),
     strokes: (main: blue + 3pt, secondary: green + 1pt),
+    fill: white,
+    stroke: auto,
+  ),
+  // A kind without styles of its own, here a siding on the alternative leg, looks like a
+  // main track
+  picture(
+    data(..simple, secondary: (45,), kind: "siding"),
+    strokes: (main: 2pt, siding: 2pt),
     fill: white,
     stroke: auto,
   ),

@@ -43,7 +43,7 @@
   // leg, from the styles set for tracks: here a main track
   picture(
     data(..simple),
-    setup: cetz.draw.set-style(track: (stroke: green + 1pt, main: (stroke: blue + 3pt))),
+    setup: cetz.draw.set-style(track: (stroke: blue + 3pt, kind: (secondary: (stroke: green + 1pt)))),
     strokes: (main: blue + 3pt, secondary: green + 1pt),
   ),
   // The stroke of the turnout
@@ -81,13 +81,15 @@
 )
 
 #grid(
-  columns: 3,
+  columns: 4,
   // The styles set for tracks, here those of a secondary track
   picture(
     data(..simple, secondary: (45,)),
-    setup: cetz.draw.set-style(track: (stroke: green + 1pt, main: (stroke: blue + 3pt))),
+    setup: cetz.draw.set-style(track: (stroke: blue + 3pt, kind: (secondary: (stroke: green + 1pt)))),
     strokes: (main: blue + 3pt, secondary: green + 1pt),
   ),
+  // A kind without styles of its own, here a siding, looks like a main track
+  picture(data(..simple, secondary: (45,), kind: "siding"), strokes: (main: 2pt, siding: 2pt)),
   // The stroke of the turnout, also for a secondary track
   picture(data(..simple, secondary: (45,)), strokes: (main: red + 3pt, secondary: red + 3pt), stroke: red + 3pt),
   // The stroke none: no lines, only the cover, which keeps the legs that are shown whole
