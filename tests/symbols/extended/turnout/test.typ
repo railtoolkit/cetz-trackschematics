@@ -1,4 +1,4 @@
-#import "/src/symbols/open-turnout/turnout.typ": turnout as open-turnout
+#import "/src/symbols/extended/turnout.typ": turnout as open-turnout
 #import "/tests/symbols/turnouts.typ": data, picture as picture-of, secondary-legs, turnouts
 #import "/tests/util.typ": cetz
 

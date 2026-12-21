@@ -29,7 +29,7 @@ Typst package for drawing track schematics based on [CeTZ](https://cetz-package.
 ```
 
 The symbols come in sets, chosen with the line that imports the elements.
-To draw the same track schematic with another set, change `generic` in that line, for example to `open-turnout`.
+To draw the same track schematic with another set, change `generic` in that line, for example to `extended`.
 
 See the user [manual][manual-url] for documentation, or the [implementation manual][implementation-url] if you want to contribute or write symbols of your own.
 

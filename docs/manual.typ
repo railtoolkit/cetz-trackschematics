@@ -227,13 +227,13 @@ The @symbol:pl come in @set:pl.
 The @set is chosen with the line that imports the @element:pl, for example `import railtoolkit-trackschematics.generic: *`.
 Nothing else in a @track-schematic depends on the @set, so another @set changes how it looks, not what it shows.
 The examples in this manual import `generic`.
-To try another @set, change `generic` in that line, for example to `open-turnout`.
+To try another @set, change `generic` in that line, for example to `extended`.
 
 A second import line takes single @element:pl from another @set, because a later import takes precedence over an earlier one:
 
 ```typc
 import railtoolkit-trackschematics.generic: *
-import railtoolkit-trackschematics.open-turnout: turnout
+import railtoolkit-trackschematics.extended: turnout
 ```
 
 A single @element can be drawn with a @symbol of its own, given with its parameter `symbol`.
@@ -252,7 +252,7 @@ Each section of this chapter shows one @set, its @symbol:pl and the styles they 
     "/src/symbols/generic/track-end.typ",
     "/src/symbols/generic/turnout.typ",
   ),
-  open-turnout: ("/src/symbols/open-turnout/turnout.typ",),
+  extended: ("/src/symbols/extended/turnout.typ",),
 )
 
 #for (name, files) in symbol-sets {

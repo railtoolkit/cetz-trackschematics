@@ -1,4 +1,4 @@
-#import "/src/symbols/open-turnout/turnout.typ": branch-line, connection, connection-length, connection-offset
+#import "/src/symbols/extended/turnout.typ": branch-line, connection, connection-length, connection-offset
 #import "/tests/util.typ": cetz
 
 // The connection of an alternative leg in the open turnout, and the line that it runs

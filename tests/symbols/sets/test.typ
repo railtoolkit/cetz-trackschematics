@@ -1,5 +1,5 @@
 #import "/src/lib.typ" as railtoolkit-trackschematics
-#import "/src/symbols/open-turnout/turnout.typ": turnout as open-turnout-symbol
+#import "/src/symbols/extended/turnout.typ": turnout as open-turnout-symbol
 #import "/src/symbols/generic/turnout.typ": turnout as triangle
 #import "/tests/symbols/sets/bar.typ": turnout as bar
 #import "/tests/symbols/sets/dot.typ": turnout as dot
@@ -11,27 +11,27 @@
 
 // A track schematic gets its symbols from the set that it imports the elements from. A set
 // has exactly the elements of generic and differs from it only in their symbols.
-// open-turnout and dot-set are sets built on generic, with the open turnout and with dot
+// extended and dot-set are sets built on generic, with the open turnout and with dot
 // as the turnout, and dot-set with ends of its own. bar and ring, and the track schematics
 // that use them, are the code of the examples in the implementation manual.
 
 #let model = railtoolkit-trackschematics.model
 #let generic = railtoolkit-trackschematics.generic
-#let open-turnout = railtoolkit-trackschematics.open-turnout
+#let extended = railtoolkit-trackschematics.extended
 
 // The package exports the model and the sets, and nothing else
-#assert.eq(dictionary(railtoolkit-trackschematics).keys().sorted(), ("generic", "model", "open-turnout"))
+#assert.eq(dictionary(railtoolkit-trackschematics).keys().sorted(), ("extended", "generic", "model"))
 
-// Every set has exactly the elements of generic. In open-turnout only the turnout differs,
+// Every set has exactly the elements of generic. In extended only the turnout differs,
 // in dot-set also the track and its ends.
 #let elements = dictionary(generic).keys().sorted()
 #assert.eq(elements, ("track", "track-end", "turnout"))
 
-#for symbols in (generic, open-turnout, dot-set) {
+#for symbols in (generic, extended, dot-set) {
   assert.eq(dictionary(symbols).keys().sorted(), elements, message: repr(symbols))
 }
 
-#for (symbols, same) in ((open-turnout, ("track", "track-end")), (dot-set, ())) {
+#for (symbols, same) in ((extended, ("track", "track-end")), (dot-set, ())) {
   for (element, value) in dictionary(symbols) {
     assert.eq(value == dictionary(generic).at(element), element in same, message: element)
   }
@@ -42,11 +42,11 @@
 // that it draws.
 #for (schematic-set, track-set, noted) in (
   (generic, none, 0),
-  (open-turnout, none, 0),
+  (extended, none, 0),
   (dot-set, none, 4),
   (generic, dot-set, 2),
   (dot-set, generic, 2),
-  (open-turnout, dot-set, 2),
+  (extended, dot-set, 2),
 ) {
   cetz.canvas({
     import cetz.draw: get-ctx
@@ -111,8 +111,8 @@
 // The turnout of a set draws with the symbol of the set, also for symbol: auto
 #check-symbol(generic.turnout, triangle, "generic")
 #check-symbol(generic.turnout.with(symbol: auto), triangle, "generic, auto")
-#check-symbol(open-turnout.turnout, open-turnout-symbol, "open-turnout")
-#check-symbol(open-turnout.turnout.with(symbol: auto), open-turnout-symbol, "open-turnout, auto")
+#check-symbol(extended.turnout, open-turnout-symbol, "extended")
+#check-symbol(extended.turnout.with(symbol: auto), open-turnout-symbol, "extended, auto")
 #check-symbol(dot-set.turnout, dot, "dot-set")
 #check-symbol(dot-set.turnout.with(symbol: auto), dot, "dot-set, auto")
 
@@ -120,14 +120,14 @@
 // symbol in the call takes the place of one bound with with
 #check-symbol(generic.turnout.with(symbol: dot), dot, "generic with dot")
 #check-symbol(dot-set.turnout.with(symbol: triangle), triangle, "dot-set with triangle")
-#check-symbol(open-turnout.turnout.with(symbol: triangle), triangle, "open-turnout with triangle")
+#check-symbol(extended.turnout.with(symbol: triangle), triangle, "extended with triangle")
 #check-symbol(dot-set.turnout.with(symbol: bar), bar, "dot-set with bar")
 #check-symbol(generic.turnout.with(symbol: dot).with(symbol: bar), bar, "bound twice")
 
 // A symbol bound to the element of another set takes the place of the symbol of that set,
 // and the symbol bound last is the one that draws
 #check-symbol(model.bind(generic.turnout, dot), dot, "generic bound to dot")
-#check-symbol(model.bind(open-turnout.turnout, bar), bar, "open-turnout bound to bar")
+#check-symbol(model.bind(extended.turnout, bar), bar, "extended bound to bar")
 #check-symbol(model.bind(model.bind(model.turnout, dot), bar), bar, "bound to dot, then bar")
 #check-symbol(model.bind(generic.turnout, dot).with(symbol: bar), bar, "bound to dot, with bar")
 
@@ -166,10 +166,10 @@
 // second import line takes one element from another set
 #for (schematic-set, turnout-set, expected) in (
   (generic, none, triangle),
-  (open-turnout, none, open-turnout-symbol),
+  (extended, none, open-turnout-symbol),
   (dot-set, none, dot),
-  (generic, open-turnout, open-turnout-symbol),
-  (open-turnout, generic, triangle),
+  (generic, extended, open-turnout-symbol),
+  (extended, generic, triangle),
   (generic, dot-set, dot),
   (dot-set, generic, triangle),
 ) {

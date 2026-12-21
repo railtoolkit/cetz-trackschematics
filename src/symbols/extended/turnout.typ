@@ -97,7 +97,7 @@
 ///
 /// ```examplec
 /// >>> cetz.canvas({
-/// >>> import railtoolkit-trackschematics.open-turnout: *
+/// >>> import railtoolkit-trackschematics.extended: *
 /// track((0, 0), (east: 3), name: "tr-1")
 /// turnout("tr-1.1")
 /// track((), (north-east: 1), (east: 1))
