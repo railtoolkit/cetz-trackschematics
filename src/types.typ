@@ -100,6 +100,10 @@
   cetz.util.apply-transform(transform, pos-on-track(pts, name, float(position)))
 }
 
+// What a symbol gets of the track `track` with the id `id`, as track-type keeps it, with the
+// points `points` in the frame of the symbol (see "Track symbol" in the implementation manual)
+#let track-data(id, track, points) = (name: track-name(id), points: points, kind: track.at("kind", default: "main"))
+
 // Adds the legs of a new track with the id `id` to the turnouts that have been placed
 // before it.
 #let link-track-to-turnouts(ctx, pts, id) = {
@@ -128,7 +132,17 @@
     }
 
     let angles = t.legs.map(leg => leg.first())
-    let turnout = turnout-draw-data(t.legs, preferred: t.at("preferred", default: auto))
+
+    // The tracks of the legs, with their points in the frame of the turnout. The points are
+    // moved without cetz: a closure that uses the module is slow to call.
+    let tracks = t.legs.map(leg => leg.last()).dedup().map(id => {
+      let track = ctx.trackschematics.tracks.at(id)
+      let points = track-points-in-frame(track, ctx.transform)
+      points = points.map(pt => round-point(pt.zip(t.center).map(((a, b)) => a - b)))
+      (id, track-data(id, track, points))
+    }).to-dict()
+
+    let turnout = turnout-draw-data(t.legs, tracks, preferred: t.at("preferred", default: auto))
 
     // A track that is drawn later can still add the missing leg
     if turnout == none and t.strict and not could-still-match(angles) {
@@ -247,6 +261,16 @@
     let styles = resolve-styles(ctx, args.named(), type-def.name, defaults: type-def.default-styles)
     styles = type-def.default-styles.keys().map(key => (key, styles.at(key))).to-dict()
 
+    // A stroke of auto, given to the turnout, set for turnouts or as the default, stays auto,
+    // so that the symbol can take it from the tracks of the legs. CeTZ would take the next
+    // style that is set instead.
+    let set-for-turnouts = ctx.style.at(type-def.name, default: (:))
+    let set-or-default = set-for-turnouts.at("stroke", default: type-def.default-styles.at("stroke", default: none))
+    let stroke = args.named().at("stroke", default: set-or-default)
+    if stroke == auto and "stroke" in styles {
+      styles.stroke = auto
+    }
+
     assert(
       ctx.trackschematics.turnouts.find(t => t.center == center) == none,
       message: element-to-string("turnout", center-raw, name)
@@ -319,19 +343,19 @@
       let pts = track-points-in-frame(track, ctx.transform)
 
       if pts.first() == point {
-        found = (id, track.at("kind", default: "main"), pts, "start", pts.at(1))
+        found = (id, track, pts, "start", pts.at(1))
         break
       }
 
       if pts.last() == point {
-        found = (id, track.at("kind", default: "main"), pts, "end", pts.at(-2))
+        found = (id, track, pts, "end", pts.at(-2))
         break
       }
     }
 
     assert(found != none, message: "A track end needs a track that starts or ends at its point.")
 
-    let (id, track-kind, pts, anchor, next) = found
+    let (id, track, pts, anchor, next) = found
     let dir = cetz.vector.angle2(next, point)
 
     // The points of the track in the frame of the end, moved by -point and turned by -dir
@@ -345,7 +369,7 @@
       cetz.draw.set-origin(point)
       cetz.draw.rotate(dir)
       (type-def.draw)(
-        (kind: kind, anchor: anchor, track: (name: track-name(id), points: points, kind: track-kind)),
+        (kind: kind, anchor: anchor, track: track-data(id, track, points)),
         ..styles,
       )
     })

@@ -41,7 +41,7 @@ How an @element looks is up to its @symbol. A @symbol is a dictionary with two e
 
 An @element draws with the @symbol that its @set binds to it (see Sets of symbols), or with a @symbol given to it with the parameter `symbol`. The @track, the @track-end[end] of a @track and the @turnout have @symbol:pl.
 
-The styles passed to `draw` are exactly those listed in `default-styles`. An argument of the @element takes precedence over `set-style` for the @element, for example `set-style(track: ...)`, which takes precedence over the default. Other styles are not passed, so `draw` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole canvas, for example with `set-style(fill: blue)`. A fill of `auto` without a fill for the whole canvas becomes the color of the stroke of the canvas.
+The styles passed to `draw` are exactly those listed in `default-styles`. An argument of the @element takes precedence over `set-style` for the @element, for example `set-style(track: ...)`, which takes precedence over the default. Other styles are not passed, so `draw` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole canvas, for example with `set-style(fill: blue)`. A fill of `auto` without a fill for the whole canvas becomes the color of the stroke of the canvas. A stroke of `auto` for a @turnout stays `auto`, so that its @symbol can take it from the @track:pl of its @leg:pl.
 
 The data is the interface between the package and the @symbol:pl. Future versions may add attributes, while renaming or removing one is a breaking change. A @symbol should therefore read only the attributes it needs.
 
@@ -451,10 +451,12 @@ This happens whenever the @leg:pl match one of the four patterns. If the @turnou
 For the @simple-turnout from the section Legs, with `tr-1` running east and `tr-2` branching off to the north-east, `draw` receives:
 
 ```typc
+let tr-1 = (name: "tr-1", points: ((-2, 0, 0), (2, 0, 0)), kind: "main")
+let tr-2 = (name: "tr-2", points: ((0, 0, 0), (1, 1, 0), (2, 1, 0)), kind: "main")
 let (east, north-east, west) = (
-  (angle: 0deg, track: "tr-1", through: true, role: "preferred"),
-  (angle: 45deg, track: "tr-2", through: false, role: "alternative"),
-  (angle: 180deg, track: "tr-1", through: true, role: none),
+  (angle: 0deg, track: tr-1, through: true, role: "preferred"),
+  (angle: 45deg, track: tr-2, through: false, role: "alternative"),
+  (angle: 180deg, track: tr-1, through: true, role: none),
 )
 (
   legs: (east, north-east, west),
@@ -470,7 +472,7 @@ let (east, north-east, west) = (
 
 Each @leg has four attributes:
 - `angle`: the direction of the @leg, in the range [0°, 360°).
-- `track`: the name of its @track, or `none` if the @track has no name.
+- `track`: its @track, with the attributes that a @track @symbol receives, but with the points in the frame of the @turnout.
 - `through`: whether the @leg is a @through-leg.
 - `role`: `"preferred"`, `"alternative"`, or `none` if the @leg does not bound a @short-gap.
 

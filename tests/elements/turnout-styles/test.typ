@@ -6,7 +6,7 @@
 // below what the user has set for the turnout with set-style, below the arguments of the
 // turnout. It is given only the styles that its symbol has defaults for, and the defaults of
 // another symbol have no effect on it. A fill of auto is the fill of the canvas, or without
-// one the color of its stroke.
+// one the color of its stroke. A stroke of auto stays auto.
 
 #let thickness(stroke) = stroke.at("thickness", default: none)
 #let paint(stroke) = stroke.at("paint", default: none)
@@ -91,6 +91,22 @@
 #check-given((fill: yellow, stroke: none), styles => assert.eq(styles.fill, yellow))
 #check-given((fill: none, stroke: 1pt), styles => assert.eq(styles.fill, none))
 #check-given(triangle, user: (turnout: (fill: none)), styles => assert.eq(styles.fill, none))
+
+// A stroke of auto stays auto, given to the turnout, set for it or as the default, so that
+// the symbol can take it from the tracks. A stroke given or set over it wins as usual.
+#check-given(triangle, stroke: auto, styles => assert.eq(styles.stroke, auto))
+#check-given(triangle, user: (turnout: (stroke: auto)), styles => assert.eq(styles.stroke, auto))
+#check-given((fill: auto, stroke: auto), styles => assert.eq(styles.stroke, auto))
+#check-given(triangle, user: (turnout: (stroke: blue)), stroke: auto, styles => assert.eq(styles.stroke, auto))
+#check-given(triangle, user: (turnout: (stroke: auto)), stroke: 3pt, styles => {
+  assert.eq(thickness(styles.stroke), 3pt)
+})
+#check-given((fill: auto, stroke: auto), user: (turnout: (stroke: blue)), styles => {
+  assert.eq(paint(styles.stroke), blue)
+})
+
+// A symbol without a stroke is given none
+#check-given((fill: yellow), stroke: auto, styles => assert.eq(styles.keys(), ("fill",)))
 
 // Only the styles of the symbol: not those that are set for the turnout or given to it, and not
 // those that the canvas has. A style of a stroke is no style of its own, see below.

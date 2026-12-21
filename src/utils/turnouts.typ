@@ -1,5 +1,5 @@
 #import "/src/utils/init.typ": cetz
-#import "/src/utils/track.typ": point-is-on-line, track-name
+#import "/src/utils/track.typ": point-is-on-line
 #import "/src/utils/error.typ": degrees, to-str
 
 // The terms of this file (center, leg, gap, short gap, pattern and role) are defined in the
@@ -192,13 +192,13 @@
 
 // The angles of the legs of the short gap `gap` (a pair of angles, see
 // short-gaps-for-legs) that belong to the preferred tracks, given by name. `legs` are
-// dictionaries with `angle` and `track`.
+// dictionaries with `angle` and `track`, which has the `name` of the track.
 #let preferred-legs(legs, gap, preferred) = {
   if preferred == auto {
     return ()
   }
 
-  gap.filter(angle => legs.find(leg => leg.angle == angle).track in preferred)
+  gap.filter(angle => legs.find(leg => leg.angle == angle).track.name in preferred)
 }
 
 // The roles of the two legs of every short gap (pairs of angles, see
@@ -232,19 +232,20 @@
 
 // What the draw function of a turnout gets (see "Draw function" in the implementation
 // manual), or none if its legs fit no pattern. `legs` are the legs of the turnout as
-// (angle, id), in the order in which they were drawn, and `preferred` is auto or a list of
-// the names of the preferred tracks.
+// (angle, id), in the order in which they were drawn, `tracks` are their tracks by id as
+// the symbol gets them, and `preferred` is auto or a list of the names of the preferred
+// tracks.
 //
 // Symbols that are not part of the package rely on this data: an attribute can be added,
 // but renaming or removing one breaks them.
-#let turnout-draw-data(legs, preferred: auto) = {
+#let turnout-draw-data(legs, tracks, preferred: auto) = {
   let short-gaps = short-gaps-for-legs(legs.map(leg => leg.first()))
 
   if short-gaps == none {
     return none
   }
 
-  let legs = legs.map(((angle, id)) => (angle: normalize-angle(angle), track: track-name(id)))
+  let legs = legs.map(((angle, id)) => (angle: normalize-angle(angle), track: tracks.at(id)))
   let directions = legs.map(leg => leg.angle)
   legs = legs.map(leg => (..leg, through: normalize-angle(leg.angle + 180deg) in directions))
 
@@ -289,7 +290,7 @@
 #let two-preferred-message(legs) = {
   (
     "preferred names the tracks of both diverging legs: "
-      + to-str(legs.map(leg => leg.track).dedup())
+      + to-str(legs.map(leg => leg.track.name).dedup())
       + ". A turnout is normally set to one leg, so name the track of only one of them."
   )
 }

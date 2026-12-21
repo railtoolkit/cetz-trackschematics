@@ -6,9 +6,11 @@
 // checked by hand.
 
 // The data of a turnout from its legs as (angle in degrees, track) in the order of
-// drawing, turned by `turn` and mirrored at the x-axis if `mirror`
+// drawing, turned by `turn` and mirrored at the x-axis if `mirror`. Of a track it needs only
+// the name, which preferred looks at.
 #let data(legs, preferred, turn: 0, mirror: false) = turnout-draw-data(
   legs.map(((degrees, track)) => ((if mirror { -degrees } else { degrees } + turn) * 1deg, track)),
+  legs.map(((_, track)) => (track, (name: track))).to-dict(),
   preferred: preferred,
 )
 
@@ -41,7 +43,7 @@
         if legs == three-way and preferred == ("tr-2", "tr-3") {
           // The legs of both diverging tracks, 90° apart
           assert.ne(found, none, message: message)
-          assert.eq(found.map(leg => leg.track).sorted(), ("tr-2", "tr-3"), message: message)
+          assert.eq(found.map(leg => leg.track.name).sorted(), ("tr-2", "tr-3"), message: message)
           let between = calc.rem-euclid((found.first().angle - found.last().angle).deg(), 360)
           assert(calc.abs(between - 90) < 1e-6 or calc.abs(between - 270) < 1e-6, message: message)
         } else {
@@ -59,5 +61,5 @@
 
 #let bent = ((180, "tr-1"), (0, "tr-1"), (45, "tr-2"), (315, "tr-2"))
 #let found = two-preferred-diverging-legs(data(bent, ("tr-2",)))
-#assert.eq(found.map(leg => leg.track), ("tr-2", "tr-2"))
+#assert.eq(found.map(leg => leg.track.name), ("tr-2", "tr-2"))
 #assert(two-preferred-message(found).contains("(\"tr-2\")"))

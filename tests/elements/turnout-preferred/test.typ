@@ -19,7 +19,7 @@
 
   specs.zip(angles).map(((spec, angle)) => (
     angle: angle,
-    track: spec.last(),
+    track: (name: spec.last()),
     through: normalize-angle(angle + 180deg) in angles,
   ))
 }

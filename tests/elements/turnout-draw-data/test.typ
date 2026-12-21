@@ -8,10 +8,11 @@
 // pattern turned by every multiple of 45° and mirrored, with the turnout drawn before or
 // after its tracks and the tracks in either order. It is called once with all legs. A
 // turnout drawn before its tracks may be called before that with some of the legs, and a
-// leg is through if a leg of that call lies opposite it. In every call a short gap has its
-// two legs as preferred and alternative, and a leg has the role it has in a short gap, or
-// none if it is in no short gap. Which leg gets which role is tested in turnout-roles. The
-// center is not the origin of the canvas, so that the origin of the draw function shows.
+// leg is through if a leg of that call lies opposite it, and has its track with the points
+// in the frame of the turnout. In every call a short gap has its two legs as preferred and
+// alternative, and a leg has the role it has in a short gap, or none if it is in no short
+// gap. Which leg gets which role is tested in turnout-roles. The center is not the origin
+// of the canvas, so that the origin of the draw function shows.
 
 #let center = (3, 2)
 
@@ -64,6 +65,13 @@
 
           let legs = if order == "tracks reversed" { want.legs.rev() } else { want.legs }
           let track-of(angle) = "tr-" + str(legs.position(leg => leg == angle))
+          // Every second track is a secondary one
+          let kind-of(angle) = if calc.odd(legs.position(leg => leg == angle)) { "secondary" } else { "main" }
+          // Each track runs 2 from the center in the direction of its leg
+          let points-of(angle) = (
+            (0, 0, 0),
+            (2 * calc.round(calc.cos(angle * 1deg)), 2 * calc.round(calc.sin(angle * 1deg)), 0),
+          )
 
           let type-def = (
             name: "turnout",
@@ -72,7 +80,11 @@
               let leg-data(leg) = (angle: wrap(leg.angle.deg()), track: leg.track, through: leg.through)
               let legs = legs-of(turnout).map(leg-data)
               let angles = legs.map(leg => leg.angle)
-              let expected(angle) = (angle: angle, track: track-of(angle), through: wrap(angle + 180) in angles)
+              let expected(angle) = (
+                angle: angle,
+                track: (name: track-of(angle), points: points-of(angle), kind: kind-of(angle)),
+                through: wrap(angle + 180) in angles,
+              )
 
               for gap in turnout.short-gaps {
                 let (preferred, alternative) = (gap.preferred.angle, gap.alternative.angle)
@@ -116,7 +128,7 @@
           }
 
           for (index, leg) in legs.enumerate() {
-            track(center, ((directions.at(str(int(leg)))): 2), name: track-of(leg))
+            track(center, ((directions.at(str(int(leg)))): 2), name: track-of(leg), kind: kind-of(leg))
           }
 
           if order == "turnout last" {

@@ -39,10 +39,12 @@
 
 // The data of the example in "Draw function", for the turnout placed after or before its
 // tracks. Before them it has only the legs of tr-1 at first, which are not drawn.
+#let tr-1 = (name: "tr-1", points: ((-2, 0, 0), (2, 0, 0)), kind: "main")
+#let tr-2 = (name: "tr-2", points: ((0, 0, 0), (1, 1, 0), (2, 1, 0)), kind: "main")
 #let (east, north-east, west) = (
-  (angle: 0deg, track: "tr-1", through: true, role: "preferred"),
-  (angle: 45deg, track: "tr-2", through: false, role: "alternative"),
-  (angle: 180deg, track: "tr-1", through: true, role: none),
+  (angle: 0deg, track: tr-1, through: true, role: "preferred"),
+  (angle: 45deg, track: tr-2, through: false, role: "alternative"),
+  (angle: 180deg, track: tr-1, through: true, role: none),
 )
 #let documented = (
   legs: (east, north-east, west),

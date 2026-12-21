@@ -1,5 +1,5 @@
 #import "/src/utils/init.typ": cetz
-#import "/src/symbols/generic/track.typ": track as generic-track-symbol
+#import "/src/symbols/generic/track.typ": track-strokes
 
 // How far the connection of an alternative leg keeps away from the line that it runs
 // beside, and how far it runs beside it
@@ -111,21 +111,27 @@
 /// The @symbol hides the part of each @alternative-leg near the center by covering it with the background, so on a colored background it needs that color.
 ///
 /// Styles:
-/// - `stroke`: how to stroke the lines of the @symbol. The default `none` takes the stroke of @main-track:pl, the @kind that a @track has by default.
+/// - `stroke`: how to stroke the lines of the @symbol. The default `auto` gives each line the stroke of the @track of the @alternative-leg that it joins, and `none` draws no lines.
 /// - `background`: the color that covers the part of the @alternative-leg:pl. The default `auto` takes `background` set with `set-style`, else the `background` of `cetz.canvas`, else white.
 #let turnout = (
-  default-styles: (stroke: none, background: auto),
+  default-styles: (stroke: auto, background: auto),
   // Draws the symbol with the center as the origin, given the data of the turnout and the
   // styles (see "Draw function" in the implementation manual)
-  draw: (turnout, stroke: none, background: auto) => cetz.draw.get-ctx(ctx => {
-    // The stroke of main tracks: the styles set for tracks over the defaults of the track of
-    // generic, with the ones under main over them
-    let stroke = if stroke != none {
-      stroke
-    } else {
-      let track = cetz.styles.resolve(ctx.style, root: "track", base: generic-track-symbol.default-styles)
-      cetz.styles.resolve(track, merge: track.main).stroke
+  draw: (turnout, stroke: auto, background: auto) => cetz.draw.get-ctx(ctx => {
+    // How a leg of a main track and a leg of another track look: the stroke of its line,
+    // which is the stroke of the turnout or with auto the one of the track, half the width of
+    // the leg, and half the width of the cover over it if it is an alternative leg. Without a
+    // line the leg is as wide as its track. They are computed once, and not in a closure: a
+    // closure that uses cetz is slow to call.
+    let strokes = track-strokes(ctx)
+    let (main-leg, other-leg) = for track-stroke in (strokes.main, strokes.other) {
+      let stroke = if stroke == auto { track-stroke } else { stroke }
+      let width = cetz.util.resolve-stroke(if stroke == none { track-stroke } else { stroke }).thickness
+      let half = cetz.util.resolve-number(ctx, width / 2)
+      let cover = cetz.util.resolve-number(ctx, width / 2 + 1pt)
+      ((stroke: stroke, half: half, cover: cover),)
     }
+    let look(leg) = if leg.track.kind == "main" { main-leg } else { other-leg }
 
     let background = if background not in (auto, none) {
       background
@@ -134,11 +140,6 @@
     } else {
       white
     }
-
-    // Half the width of a leg, and of the cover over an alternative leg
-    let thickness = cetz.util.resolve-stroke(stroke).thickness
-    let half = cetz.util.resolve-number(ctx, thickness / 2)
-    let cover = cetz.util.resolve-number(ctx, thickness / 2 + 1pt)
 
     let connections = turnout.short-gaps.map(gap => {
       (gap: gap, ..connection(gap.alternative.angle, branch-line(gap)))
@@ -150,20 +151,21 @@
     // is shown, it is cut back to half the width of that leg from its line, so that the leg
     // stays whole and is not drawn again: drawn again, its edges would look bolder.
     for connection in connections {
-      let along = (calc.cos(connection.gap.alternative.angle), calc.sin(connection.gap.alternative.angle))
-      let across = cetz.vector.scale((-along.at(1), along.at(0)), cover)
+      let alternative = connection.gap.alternative
+      let along = (calc.cos(alternative.angle), calc.sin(alternative.angle))
+      let across = cetz.vector.scale((-along.at(1), along.at(0)), look(alternative).cover)
       let end = cetz.vector.scale(along, connection.distance)
       let polygon = (across, cetz.vector.add(end, across), cetz.vector.sub(end, across), cetz.vector.neg(across))
 
       for leg in shown {
         // The sine of the angle from the leg to the alternative leg; 0 if they lie on one
         // line, and then the leg needs no cut
-        let sine = calc.sin(connection.gap.alternative.angle - leg.angle)
+        let sine = calc.sin(alternative.angle - leg.angle)
 
         if calc.abs(sine) > 1e-6 {
           // The normal of the leg that points to the alternative leg
           let normal = (-calc.sin(leg.angle), calc.cos(leg.angle))
-          polygon = clip(polygon, if sine > 0 { normal } else { cetz.vector.neg(normal) }, half)
+          polygon = clip(polygon, if sine > 0 { normal } else { cetz.vector.neg(normal) }, look(leg).half)
         }
       }
 
@@ -174,10 +176,11 @@
     }
 
     for connection in connections {
+      let alternative = connection.gap.alternative
       // Runs on along the alternative leg, so that the corner has no gap
-      let on = (connection.gap.alternative.angle, connection.distance + half)
+      let on = (alternative.angle, connection.distance + look(alternative).half)
 
-      cetz.draw.line(..connection.points, on, stroke: stroke)
+      cetz.draw.line(..connection.points, on, stroke: look(alternative).stroke)
     }
   }),
 )
