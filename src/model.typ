@@ -47,7 +47,10 @@
 //   }
 //
 // tidy does not stop when a description or a type is missing: the manual then shows the
-// parameter without it, or not at all. So look at the entry in the manual.
+// parameter without it, or not at all. So look at the entry in the manual. A parameter that
+// the manual leaves out, whose name starts with _, has a comment with two slashes. tidy
+// splits the parameters at every comma, also in such a comment, so the comment must not
+// contain one.
 // Doc comments are Typst markup: text in angle brackets is a label and does not show.
 //
 // The manual lists the parameters in the order of the function, and every element keeps
@@ -120,7 +123,12 @@
   /// A style that the @symbol does not have is ignored.
   /// -> any
   ..styles,
+
+  // The symbols of the set that the end is imported from (see bind at the end of this
+  // file); the user manual leaves this parameter out.
+  _set: none,
 ) = {
+  let symbol = if symbol == auto and _set != none { _set.at("track-end", default: auto) } else { symbol }
   check-symbol("track end", symbol, point, none)
 
   assert(
@@ -220,10 +228,11 @@
   /// -> auto | dictionary
   symbol: auto,
 
-  // The symbol that draws the ends given by their kind. A set binds its own (see "Sets of
-  // symbols" in the implementation manual); the user manual leaves this parameter out.
-  _end-symbol: auto,
+  // The symbols of the set that the track is imported from (see bind at the end of this
+  // file); the user manual leaves this parameter out.
+  _set: none,
 ) = {
+  let symbol = if symbol == auto and _set != none { _set.at("track", default: auto) } else { symbol }
   check-symbol("track", symbol, points.pos(), name)
 
   // The element at one end of the track, from the value of the parameter `ends`, `start` or
@@ -243,7 +252,7 @@
         + repr(element),
     )
 
-    point => track-end(point, kind: element, symbol: _end-symbol)
+    point => track-end(point, kind: element, _set: _set)
   } else if type(element) == function {
     element
   }
@@ -347,35 +356,37 @@
   /// A style that the @symbol does not have is ignored.
   /// -> any
   ..styles,
+
+  // The symbols of the set that the turnout is imported from (see bind at the end of this
+  // file); the user manual leaves this parameter out.
+  _set: none,
 ) = {
+  let symbol = if symbol == auto and _set != none { _set.at("turnout", default: auto) } else { symbol }
   check-symbol("turnout", symbol, point, name)
 
   let type-def = (name: "turnout", default-styles: symbol.default-styles, draw: symbol.draw)
   turnout-type(type-def, point, name: name, strict: strict, preferred: preferred, ..styles)
 }
 
-// The element `element` with the symbol `symbol` bound to it, as a set gives it to a track
-// schematic. It draws with `symbol` when its parameter symbol is not given or is auto, and a
-// symbol given to it takes the place of `symbol`. Further symbols are bound the same way to
-// the parameters that they are named after, such as the symbol of the ends of a track:
-// bind(track, line, _end-symbol: bracket).
-#let bind(element, symbol, ..symbols) = {
-  assert.eq(
-    symbols.pos(),
-    (),
-    message: "bind takes the symbol of the element, and further symbols by the name of their parameter",
-  )
-  let symbols = (symbol: symbol, ..symbols.named())
-
-  (..args) => {
-    let named = args.named()
-
-    for (parameter, symbol) in symbols {
-      if named.at(parameter, default: auto) == auto {
-        named.insert(parameter, symbol)
-      }
-    }
-
-    element(..args.pos(), ..named)
+// The elements of a set, as it gives them to a track schematic. bind takes the symbols of
+// the set by the names of their elements, such as bind(track: line, track-end: bracket,
+// turnout: triangle), and returns these elements, each with all the symbols in its
+// parameter _set. An element draws with its own symbol when its parameter symbol is not
+// given or is auto, and a track draws the ends given to it as a kind with the symbol for
+// track-end.
+#let bind(..symbols) = {
+  let elements = (track: track, track-end: track-end, turnout: turnout)
+  assert.eq(symbols.pos(), (), message: "bind takes the symbol of each element by the name of the element")
+  let symbols = symbols.named()
+  for element in symbols.keys() {
+    assert(
+      element in elements,
+      message: "bind takes symbols for "
+        + elements.keys().map(repr).join(", ", last: " and ")
+        + ", got "
+        + repr(element),
+    )
   }
+
+  symbols.keys().map(element => (element, elements.at(element).with(_set: symbols))).to-dict()
 }

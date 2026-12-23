@@ -1,5 +1,6 @@
 #import "/src/lib.typ" as railtoolkit-trackschematics
 #import "/src/symbols/generic/track-end.typ": track-end as bracket
+#import "/src/symbols/generic/track.typ": track as line
 #import "/tests/symbols/sets/examples.typ": example
 #import "/tests/symbols/sets/noting-end.typ": noted-ends, noting-end
 #import "/tests/util.typ": cetz
@@ -10,6 +11,9 @@
 // the symbol.
 
 #let thickness(stroke) = stroke.at("thickness", default: none)
+
+// The track of a set whose ends are drawn by `symbol`
+#let track-with-ends(symbol) = railtoolkit-trackschematics.model.bind(track: line, track-end: symbol).track
 #let paint(stroke) = stroke.at("paint", default: none)
 
 // The points of the track below in the frame of its start and of its end. The start looks
@@ -33,7 +37,8 @@
 
     group(name: "g", {
       translate((1, 1))
-      track((0, 0), (north: 2), (north-east: 1), name: name, kind: kind, start: start, end: end, _end-symbol: noting-end("track"))
+      let track = track-with-ends(noting-end("track"))
+      track((0, 0), (north: 2), (north-east: 1), name: name, kind: kind, start: start, end: end)
       track-end((0, 0), kind: start, symbol: noting-end("element"))
       track-end((1, 3), kind: end, symbol: noting-end("element"))
     })
@@ -100,7 +105,7 @@
     // with them
     let symbol = noting-end("ends", default-styles: bracket.default-styles)
     for i in range(2) {
-      track((0, i), (east: 4), end: "]", _end-symbol: symbol, stroke: blue)
+      track-with-ends(symbol)((0, i), (east: 4), end: "]", stroke: blue)
       track-end((0, i), symbol: symbol)
       track-end((0, i), symbol: symbol, ..args)
       track-end((4, i), symbol: symbol, ..args)
@@ -155,7 +160,7 @@
     import cetz.draw: *
     import railtoolkit-trackschematics.generic: *
 
-    track((0, 0), (east: 4), _end-symbol: noting-end("ends"), ..args)
+    track-with-ends(noting-end("ends"))((0, 0), (east: 4), ..args)
 
     get-ctx(ctx => {
       let ends = noted-ends(ctx, "ends").map(entry => (entry.end.anchor, entry.end.kind))
@@ -176,7 +181,7 @@
   })
 
   track((0, 0), (east: 4), ends: element)
-  track((0, 1), (east: 4), ends: "]", start: element, _end-symbol: noting-end("ends"))
+  track-with-ends(noting-end("ends"))((0, 1), (east: 4), ends: "]", start: element)
   track((0, 2), (east: 4), end: element)
 
   get-ctx(ctx => {

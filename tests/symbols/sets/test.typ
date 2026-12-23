@@ -11,9 +11,9 @@
 
 // A track schematic gets its symbols from the set that it imports the elements from. A set
 // has exactly the elements of generic and differs from it only in their symbols.
-// extended and dot-set are sets built on generic, with the open turnout and with dot
-// as the turnout, and dot-set with ends of its own. bar and ring, and the track schematics
-// that use them, are the code of the examples in the implementation manual.
+// extended and dot-set are sets with the track of generic: extended with the open turnout,
+// and dot-set with dot as the turnout and with ends of its own. bar and ring, and the track
+// schematics that use them, are the code of the examples in the implementation manual.
 
 #let model = railtoolkit-trackschematics.model
 #let generic = railtoolkit-trackschematics.generic
@@ -22,19 +22,12 @@
 // The package exports the model and the sets, and nothing else
 #assert.eq(dictionary(railtoolkit-trackschematics).keys().sorted(), ("extended", "generic", "model"))
 
-// Every set has exactly the elements of generic. In extended only the turnout differs,
-// in dot-set also the track and its ends.
+// Every set has exactly the elements of generic
 #let elements = dictionary(generic).keys().sorted()
 #assert.eq(elements, ("track", "track-end", "turnout"))
 
 #for symbols in (generic, extended, dot-set) {
   assert.eq(dictionary(symbols).keys().sorted(), elements, message: repr(symbols))
-}
-
-#for (symbols, same) in ((extended, ("track", "track-end")), (dot-set, ())) {
-  for (element, value) in dictionary(symbols) {
-    assert.eq(value == dictionary(generic).at(element), element in same, message: element)
-  }
 }
 
 // The track of a set draws the ends that it is given as a kind with the symbol of the ends of
@@ -65,32 +58,33 @@
   })
 }
 
-// bind binds further symbols to the parameters that they are named after: the track draws
-// the ends that it is given as a kind with the symbol bound to _end-symbol, also when
-// _end-symbol is auto, and a symbol given to _end-symbol takes its place, as for symbol.
-// none stands for no argument.
-#for (track, end-symbol, expected) in (
-  (model.bind(model.track, line, _end-symbol: noting-end("a")), none, "a"),
-  (model.bind(model.track, line, _end-symbol: noting-end("a")), auto, "a"),
-  (model.bind(model.track, line, _end-symbol: noting-end("a")), noting-end("b"), "b"),
-  (model.bind(model.bind(model.track, line, _end-symbol: noting-end("a")), line, _end-symbol: noting-end("b")), none, "b"),
-  (model.bind(generic.track, line, _end-symbol: noting-end("a")), none, "a"),
-  (model.bind(dot-set.track, line, _end-symbol: noting-end("a")), none, "a"),
-  (model.bind(model.track.with(_end-symbol: noting-end("a")), line), none, "a"),
+// bind returns the elements that it is given symbols for, each with all of these symbols:
+// an element draws with its own, and a track draws the ends that it is given as a kind with
+// the symbol for track-end, as the track-end of the same set does. bind leaves out the
+// elements that it is given no symbol for. An element that the model does not have, and an end given as a
+// kind to a track without a symbol for track-end, stop the compilation with an error, so
+// they are checked by hand.
+#for symbols in (
+  (track: line, track-end: noting-end("a")),
+  (turnout: dot, track-end: noting-end("a"), track: line),
 ) {
+  let elements = model.bind(..symbols)
+  assert.eq(elements.keys(), symbols.keys())
+
   cetz.canvas({
     import cetz.draw: get-ctx
 
-    track((0, 0), (east: 2), start: "]", end: "buffer-stop", ..if end-symbol != none { (_end-symbol: end-symbol) })
+    (elements.track)((0, 0), (east: 2), start: "]", end: "buffer-stop")
+    (elements.track-end)((0, 0))
 
     get-ctx(ctx => {
-      for key in ("a", "b", "dot-set") {
-        let kinds = noted-ends(ctx, key).map(entry => entry.end.kind)
-        assert.eq(kinds, if key == expected { ("buffer-stop",) * 2 } else { () }, message: key)
-      }
+      assert.eq(noted-ends(ctx, "a").map(entry => entry.end.kind), ("buffer-stop",) * 3)
     })
   })
 }
+
+// A track without a symbol for track-end draws, if it is given no end as a kind
+#cetz.canvas((model.bind(track: line).track)((0, 0), (east: 2)))
 
 // Draws a simple turnout with `turnout` and checks that it has the symbol `expected`
 #let check-symbol(turnout, expected, message) = cetz.canvas({
@@ -124,12 +118,9 @@
 #check-symbol(dot-set.turnout.with(symbol: bar), bar, "dot-set with bar")
 #check-symbol(generic.turnout.with(symbol: dot).with(symbol: bar), bar, "bound twice")
 
-// A symbol bound to the element of another set takes the place of the symbol of that set,
-// and the symbol bound last is the one that draws
-#check-symbol(model.bind(generic.turnout, dot), dot, "generic bound to dot")
-#check-symbol(model.bind(extended.turnout, bar), bar, "extended bound to bar")
-#check-symbol(model.bind(model.bind(model.turnout, dot), bar), bar, "bound to dot, then bar")
-#check-symbol(model.bind(generic.turnout, dot).with(symbol: bar), bar, "bound to dot, with bar")
+// A turnout that bind gives a symbol draws with it, and a symbol given to it takes its place
+#check-symbol(model.bind(turnout: dot).turnout, dot, "bound to dot")
+#check-symbol(model.bind(turnout: dot).turnout.with(symbol: bar), bar, "bound to dot, with bar")
 
 // A bound element passes on all other arguments: the coordinate, the name, preferred,
 // strict and the styles
@@ -140,7 +131,7 @@
   cetz.canvas({
     import cetz.draw: get-ctx
     import generic: track
-    let turnout = model.bind(model.turnout, dot)
+    let turnout = model.bind(turnout: dot).turnout
 
     track((0, 0), (east: 4), name: "tr-1")
     track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")
@@ -211,15 +202,15 @@
 })
 
 // The example of set.typ in "Writing a set" in the implementation manual, as it is there:
-// a set built on the model and generic draws a simple and a three-way turnout with ring
-// and its default stroke, without the parameter symbol
+// the turnout bound to ring draws a simple and a three-way turnout with ring and its
+// default stroke, without the parameter symbol
 #cetz.canvas({
   import cetz.draw: *
   import generic: *
 
   let (definition, schematic) = example("/docs/implementation.typ", "ring")
   let ring = eval(definition + "\nring", mode: "code", scope: (cetz: cetz))
-  eval(schematic, mode: "code", scope: (railtoolkit-trackschematics: railtoolkit-trackschematics, ring: ring))
+  eval(schematic, mode: "code", scope: (railtoolkit-trackschematics: railtoolkit-trackschematics, track: track, ring: ring))
 
   get-ctx(ctx => {
     let (first, second) = ctx.trackschematics.turnouts
