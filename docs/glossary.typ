@@ -49,7 +49,7 @@
     ),
     "kind": (
       short: "kind",
-      description: [The sort of an element, such as a main or a secondary track, given with its parameter `kind`, which lists the kinds.],
+      description: [The category of a track or a track end, such as main track or buffer stop, given with its parameter `kind`. A symbol can draw each kind differently. The kinds of a track or a track end come from the set that it is imported from, such as `"main"` and `"secondary"` for tracks and `"buffer-stop"` for track ends in the set `generic`.],
       see: places.drawing-elements,
     ),
     "symbol": (
@@ -83,12 +83,12 @@
     ),
     "main-track": (
       short: "main track",
-      description: [A track for trains in regular service. It is the kind `"main"`, which a track has by default, and a symbol can draw it differently from a secondary track, as `generic` draws it thicker.],
+      description: [A track for trains in regular service. The set `generic` has the kind `"main"` for it, the default kind of a track, and draws it thicker than a secondary track.],
       see: places.track,
     ),
     "secondary-track": (
       short: "secondary track",
-      description: [A track that is not a main track, such as a siding. It is the kind `"secondary"` of a track.],
+      description: [A track that is not a main track, such as a siding. The set `generic` has the kind `"secondary"` for it.],
       see: places.track,
     ),
     "track-end": (
@@ -98,12 +98,12 @@
     ),
     "buffer-stop": (
       short: "buffer stop",
-      description: [The barrier at a track end that stops vehicles. It is the kind `"buffer-stop"` of a track end, or `"]"` for short, which `track-end` draws by default.],
+      description: [The barrier at a track end that stops vehicles. It is the kind `"buffer-stop"` of a track end, the default; in the set `generic` also `"]"` for short.],
       see: places.track-end,
     ),
     "sliding-buffer-stop": (
       short: "sliding buffer stop",
-      description: [A buffer stop that slides along the rails when a vehicle runs into it, and so brakes the vehicle. It is the kind `"sliding-buffer-stop"` of a track end, or `"]--"` for short.],
+      description: [A buffer stop that slides along the rails when a vehicle runs into it, and so brakes the vehicle. In the set `generic` it is the kind `"sliding-buffer-stop"` of a track end, or `"]--"` for short.],
       see: places.track-end,
     ),
   ),

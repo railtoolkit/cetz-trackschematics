@@ -1,5 +1,6 @@
 #import "/src/utils/init.typ": cetz
-#import "/src/symbols/generic/track.typ": track-strokes
+#import "/src/symbols/extended/track.typ": track as track-symbol
+#import "/src/utils/track.typ": track-styles
 
 // How far the connection of an alternative leg keeps away from the line that it runs
 // beside, and how far it runs beside it
@@ -111,27 +112,30 @@
 /// The @symbol hides the part of each @alternative-leg near the center by covering it with the background, so on a colored background it needs that color.
 ///
 /// Styles:
-/// - `stroke`: how to stroke the lines of the @symbol. The default `auto` gives each line the stroke of the @track of the @alternative-leg that it joins, and `none` draws no lines.
+/// - `stroke`: how to stroke the lines of the @symbol. The default `auto` draws each line like the @track of the @alternative-leg that it joins, and `none` draws no lines.
 /// - `background`: the color that covers the part of the @alternative-leg:pl. The default `auto` takes `background` set with `set-style`, else the `background` of `cetz.canvas`, else white.
 #let turnout = (
   default-styles: (stroke: auto, background: auto),
   // Draws the symbol with the center as the origin, given the data of the turnout and the
   // styles (see "Draw function" in the implementation manual)
   draw: (turnout, stroke: auto, background: auto) => cetz.draw.get-ctx(ctx => {
-    // How a leg of a track of each kind looks: the stroke of its line, which is the stroke
-    // of the turnout or with auto the one of the track, half the width of the leg, and half
-    // the width of the cover over it if it is an alternative leg. Without a line the leg is as
-    // wide as its track. They are computed once, and not in a closure: a closure that uses
-    // cetz is slow to call. A kind without styles of its own looks like a main track.
-    let looks = (:)
-    for (kind, track-stroke) in track-strokes(ctx) {
-      let stroke = if stroke == auto { track-stroke } else { stroke }
-      let width = cetz.util.resolve-stroke(if stroke == none { track-stroke } else { stroke }).thickness
+    // How a leg of a track of each kind looks, and of any other kind (none): the stroke of
+    // its line and the stroke of the second line over it, half the width of the leg, and
+    // half the width of the cover over it if it is an alternative leg. With the stroke auto
+    // the lines are stroked like the track; with another stroke the line has that stroke,
+    // and there is no second line. Without a line the leg is as wide as its track. They are
+    // computed once, and not in a closure: a closure that uses cetz is slow to call.
+    let tracks = track-styles(ctx.style, track-symbol)
+    let (looks, other) = ((:), none)
+    for (kind, track) in tracks.kinds.pairs() + ((none, tracks.other),) {
+      let (stroke, inner) = if stroke == auto { (track.stroke, track.inner) } else { (stroke, none) }
+      let width = cetz.util.resolve-stroke(if stroke == none { track.stroke } else { stroke }).thickness
       let half = cetz.util.resolve-number(ctx, width / 2)
       let cover = cetz.util.resolve-number(ctx, width / 2 + 1pt)
-      looks.insert(kind, (stroke: stroke, half: half, cover: cover))
+      let look = (stroke: stroke, inner: inner, half: half, cover: cover)
+      if kind == none { other = look } else { looks.insert(kind, look) }
     }
-    let look(leg) = looks.at(leg.track.kind, default: looks.main)
+    let look(leg) = looks.at(leg.track.kind, default: other)
 
     let background = if background not in (auto, none) {
       background
@@ -181,6 +185,9 @@
       let on = (alternative.angle, connection.distance + look(alternative).half)
 
       cetz.draw.line(..connection.points, on, stroke: look(alternative).stroke)
+      if look(alternative).inner != none {
+        cetz.draw.line(..connection.points, on, stroke: look(alternative).inner)
+      }
     }
   }),
 )

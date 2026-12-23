@@ -62,11 +62,24 @@
 // written with three slashes, so this header uses two to stay out of it.
 
 #import "/src/types.typ": check-symbol, end-of-track-type, track-type, turnout-type
-#import "/src/utils/error.typ": element-to-string
+#import "/src/utils/error.typ": element-to-string, kinds-to-string
 
-// The kinds of the ends of a track that the model knows, and their short forms
-#let end-kinds = ("buffer-stop", "sliding-buffer-stop")
-#let end-short-forms = ("]": "buffer-stop", "]--": "sliding-buffer-stop")
+// The default kind of each element with kinds, by its name with its label: the only kind
+// that the element has without a set
+#let default-kinds = (track: (main: "main track"), track-end: (buffer-stop: "buffer stop"))
+
+// The kinds of the element `element` in its set, given by `symbols`, the symbols of the set
+// as bind gives them to the element (none without a set): as (kinds:, short-forms:), each
+// kind by its name with its label and each short form with the kind that it stands for,
+// from the symbol of the element. Without a set, or if that symbol lists no kinds, the
+// element has only its default kind.
+#let kinds-in-set(symbols, element) = {
+  let symbol = if symbols == none { (:) } else { symbols.at(element, default: (:)) }
+  (
+    kinds: symbol.at("kinds", default: default-kinds.at(element)),
+    short-forms: symbol.at("short-forms", default: (:)),
+  )
+}
 
 /// Draws the @track-end[end] of a @track.
 ///
@@ -107,9 +120,7 @@
   /// -> coordinate
   point,
 
-  /// The @kind of the @track-end[end], in full or as its short form:
-  /// - `"buffer-stop"` or `"]"`: a @buffer-stop
-  /// - `"sliding-buffer-stop"` or `"]--"`: a @sliding-buffer-stop, which brakes a train by sliding along the rails
+  /// The @kind of the @track-end[end], in full or as its short form. Each @set has its own @kind:pl and short forms, listed in its section of the chapter "Symbols", and all have `"buffer-stop"`, the default. A @kind that the @set does not have is an error. In the @set `generic`, `"buffer-stop"` or `"]"` is a @buffer-stop and `"sliding-buffer-stop"` or `"]--"` a @sliding-buffer-stop, which brakes a train by sliding along the rails.
   /// -> str
   kind: "buffer-stop",
 
@@ -138,15 +149,14 @@
       + repr(styles.pos()),
   )
   // The kind in full, also where it is given by its short form
-  let kind = if type(kind) == str { end-short-forms.at(kind, default: kind) } else { kind }
+  let (kinds, short-forms) = kinds-in-set(_set, "track-end")
+  let kind = if type(kind) == str { short-forms.at(kind, default: kind) } else { kind }
   assert(
-    kind in end-kinds,
+    kind in kinds,
     message: element-to-string("track end", point, none)
-      + "The kind of an end can be "
-      + end-kinds.map(repr).join(", ", last: " or ")
-      + ", or a short form of one ("
-      + end-short-forms.keys().map(repr).join(", ")
-      + "), got "
+      + "The kind of this end can be "
+      + kinds-to-string(kinds, short-forms: short-forms)
+      + ", got "
       + repr(kind),
   )
 
@@ -173,9 +183,7 @@
   /// -> none | str
   name: none,
 
-  /// The @kind of the @track:
-  /// - `"main"`, the default: a @main-track
-  /// - `"secondary"`: a @secondary-track
+  /// The @kind of the @track. Each @set has its own @kind:pl, listed in its section of the chapter "Symbols", and all have `"main"`, the default. A @kind that the @set does not have is an error. In the @set `generic`, `"main"` is a @main-track and `"secondary"` a @secondary-track:
   ///
   /// ```examplec
   /// >>> cetz.canvas({
@@ -188,7 +196,7 @@
   /// >>> })
   /// ```
   ///
-  /// The styles set for @track:pl apply to every @kind. Values under `kind` replace them for one @kind: `set-style(track: (kind: (secondary: (stroke: red))))` makes @secondary-track:pl red.
+  /// The styles set for @track:pl apply to every @kind. Values given under `kind` for one @kind replace them for that @kind, a stroke only in the parts that it gives. By default each @kind of `generic` gives its width there, so `set-style(track: (stroke: red))` makes every @track red and keeps the widths, and `set-style(track: (kind: (main: (stroke: 3pt))))` makes the @main-track:pl 3pt wide.
   /// -> str
   kind: "main",
 
@@ -234,21 +242,31 @@
 ) = {
   let symbol = if symbol == auto and _set != none { _set.at("track", default: auto) } else { symbol }
   check-symbol("track", symbol, points.pos(), name)
+  let kinds = kinds-in-set(_set, "track").kinds
+  assert(
+    kind in kinds,
+    message: element-to-string("track", points.pos(), name)
+      + "The kind of this track can be "
+      + kinds-to-string(kinds)
+      + ", got "
+      + repr(kind),
+  )
+
+  // The kinds of ends in the set of the track, and their short forms
+  let end-kinds = kinds-in-set(_set, "track-end")
 
   // The element at one end of the track, from the value of the parameter `ends`, `start` or
   // `end` (`which`): a function, an end of a kind or of the short form of one, or none. The
   // track checks the kind itself, so that an error names the track.
   let end-element(element, which) = if type(element) == str {
     assert(
-      end-short-forms.at(element, default: element) in end-kinds,
+      end-kinds.short-forms.at(element, default: element) in end-kinds.kinds,
       message: element-to-string("track", points.pos(), name)
         + "The "
         + which
-        + " of a track can be a kind of end ("
-        + end-kinds.map(repr).join(", ")
-        + "), a short form of one ("
-        + end-short-forms.keys().map(repr).join(", ")
-        + ") or an element, got "
+        + " of a track can be an element or a kind of end: "
+        + kinds-to-string(end-kinds.kinds, short-forms: end-kinds.short-forms)
+        + ", got "
         + repr(element),
     )
 

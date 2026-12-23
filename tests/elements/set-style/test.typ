@@ -20,7 +20,7 @@
   import cetz.draw: *
   import railtoolkit-trackschematics.generic: *
 
-  set-style(stroke: blue, fill: navy, turnout: (stroke: 1pt), track: (stroke: purple + 4pt, kind: (secondary: (stroke: eastern))))
+  set-style(stroke: blue, fill: navy, turnout: (stroke: 1pt), track: (stroke: purple, kind: (main: (stroke: 4pt), secondary: (stroke: eastern))))
 
   track((0, 0), (east: 4), name: "Tr1", kind: "secondary")
   turnout("Tr1.2", name: "T1")

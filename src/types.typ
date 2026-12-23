@@ -185,7 +185,7 @@
     let (ctx, ..pts) = resolve-rounded(ctx, ..points)
 
     // The styles for the kind of the track: what set-style sets takes precedence over the
-    // defaults, the values for its kind replace those of a main track, and the arguments of
+    // defaults, the values for its kind replace those for every kind, and the arguments of
     // the track take precedence over all of them. The symbol is given only the styles that it
     // has defaults for, which are those that it reads, without kind.
     let styles = styles-of-kind(resolve-styles(ctx, (:), type-def.name, defaults: type-def.default-styles), kind)

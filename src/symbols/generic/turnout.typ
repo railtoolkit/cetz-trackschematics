@@ -1,5 +1,6 @@
 #import "/src/utils/init.typ": cetz
-#import "track.typ": track-strokes
+#import "/src/utils/track.typ": track-styles
+#import "track.typ": track as track-symbol
 
 // The point on the edge of the square with the half-width `size` around the center,
 // in the direction of the angle `a`, as a polar coordinate (angle, length). On a
@@ -50,15 +51,17 @@
       }
     } else {
       cetz.draw.get-ctx(ctx => {
-        // How the line of a track of each kind looks: half its width and its color. They are
-        // computed once, and not in a closure: a closure that uses cetz is slow to call. A
-        // kind without styles of its own looks like a main track.
-        let looks = (:)
-        for (kind, stroke) in track-strokes(ctx) {
-          let stroke = cetz.util.resolve-stroke(stroke)
-          looks.insert(kind, (half: cetz.util.resolve-number(ctx, stroke.thickness / 2), paint: stroke.paint))
+        // How the line of a track of each kind looks, and of any other kind (none): half its
+        // width and its color. They are computed once, and not in a closure: a closure that
+        // uses cetz is slow to call.
+        let tracks = track-styles(ctx.style, track-symbol)
+        let (looks, other) = ((:), none)
+        for (kind, track) in tracks.kinds.pairs() + ((none, tracks.other),) {
+          let stroke = cetz.util.resolve-stroke(track.stroke)
+          let look = (half: cetz.util.resolve-number(ctx, stroke.thickness / 2), paint: stroke.paint)
+          if kind == none { other = look } else { looks.insert(kind, look) }
         }
-        let look(leg) = looks.at(leg.track.kind, default: looks.main)
+        let look(leg) = looks.at(leg.track.kind, default: other)
 
         for gap in turnout.short-gaps {
           let (leg1, leg2) = gap.legs

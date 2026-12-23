@@ -6,13 +6,15 @@
 #import "/tests/symbols/sets/dot-set.typ" as dot-set
 #import "/tests/symbols/sets/examples.typ": example
 #import "/tests/symbols/sets/noting-end.typ": noted-ends, noting-end
+#import "/src/symbols/extended/track.typ": track as extended-line
+#import "/src/symbols/generic/track-end.typ": track-end as bracket
 #import "/src/symbols/generic/track.typ": track as line
 #import "/tests/util.typ": cetz
 
 // A track schematic gets its symbols from the set that it imports the elements from. A set
 // has exactly the elements of generic and differs from it only in their symbols.
-// extended and dot-set are sets with the track of generic: extended with the open turnout,
-// and dot-set with dot as the turnout and with ends of its own. bar and ring, and the track
+// extended has a track of its own and the open turnout, and dot-set has the track of
+// generic, dot as the turnout and ends of its own. bar and ring, and the track
 // schematics that use them, are the code of the examples in the implementation manual.
 
 #let model = railtoolkit-trackschematics.model
@@ -28,6 +30,56 @@
 
 #for symbols in (generic, extended, dot-set) {
   assert.eq(dictionary(symbols).keys().sorted(), elements, message: repr(symbols))
+}
+
+// Each set has the kinds of the symbols that it binds, with main for tracks and buffer-stop
+// for ends, and its elements take each of them. The track symbol has styles of their own
+// for each kind, in the same order, and each short form of an end stands for a kind of end.
+// Another kind stops the compilation with an error, so that is checked by hand.
+#for (symbols, track-symbol, end-symbol) in ((generic, line, bracket), (extended, extended-line, bracket)) {
+  assert("main" in track-symbol.kinds, message: repr(track-symbol.kinds))
+  assert.eq(track-symbol.default-styles.kind.keys(), track-symbol.kinds.keys())
+  assert("buffer-stop" in end-symbol.kinds, message: repr(end-symbol.kinds))
+  for kind in end-symbol.short-forms.values() {
+    assert(kind in end-symbol.kinds, message: kind)
+  }
+
+  cetz.canvas({
+    for (i, kind) in track-symbol.kinds.keys().enumerate() {
+      (symbols.track)((0, -i), (east: 2), kind: kind)
+    }
+    for kind in end-symbol.kinds.keys() + end-symbol.short-forms.keys() {
+      (symbols.track-end)((0, 0), kind: kind)
+    }
+  })
+}
+
+// The kinds of ends and their short forms are those of the symbol that the set binds to
+// track-end: here wall, "|" for short. A track and track-end take it in full and by its
+// short form, and give it to the symbol in full. A symbol given to an end does not change
+// the kinds: the one given here does not have wall. Without a set, an end has only the kind
+// buffer-stop.
+#{
+  let walls = (
+    ..noting-end("walls"),
+    kinds: (buffer-stop: "buffer stop", wall: "wall"),
+    short-forms: ("|": "wall"),
+  )
+  let (track, track-end) = model.bind(track: line, track-end: walls)
+
+  cetz.canvas({
+    import cetz.draw: get-ctx
+
+    track((0, 0), (east: 2), start: "|", end: "wall")
+    track-end((0, 0), kind: "|", symbol: noting-end("given"))
+    model.track-end((2, 0), symbol: noting-end("model"))
+
+    get-ctx(ctx => {
+      assert.eq(noted-ends(ctx, "walls").map(entry => entry.end.kind), ("wall", "wall"))
+      assert.eq(noted-ends(ctx, "given").map(entry => entry.end.kind), ("wall",))
+      assert.eq(noted-ends(ctx, "model").map(entry => entry.end.kind), ("buffer-stop",))
+    })
+  })
 }
 
 // The track of a set draws the ends that it is given as a kind with the symbol of the ends of
@@ -61,9 +113,9 @@
 // bind returns the elements that it is given symbols for, each with all of these symbols:
 // an element draws with its own, and a track draws the ends that it is given as a kind with
 // the symbol for track-end, as the track-end of the same set does. bind leaves out the
-// elements that it is given no symbol for. An element that the model does not have, and an end given as a
-// kind to a track without a symbol for track-end, stop the compilation with an error, so
-// they are checked by hand.
+// elements that it is given no symbol for. An element that the model does not have, and an
+// end given as a kind to a track without a symbol for track-end, stop the compilation with
+// an error, so they are checked by hand.
 #for symbols in (
   (track: line, track-end: noting-end("a")),
   (turnout: dot, track-end: noting-end("a"), track: line),

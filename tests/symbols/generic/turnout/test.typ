@@ -19,7 +19,7 @@
   columns: secondary-legs.len(),
   ..for (mirror, turn) in ((false, 0), (true, 135)) {
     secondary-legs.map(((turnout, secondary)) => picture(
-      data(..turnout, turn: turn, mirror: mirror, secondary: secondary),
+      data(..turnout, turn: turn, mirror: mirror, kinds: (secondary: secondary)),
     ))
   },
 )
@@ -35,7 +35,7 @@
   columns: secondary-legs.len(),
   ..for (mirror, turn) in ((false, 0), (true, 135)) {
     secondary-legs.map(((turnout, secondary)) => picture(
-      data(..turnout, turn: turn, mirror: mirror, secondary: secondary),
+      data(..turnout, turn: turn, mirror: mirror, kinds: (secondary: secondary)),
       fill: white,
       stroke: auto,
     ))
@@ -47,22 +47,22 @@
   // The styles set for tracks, here a wide main track on the preferred leg and a narrow
   // secondary track on the alternative leg, under the main track
   picture(
-    data(..simple, secondary: (45,)),
-    setup: cetz.draw.set-style(track: (stroke: blue + 3pt, kind: (secondary: (stroke: green + 1pt)))),
+    data(..simple, kinds: (secondary: (45,))),
+    setup: cetz.draw.set-style(track: (stroke: blue, kind: (main: (stroke: 3pt), secondary: (stroke: green + 1pt)))),
     strokes: (main: blue + 3pt, secondary: green + 1pt),
     fill: white,
     stroke: auto,
   ),
-  // A kind without styles of its own, here a siding on the alternative leg, looks like a
-  // main track
+  // A kind without styles of its own, here a siding on the alternative leg, has the styles
+  // for every kind: the stroke of the canvas, 1pt wide
   picture(
-    data(..simple, secondary: (45,), kind: "siding"),
-    strokes: (main: 2pt, siding: 2pt),
+    data(..simple, kinds: (siding: (45,))),
+    strokes: (main: 2pt, siding: 1pt),
     fill: white,
     stroke: auto,
   ),
   // Another fill, which reaches to the lines of the legs
-  picture(data(..simple, secondary: (45,)), fill: red, stroke: auto),
+  picture(data(..simple, kinds: (secondary: (45,))), fill: red, stroke: auto),
   // A stroke that is not auto strokes the triangle with it, over the lines of the legs
-  picture(data(..simple, secondary: (45,)), fill: white, stroke: red + 1pt),
+  picture(data(..simple, kinds: (secondary: (45,))), fill: white, stroke: red + 1pt),
 )

@@ -51,6 +51,16 @@
 // A list of angles as text, like "0°, 45°, 180°"
 #let degrees(list) = list.map(a => str(calc.round(a.deg(), digits: 1)) + "°").join(", ")
 
+// Kinds, each by its name with its label, and their short forms, as text, like
+// "\"main\" (main track) or \"secondary\" (secondary track)", followed by
+// ", or a short form of one (\"]\", \"]--\")" if there are short forms
+#let kinds-to-string(kinds, short-forms: (:)) = {
+  kinds.pairs().map(((kind, label)) => repr(kind) + " (" + label + ")").join(", ", last: " or ")
+  if short-forms.len() > 0 {
+    ", or a short form of one (" + short-forms.keys().map(repr).join(", ") + ")"
+  }
+}
+
 #let element-to-string(element-type, pos, name) = {
   "\nERROR: " + element-type + " at " + to-str(pos) + " "
   if name != none {

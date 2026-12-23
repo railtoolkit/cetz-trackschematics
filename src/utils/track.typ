@@ -44,11 +44,26 @@
 // The name of the track with the id `id`, none if the track has none
 #let track-name(id) = if id.starts-with("unnamed.") { none } else { id }
 
-// The styles for a track of the kind `kind`, without the entry kind: `styles` are those of a
-// main track, and the values under kind for `kind` replace them
+// The styles for a track of the kind `kind`, without the entry kind: `styles` are those for
+// every kind, and the values under kind for `kind` replace them
 #let styles-of-kind(styles, kind) = {
   let kinds = styles.remove("kind", default: (:))
   if kind in kinds { cetz.styles.resolve(styles, merge: kinds.at(kind)) } else { styles }
+}
+
+// The styles of a track drawn with the track symbol `symbol` when no styles are given to
+// the track: the defaults of `symbol`, replaced by what set-style sets for tracks in
+// `style`, the styles of the canvas. Returns (kinds:, other:): the styles of each kind
+// that has values of its own under kind, by kind, and the styles of any other kind.
+// Symbols of turnouts use them to draw like the tracks.
+#let track-styles(style, symbol) = {
+  let styles = cetz.styles.resolve(style, root: "track", base: symbol.default-styles)
+  let kinds = (:)
+  for kind in styles.kind.keys() {
+    kinds.insert(kind, styles-of-kind(styles, kind))
+  }
+  let _ = styles.remove("kind")
+  (kinds: kinds, other: styles)
 }
 
 // Position `pos` on the track `name`, which is given by its points.

@@ -225,7 +225,8 @@ The package keeps the two apart, because standards draw the same railway in diff
 
 The @symbol:pl come in @set:pl.
 The @set is chosen with the line that imports the @element:pl, for example `import railtoolkit-trackschematics.generic: *`.
-Nothing else in a @track-schematic depends on the @set, so another @set changes how it looks, not what it shows.
+Another @set in that line changes how the @track-schematic looks, but not what it shows.
+The @kind:pl of @track:pl and @track-end[ends] can differ from @set to @set: each section of this chapter lists those of its @set.
 The examples in this manual import `generic`.
 To try another @set, change `generic` in that line, for example to `extended`.
 
@@ -244,6 +245,7 @@ The implementation manual describes how to write one, in the chapters "Track sym
 The chapter "Writing a set" of the implementation manual shows how to add one.
 
 Each section of this chapter shows one @set, its @symbol:pl and the styles they read.
+An @element that a section leaves out is drawn with the @symbol of `generic`, such as the @track-end[ends] in `extended`.
 
 // The sets of symbols, each with the files of its symbols. A new set is one line here.
 #let symbol-sets = (
@@ -252,7 +254,7 @@ Each section of this chapter shows one @set, its @symbol:pl and the styles they 
     "/src/symbols/generic/track-end.typ",
     "/src/symbols/generic/turnout.typ",
   ),
-  extended: ("/src/symbols/extended/turnout.typ",),
+  extended: ("/src/symbols/extended/track.typ", "/src/symbols/extended/turnout.typ"),
 )
 
 #for (name, files) in symbol-sets {

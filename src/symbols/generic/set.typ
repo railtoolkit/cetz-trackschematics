@@ -6,9 +6,13 @@
 
 #let (track, track-end, turnout) = {
   import "/src/model.typ"
-  import "/src/symbols/generic/track.typ": track
-  import "/src/symbols/generic/track-end.typ": track-end
-  import "/src/symbols/generic/turnout.typ": turnout
+  import "/src/symbols/generic/track.typ": track as track-generic
+  import "/src/symbols/generic/track-end.typ": track-end as track-end-generic
+  import "/src/symbols/generic/turnout.typ": turnout as turnout-generic
 
-  model.bind(track: track, track-end: track-end, turnout: turnout)
+  model.bind(
+    track: track-generic,
+    track-end: track-end-generic,
+    turnout: turnout-generic,
+  )
 }

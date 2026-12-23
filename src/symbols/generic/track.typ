@@ -1,5 +1,4 @@
 #import "/src/utils/init.typ": cetz
-#import "/src/utils/track.typ": styles-of-kind
 
 /// The @track: a line through the points of the @track.
 ///
@@ -14,24 +13,27 @@
 /// >>> })
 /// ```
 ///
+/// Kinds:
+/// - `"main"`: main track, the default
+/// - `"secondary"`: secondary track
+///
 /// Styles:
-/// - `stroke`: how to stroke the line, `2pt` by default. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
-/// - `kind`: values of their own for other @kind:pl, in place of the ones above (see `track`), `(secondary: (stroke: 1pt))` by default.
+/// - `stroke`: how to stroke the line, for every @kind. The default `auto` takes the stroke set for the whole canvas with `set-style(stroke: ...)`, else black. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
+/// - `kind`: values of their own for each @kind, which replace the ones above (see `track`). By default:
+///   - `main: (stroke: 2pt)`
+///   - `secondary: (stroke: 1pt)`
 #let track = (
-  default-styles: (stroke: 2pt, kind: (secondary: (stroke: 1pt))),
+  // The kinds of tracks in generic, as the documentation above lists them (see "Symbols" in
+  // the implementation manual)
+  kinds: (main: "main track", secondary: "secondary track"),
+  default-styles: (
+    stroke: auto,
+    kind: (
+      main: (stroke: 2pt),
+      secondary: (stroke: 1pt),
+    ),
+  ),
   // Draws the line through the points of the track, given the data of the track and the
   // styles (see "Track symbol" in the implementation manual)
   draw: (track, ..styles) => cetz.draw.line(..track.points, ..styles),
 )
-
-// The stroke of a track of each kind, by kind, as the package gives it to the track above
-// for a track without arguments: from what set-style sets for tracks in `ctx` and from the
-// defaults. Symbols of turnouts use them to draw like the tracks.
-#let track-strokes(ctx) = {
-  let styles = cetz.styles.resolve(ctx.style, root: "track", base: track.default-styles)
-  let strokes = (main: styles-of-kind(styles, "main").stroke)
-  for kind in styles.kind.keys() {
-    strokes.insert(kind, styles-of-kind(styles, kind).stroke)
-  }
-  strokes
-}

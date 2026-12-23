@@ -5,16 +5,17 @@
 
 // The data of a turnout, from its legs as (angle, role, through) and its short gaps as
 // (preferred, alternative), with every angle in degrees, turned by `turn` and mirrored at
-// the x-axis if `mirror`. The track of each leg runs from the center along the leg, and it
-// is a track of the kind `kind` if the leg is in `secondary`, else a main track. As in the
-// data of the package, the legs are ordered by their angle, the two legs of a short gap with
-// the one first that comes first counterclockwise, and the short gaps by their first leg.
-#let data(legs, gaps, turn: 0, mirror: false, secondary: (), kind: "secondary") = {
+// the x-axis if `mirror`. The track of each leg runs from the center along the leg. `kinds`
+// gives the angles of the legs by the kind of their tracks, and the other tracks are main
+// tracks. As in the data of the package, the legs are ordered by their angle, the two legs
+// of a short gap with the one first that comes first counterclockwise, and the short gaps by
+// their first leg.
+#let data(legs, gaps, turn: 0, mirror: false, kinds: (:)) = {
   let angle(a) = calc.rem-euclid(if mirror { -a } else { a } + turn, 360) * 1deg
   let track(a) = (
     name: none,
     points: ((0, 0, 0), (1.2 * calc.cos(angle(a)), 1.2 * calc.sin(angle(a)), 0)),
-    kind: if a in secondary { kind } else { "main" },
+    kind: kinds.keys().filter(kind => a in kinds.at(kind)).at(0, default: "main"),
   )
   let legs = legs
     .map(((a, role, through)) => (angle: angle(a), track: track(a), through: through, role: role))
@@ -40,7 +41,8 @@
 // Draws the legs of the turnout, the lines of main tracks over the others, and then the
 // symbol `symbol` over them as the package calls it: with all its default styles, below the
 // styles given here. `setup` comes first, for the styles of the canvas. A leg has the stroke
-// of the kind of its track in `strokes`, by default the stroke that generic gives it.
+// of the kind of its track in `strokes`, by default the stroke that generic gives it; with
+// an array of strokes it is drawn once with each, one over the other.
 #let picture(
   symbol,
   turnout,
@@ -56,7 +58,9 @@
     rect((-1.2, -1.2), (1.2, 1.2), stroke: none)
 
     for leg in turnout.legs.sorted(key: leg => int(leg.track.kind == "main")) {
-      line(..leg.track.points, stroke: strokes.at(leg.track.kind))
+      for stroke in (strokes.at(leg.track.kind),).flatten() {
+        line(..leg.track.points, stroke: stroke)
+      }
     }
 
     (symbol.draw)(turnout, ..(symbol.default-styles + styles.named()))
@@ -93,7 +97,8 @@
 )
 
 // Turnouts of every pattern with legs of secondary tracks, each as a turnout of `turnouts`
-// and the angles of the legs whose tracks are secondary
+// and the angles of the legs whose tracks are secondary, or of the kind below the main
+// track in a set without secondary tracks
 #let secondary-legs = (
   // The simple turnout with a secondary diverging track, with a secondary through track,
   // and with the diverging leg preferred and the through track secondary
