@@ -11,7 +11,9 @@
 )
 
 // Whether `symbol` is a symbol: a dictionary with default-styles, the styles that it reads
-// and their defaults, and draw, the function that draws it. Other entries are allowed.
+// and their defaults, and draw, the function that draws it. Other entries are allowed, since
+// a symbol given to an element is not checked for them; bind checks them for the symbols of
+// a set.
 #let is-symbol(symbol) = (
   type(symbol) == dictionary
     and type(symbol.at("default-styles", default: none)) == dictionary

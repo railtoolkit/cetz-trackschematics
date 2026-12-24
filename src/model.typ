@@ -61,10 +61,12 @@
 // The manual is built from the documentation in this file with tidy. Documentation is
 // written with three slashes, so this header uses two to stay out of it.
 
-#import "/src/types.typ": check-symbol, end-of-track-type, track-type, turnout-type
+#import "/src/types.typ": check-symbol, end-of-track-type, is-symbol, track-type, turnout-type
 #import "/src/utils/error.typ": (
-  bind-element-message, bind-positional-message, element-to-string, end-element-message, kind-message,
-  positional-styles-message,
+  bind-element-message, bind-positional-message, default-kind-message, element-to-string, end-element-message,
+  entry-message, kind-message, kinds-type-message, not-a-symbol-message, positional-styles-message,
+  short-form-is-kind-message, short-form-kind-message, short-forms-type-message, style-kind-type-message,
+  style-kind-unknown-message, symbol-to-string,
 )
 
 // The default kind of each element with kinds, by its name with its label: the only kind
@@ -82,6 +84,72 @@
     kinds: symbol.at("kinds", default: default-kinds.at(element)),
     short-forms: symbol.at("short-forms", default: (:)),
   )
+}
+
+// The entries that the symbol of each element can have: default-styles and draw, kinds for
+// an element with kinds, and short-forms for the end of a track
+#let symbol-entries = (
+  track: ("kinds", "default-styles", "draw"),
+  track-end: ("kinds", "short-forms", "default-styles", "draw"),
+  turnout: ("default-styles", "draw"),
+)
+
+// Stops with an error that names the element `element` if its symbol breaks a rule for the
+// symbols of a set (see "Symbols" in the implementation manual). `symbols` are all the
+// symbols that bind is given, by element.
+#let check-symbol-of-set(symbols, element) = {
+  let symbol = symbols.at(element)
+  let fail(message) = assert(false, message: symbol-to-string(element) + message)
+
+  if not is-symbol(symbol) {
+    fail(not-a-symbol-message(symbol))
+  }
+
+  let entries = symbol-entries.at(element)
+  for entry in symbol.keys() {
+    if entry not in entries {
+      fail(entry-message(entries, entry))
+    }
+  }
+
+  // A symbol without the entry kinds has the default kind only
+  if element in default-kinds {
+    let kinds = symbol.at("kinds", default: default-kinds.at(element))
+    if type(kinds) != dictionary or not kinds.values().all(label => type(label) == str) {
+      fail(kinds-type-message(kinds))
+    }
+
+    let default-kind = default-kinds.at(element).keys().first()
+    if default-kind not in kinds {
+      fail(default-kind-message(default-kind, kinds))
+    }
+
+    let short-forms = symbol.at("short-forms", default: (:))
+    if type(short-forms) != dictionary {
+      fail(short-forms-type-message(short-forms))
+    }
+    for (short-form, kind) in short-forms {
+      if short-form in kinds {
+        fail(short-form-is-kind-message(short-form))
+      }
+      if type(kind) != str or kind not in kinds {
+        fail(short-form-kind-message(short-form, kinds, kind))
+      }
+    }
+
+    // The styles under kind of a track are for kinds that the symbol has
+    if element == "track" {
+      let styles = symbol.default-styles.at("kind", default: (:))
+      if type(styles) != dictionary {
+        fail(style-kind-type-message(styles))
+      }
+      for kind in styles.keys() {
+        if kind not in kinds {
+          fail(style-kind-unknown-message(kind, kinds))
+        }
+      }
+    }
+  }
 }
 
 /// Draws the @track-end[end] of a @track.
@@ -379,13 +447,15 @@
 // turnout: triangle), and returns these elements, each with all the symbols in its
 // parameter _set. An element draws with its own symbol when its parameter symbol is not
 // given or is auto, and a track draws the ends given to it as a kind with the symbol for
-// track-end.
+// track-end. bind also checks each symbol against the rules for the symbols of a set, so
+// that a mistake in a symbol is found where the set is defined.
 #let bind(..symbols) = {
   let elements = (track: track, track-end: track-end, turnout: turnout)
   assert.eq(symbols.pos(), (), message: bind-positional-message())
   let symbols = symbols.named()
   for element in symbols.keys() {
     assert(element in elements, message: bind-element-message(elements.keys(), element))
+    check-symbol-of-set(symbols, element)
   }
 
   symbols.keys().map(element => (element, elements.at(element).with(_set: symbols))).to-dict()

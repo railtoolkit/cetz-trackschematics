@@ -98,6 +98,9 @@
   "\n"
 }
 
+// The start of a message of bind about the symbol for the element `element`
+#let symbol-to-string(element) = "\nERROR: bind, symbol for " + element + "\n"
+
 // Messages by topic
 
 // Elements
@@ -114,11 +117,51 @@
   "Only the coordinate is positional, the styles are named arguments, got " + repr(positional)
 )
 
-// A symbol, for a value that is not one
+// A symbol, for a value that is not one and for the rules that bind checks for the symbols of
+// a set (see "Symbols" in the implementation manual), in the order of the checks
 
 #let not-a-symbol-message(value) = (
   "A symbol is a dictionary with default-styles, the styles that it reads and their defaults, and draw, the function that draws it, got "
     + repr(value)
+)
+
+#let entry-message(entries, entry) = (
+  "An entry of this symbol can be " + entries.map(repr).join(", ", last: " or ") + ", got " + repr(entry)
+)
+
+#let kinds-type-message(kinds) = (
+  "The kinds are a dictionary of each kind with its label, such as (main: \"main track\"), got " + repr(kinds)
+)
+
+#let default-kind-message(default-kind, kinds) = (
+  "The kinds must include "
+    + repr(default-kind)
+    + ", the default, got "
+    + kinds.keys().map(repr).join(", ", default: "none")
+)
+
+#let short-forms-type-message(short-forms) = (
+  "The short forms are a dictionary of each short form with the kind that it stands for, such as (\"]\": \"buffer-stop\"), got "
+    + repr(short-forms)
+)
+
+#let short-form-is-kind-message(short-form) = "The short form " + repr(short-form) + " is also the name of a kind"
+
+#let short-form-kind-message(short-form, kinds, kind) = (
+  "The short form "
+    + repr(short-form)
+    + " has to stand for one of the kinds "
+    + kinds-to-string(kinds)
+    + ", got "
+    + repr(kind)
+)
+
+#let style-kind-type-message(styles) = (
+  "The style kind is a dictionary of the styles for each kind, such as (main: (stroke: 2pt)), got " + repr(styles)
+)
+
+#let style-kind-unknown-message(kind, kinds) = (
+  "The style kind has styles for " + repr(kind) + ", which is none of the kinds " + kinds-to-string(kinds)
 )
 
 // Kinds of tracks and ends, for the kind of an element of type `what` ("track" or "end") and

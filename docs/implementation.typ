@@ -33,17 +33,19 @@
 
 = Symbols
 
-How an @element looks is up to its @symbol. A @symbol is a dictionary with these entries:
+How an @element looks is up to its @symbol. A @symbol is a dictionary with these entries, and no others:
 
-/ kinds: Only for an @element with @kind:pl, which are the @track and the @track-end[end] of a @track: its @kind:pl, from the most important to the least, each by its name with a label that error messages show, such as `(main: "main track", secondary: "secondary track")` in `generic`.
+/ kinds: Optional, and only for an @element with @kind:pl, which are the @track and the @track-end[end] of a @track: its @kind:pl, from the most important to the least, each by its name with a label that error messages show, such as `(main: "main track", secondary: "secondary track")` in `generic`. They include the default @kind of the @element, `"main"` for a @track and `"buffer-stop"` for an @track-end[end]. Without `kinds`, the @symbol has the default @kind only.
 
-/ short-forms: Only for the @track-end[end] of a @track, and optional: short names of @kind:pl, each with the @kind that it stands for, such as `("]": "buffer-stop")`.
+/ short-forms: Optional, and only for the @track-end[end] of a @track: short names of @kind:pl, each with the @kind of the @symbol that it stands for, such as `("]": "buffer-stop")`. A short name is not the name of a @kind.
 
 / default-styles: The styles that the @symbol reads, with their default values. A style without a meaningful default is set to `auto` or `none`.
 
 / draw: The function that draws the @element. It receives the data of the @element as its first argument and the styles as named arguments.
 
-An @element draws with the @symbol that its @set binds to it (see Sets of symbols), or with a @symbol given to it with the parameter `symbol`. The @track, the @track-end[end] of a @track and the @turnout have @symbol:pl. The @kind:pl of an @element are always those of the @symbol of its @set. Every @set needs the default @kind of each @element, `"main"` for a @track and `"buffer-stop"` for an @track-end[end]. A @symbol given with `symbol` draws the @element, but does not change its @kind:pl.
+`model.bind` checks the symbols of a @set against these rules (see Sets of symbols).
+
+An @element draws with the @symbol that its @set binds to it (see Sets of symbols), or with a @symbol given to it with the parameter `symbol`. The @track, the @track-end[end] of a @track and the @turnout have @symbol:pl. The @kind:pl of an @element are always those of the @symbol of its @set. A @symbol given with `symbol` draws the @element, but does not change its @kind:pl.
 
 The styles passed to `draw` are exactly those listed in `default-styles`. An argument of the @element takes precedence over `set-style` for the @element, for example `set-style(track: ...)`, which takes precedence over the default. Other styles are not passed, so `draw` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole canvas, for example with `set-style(fill: blue)`. A fill of `auto` without a fill for the whole canvas becomes the color of the stroke of the canvas. A stroke of `auto` for a @turnout stays `auto`, so that its @symbol can take it from the @track:pl of its @leg:pl.
 
@@ -87,7 +89,7 @@ For the first of these @track:pl, `draw` receives:
 
 / kind: Its @kind, one of the @kind:pl of its @set, such as `"main"`, the default (see `track` in the user manual).
 
-The styles in `default-styles` of a @track @symbol are those for every @kind. Under the style `kind`, the @symbol gives each @kind values of its own, such as `kind: (main: (stroke: 2pt), secondary: (stroke: 1pt))` in `generic`, and `set-style` can set them too (see `track` in the user manual). For a @track, the values of its @kind replace those for every @kind, a stroke only in the parts that it gives, and the other styles stay as they are. Arguments of the @track still take precedence. The style `kind` itself is not passed to `draw`.
+The styles in `default-styles` of a @track @symbol are those for every @kind. Under the style `kind`, the @symbol gives a @kind values of its own, such as `kind: (main: (stroke: 2pt), secondary: (stroke: 1pt))` in `generic`, and `set-style` can set them too (see `track` in the user manual). The names under `kind` are @kind:pl of the @symbol, and a @kind without values takes the styles for every @kind. For a @track, the values of its @kind replace those for every @kind, a stroke only in the parts that it gives, and the other styles stay as they are. Arguments of the @track still take precedence. The style `kind` itself is not passed to `draw`.
 
 = Track end symbol
 
@@ -513,7 +515,7 @@ A @track-schematic imports `set.typ` with `*`, so it must export nothing else. T
 #let set-source = read("/src/symbols/generic/set.typ")
 #raw(set-source.slice(set-source.position("#let (")), lang: "typ", block: true)
 
-`model.bind` takes the @symbol:pl of the @set by the names of their @element:pl and returns these @element:pl. `set.typ` imports each @symbol, named after its @element, with the name of the @set that it comes from added, so `track: track-generic` gives the @element `track` the @symbol `track` of `generic`. An @element draws with this @symbol unless another is given in its parameter `symbol`. A @track draws the @track-end[ends] given to it as a @kind, such as `ends: "buffer-stop"`, with the @symbol bound to `track-end`. Each @element gets all @symbol:pl of its @set in its parameter `_set`, which the user manual leaves out. The @element:pl of `model` belong to no @set, so they need a @symbol: without one they stop with an error.
+`model.bind` takes the @symbol:pl of the @set by the names of their @element:pl and returns these @element:pl. It checks each @symbol against the rules of the chapter "Symbols" and stops with an error that names the @element. `set.typ` imports each @symbol, named after its @element, with the name of the @set that it comes from added: `track: track-generic` gives the @element `track` the @symbol `track` of `generic`. An @element draws with this @symbol unless another is given in its parameter `symbol`, and a @track draws the @track-end[ends] given to it as a @kind with the @symbol bound to `track-end`. Each @element gets all @symbol:pl of its @set in its parameter `_set`, which the user manual leaves out. The @element:pl of `model` belong to no @set, so without a @symbol they stop with an error.
 
 == Imports
 

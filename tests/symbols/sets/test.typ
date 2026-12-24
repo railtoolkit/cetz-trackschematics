@@ -138,6 +138,41 @@
 // A track without a symbol for track-end draws, if it is given no end as a kind
 #cetz.canvas((model.bind(track: line).track)((0, 0), (east: 2)))
 
+// bind takes symbols at the limits of the rules for the symbols of a set (see "Symbols" in
+// the implementation manual), and the elements draw with them: a symbol without the entries
+// kinds and short-forms, which has the default kind only, several short forms for one kind,
+// and styles under kind for only some of the kinds. A symbol that breaks a rule stops the
+// compilation with an error, so that is checked by hand.
+#{
+  let (track: bare-track) = model.bind(track: (default-styles: (stroke: auto), draw: line.draw))
+  let (track: some-track) = model.bind(
+    track: (..line, default-styles: (stroke: auto, kind: (secondary: (stroke: 1pt)))),
+  )
+  let (track, track-end) = model.bind(
+    track: line,
+    track-end: (..noting-end("forms"), short-forms: ("]": "buffer-stop", "[": "buffer-stop")),
+  )
+  let (track: bare-end-track) = model.bind(
+    track: line,
+    track-end: (default-styles: (:), draw: noting-end("bare").draw),
+  )
+
+  cetz.canvas({
+    import cetz.draw: get-ctx
+
+    bare-track((0, 0), (east: 2))
+    some-track((0, -1), (east: 2), kind: "secondary")
+    some-track((0, -2), (east: 2))
+    track((0, -3), (east: 2), start: "]", end: "[")
+    bare-end-track((0, -4), (east: 2), ends: "buffer-stop")
+
+    get-ctx(ctx => {
+      assert.eq(noted-ends(ctx, "forms").map(entry => entry.end.kind), ("buffer-stop",) * 2)
+      assert.eq(noted-ends(ctx, "bare").map(entry => entry.end.kind), ("buffer-stop",) * 2)
+    })
+  })
+}
+
 // Draws a simple turnout with `turnout` and checks that it has the symbol `expected`
 #let check-symbol(turnout, expected, message) = cetz.canvas({
   import cetz.draw: *
