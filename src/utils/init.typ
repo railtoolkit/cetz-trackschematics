@@ -1,4 +1,5 @@
 #import "@preview/cetz:0.5.2"
+#import "/src/utils/error.typ": no-intersection-message
 
 // Points are rounded to this many digits after the decimal point, so that points that
 // are the same compare equal with ==: floating point arithmetic can leave a difference
@@ -140,7 +141,7 @@
             }
           }
 
-          assert(resolved != none, message: "Could not find intersection with " + v + " in direction " + key)
+          assert(resolved != none, message: no-intersection-message(v, key))
 
           c = resolved
         }

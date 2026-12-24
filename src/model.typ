@@ -62,7 +62,10 @@
 // written with three slashes, so this header uses two to stay out of it.
 
 #import "/src/types.typ": check-symbol, end-of-track-type, track-type, turnout-type
-#import "/src/utils/error.typ": element-to-string, kinds-to-string
+#import "/src/utils/error.typ": (
+  bind-element-message, bind-positional-message, element-to-string, end-element-message, kind-message,
+  positional-styles-message,
+)
 
 // The default kind of each element with kinds, by its name with its label: the only kind
 // that the element has without a set
@@ -144,20 +147,14 @@
 
   assert(
     styles.pos().len() == 0,
-    message: element-to-string("track end", point, none)
-      + "Only the coordinate is positional, the styles are named arguments, got "
-      + repr(styles.pos()),
+    message: element-to-string("track end", point, none) + positional-styles-message(styles.pos()),
   )
   // The kind in full, also where it is given by its short form
   let (kinds, short-forms) = kinds-in-set(_set, "track-end")
   let kind = if type(kind) == str { short-forms.at(kind, default: kind) } else { kind }
   assert(
     kind in kinds,
-    message: element-to-string("track end", point, none)
-      + "The kind of this end can be "
-      + kinds-to-string(kinds, short-forms: short-forms)
-      + ", got "
-      + repr(kind),
+    message: element-to-string("track end", point, none) + kind-message("end", kinds, kind, short-forms: short-forms),
   )
 
   let type-def = (name: "track-end", default-styles: symbol.default-styles, draw: symbol.draw)
@@ -245,11 +242,7 @@
   let kinds = kinds-in-set(_set, "track").kinds
   assert(
     kind in kinds,
-    message: element-to-string("track", points.pos(), name)
-      + "The kind of this track can be "
-      + kinds-to-string(kinds)
-      + ", got "
-      + repr(kind),
+    message: element-to-string("track", points.pos(), name) + kind-message("track", kinds, kind),
   )
 
   // The kinds of ends in the set of the track, and their short forms
@@ -262,12 +255,7 @@
     assert(
       end-kinds.short-forms.at(element, default: element) in end-kinds.kinds,
       message: element-to-string("track", points.pos(), name)
-        + "The "
-        + which
-        + " of a track can be an element or a kind of end: "
-        + kinds-to-string(end-kinds.kinds, short-forms: end-kinds.short-forms)
-        + ", got "
-        + repr(element),
+        + end-element-message(which, end-kinds.kinds, end-kinds.short-forms, element),
     )
 
     point => track-end(point, kind: element, _set: _set)
@@ -394,16 +382,10 @@
 // track-end.
 #let bind(..symbols) = {
   let elements = (track: track, track-end: track-end, turnout: turnout)
-  assert.eq(symbols.pos(), (), message: "bind takes the symbol of each element by the name of the element")
+  assert.eq(symbols.pos(), (), message: bind-positional-message())
   let symbols = symbols.named()
   for element in symbols.keys() {
-    assert(
-      element in elements,
-      message: "bind takes symbols for "
-        + elements.keys().map(repr).join(", ", last: " and ")
-        + ", got "
-        + repr(element),
-    )
+    assert(element in elements, message: bind-element-message(elements.keys(), element))
   }
 
   symbols.keys().map(element => (element, elements.at(element).with(_set: symbols))).to-dict()

@@ -1,3 +1,28 @@
+// What this file is for
+//
+// error.typ builds the texts of all error messages, so that the package says the same thing
+// the same way, and an error that two files can raise is written once. Before writing a
+// message, look in the part of its topic below. The file imports nothing, so every file of
+// the package can import it without a cycle, and its functions take plain values: where a
+// message needs a table of the package, the caller gives the values (no-pattern-message gets
+// the turnout patterns as a list). A check stays where it is and takes its message from
+// here: assert(condition, message: ...).
+//
+// The names tell what a function gives:
+//
+//   <what>-to-string   a value as text, to build into a message
+//   <what>-message     a whole message about one rule that a value breaks
+//
+// The file has three parts: values as text, the start of a message that says what it is
+// about, and the messages by topic, ordered as a user meets them. A message for a new topic
+// gets a part of its own at the end, and keeps the wording of its neighbors: it says what can
+// be, and then what it got.
+
+// Values as text
+
+// A value as text, as it is written, like ("a", 45deg): for arrays, dictionaries, strings,
+// numbers, angles, booleans and none. A length is shown as <length>, and any other value gives
+// none.
 #let to-str(value) = {
   if type(value) == array {
     let f = value.fold("", (x, v) => x + to-str(v) + ", ")
@@ -61,6 +86,10 @@
   }
 }
 
+// The start of a message: what it is about
+
+// The start of a message about the element of the type `element-type` (such as "track") at
+// the position `pos` with the name `name`
 #let element-to-string(element-type, pos, name) = {
   "\nERROR: " + element-type + " at " + to-str(pos) + " "
   if name != none {
@@ -68,3 +97,131 @@
   }
   "\n"
 }
+
+// Messages by topic
+
+// Elements
+
+#let no-set-message(element) = (
+  "This "
+    + element
+    + " belongs to no set of symbols and has no symbol of its own. Import the elements from a set, for example with import railtoolkit-trackschematics.generic: *, or give the "
+    + element
+    + " a symbol."
+)
+
+#let positional-styles-message(positional) = (
+  "Only the coordinate is positional, the styles are named arguments, got " + repr(positional)
+)
+
+// A symbol, for a value that is not one
+
+#let not-a-symbol-message(value) = (
+  "A symbol is a dictionary with default-styles, the styles that it reads and their defaults, and draw, the function that draws it, got "
+    + repr(value)
+)
+
+// Kinds of tracks and ends, for the kind of an element of type `what` ("track" or "end") and
+// for the kind of an end that a track is given
+
+#let kind-message(what, kinds, kind, short-forms: (:)) = (
+  "The kind of this "
+    + what
+    + " can be "
+    + kinds-to-string(kinds, short-forms: short-forms)
+    + ", got "
+    + repr(kind)
+)
+
+#let end-element-message(which, kinds, short-forms, element) = (
+  "The "
+    + which
+    + " of a track can be an element or a kind of end: "
+    + kinds-to-string(kinds, short-forms: short-forms)
+    + ", got "
+    + repr(element)
+)
+
+// bind, for what it is given
+
+#let bind-positional-message() = "bind takes the symbol of each element by the name of the element"
+
+#let bind-element-message(elements, element) = (
+  "bind takes symbols for " + elements.map(repr).join(", ", last: " and ") + ", got " + repr(element)
+)
+
+// Tracks
+
+#let too-few-points-message(count) = "track expects at least two points, got " + str(count)
+
+#let end-without-track-message() = "A track end needs a track that starts or ends at its point."
+
+// Positions on a track, given by the position `pos` or the text `value`, and the name `name`
+// of the track
+
+#let position-not-whole-message(value, name) = (
+  "\""
+    + value
+    + "\" is not a position on track \""
+    + name
+    + "\". "
+    + "In the short form a position is a whole number, because a dot separates the parts of a name. "
+    + "For a position with decimals use the long form with a number: (name: \""
+    + name
+    + "\", anchor: "
+    + value
+    + "), or (name: \"<group>\", anchor: (\""
+    + name
+    + "\", "
+    + value
+    + ")) for a track in a group."
+)
+
+// The start of a message that there is no position `pos` on the track `name`
+#let no-position-to-string(pos, name) = "There is no position \"" + str(pos) + "\" on track \"" + name + "\""
+
+#let negative-position-message(pos, name) = no-position-to-string(pos, name) + ". \nSelect a positive position."
+
+#let position-beyond-message(pos, name, length) = (
+  no-position-to-string(pos, name)
+    + " with a length of "
+    + str(length)
+    + ". \n"
+    + "Select a position between 0 and "
+    + str(length)
+    + "."
+)
+
+// Coordinates
+
+#let no-intersection-message(track, direction) = (
+  "Could not find intersection with " + track + " in direction " + direction
+)
+
+// Turnouts
+
+#let preferred-type-message(preferred) = (
+  "The parameter preferred has to be auto, the name of a track or a list of names, got " + repr(preferred)
+)
+
+#let turnout-twice-message() = (
+  "A turnout was already placed at this position. Only one turnout per position is allowed."
+)
+
+// For the legs of a turnout that fit no pattern: their angles in [0°, 360°), which the message
+// gives from 0° up, and the angles between neighboring legs of each pattern
+#let no-pattern-message(leg-angles, patterns) = (
+  "No turnout fits its legs at "
+    + degrees(leg-angles.sorted())
+    + ".\nGoing around the turnout, the angles between neighboring legs have to be one of these, starting at any leg and in either direction:\n"
+    + patterns.map(gaps => "  " + degrees(gaps)).join("\n")
+    + "\nA track that ends or starts at the turnout gives one leg, a track that runs through or bends at it gives two. Two tracks on top of each other count twice."
+)
+
+// For the names of the tracks of both diverging legs of a three-way turnout in preferred, one
+// name for each leg. The message names a track once, also if it has both legs.
+#let two-preferred-message(names) = (
+  "preferred names the tracks of both diverging legs: "
+    + to-str(names.dedup())
+    + ". A turnout is normally set to one leg, so name the track of only one of them."
+)

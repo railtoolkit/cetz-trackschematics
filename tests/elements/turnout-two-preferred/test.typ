@@ -1,4 +1,5 @@
-#import "/src/utils/turnouts.typ": turnout-draw-data, two-preferred-diverging-legs, two-preferred-message
+#import "/src/utils/turnouts.typ": turnout-draw-data, two-preferred-diverging-legs
+#import "/src/utils/error.typ": two-preferred-message
 
 // A turnout is normally set to one leg, so naming the tracks of both diverging legs of a
 // three-way turnout in preferred is an error. two-preferred-diverging-legs finds this
@@ -57,9 +58,9 @@
 // The message names each track once, also a track that runs from one diverging leg to the
 // other
 #let found = two-preferred-diverging-legs(data(three-way, ("tr-3", "tr-2")))
-#assert(two-preferred-message(found).contains("(\"tr-2\", \"tr-3\")"))
+#assert(two-preferred-message(found.map(leg => leg.track.name)).contains("(\"tr-2\", \"tr-3\")"))
 
 #let bent = ((180, "tr-1"), (0, "tr-1"), (45, "tr-2"), (315, "tr-2"))
 #let found = two-preferred-diverging-legs(data(bent, ("tr-2",)))
 #assert.eq(found.map(leg => leg.track.name), ("tr-2", "tr-2"))
-#assert(two-preferred-message(found).contains("(\"tr-2\")"))
+#assert(two-preferred-message(found.map(leg => leg.track.name)).contains("(\"tr-2\")"))

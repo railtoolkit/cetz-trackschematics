@@ -1,6 +1,5 @@
 #import "/src/utils/init.typ": cetz
 #import "/src/utils/track.typ": point-is-on-line
-#import "/src/utils/error.typ": degrees, to-str
 
 // The terms of this file (center, leg, gap, short gap, pattern and role) are defined in the
 // implementation manual, in the chapter "Turnout symbol".
@@ -171,17 +170,6 @@
   completions(leg-angles, patterns: patterns).len() > 0
 }
 
-// What to tell the user about a turnout whose legs fit no pattern
-#let no-pattern-message(leg-angles) = {
-  (
-    "No turnout fits its legs at "
-      + degrees(leg-angles.map(normalize-angle).sorted())
-      + ".\nGoing around the turnout, the angles between neighboring legs have to be one of these, starting at any leg and in either direction:\n"
-      + turnout-patterns.map(pattern => "  " + degrees(pattern.gaps)).join("\n")
-      + "\nA track that ends or starts at the turnout gives one leg, a track that runs through or bends at it gives two. Two tracks on top of each other count twice."
-  )
-}
-
 // Whether `preferred`, as given to turnout, is auto, the name of a track or a non-empty
 // list of names
 #let is-preferred-tracks(preferred) = (
@@ -283,14 +271,4 @@
   if gaps.len() == 2 and gaps.first().alternative == gaps.last().alternative {
     gaps.map(gap => gap.preferred)
   }
-}
-
-// What to tell the user if preferred names the tracks of both diverging legs `legs` of a
-// three-way turnout, see two-preferred-diverging-legs
-#let two-preferred-message(legs) = {
-  (
-    "preferred names the tracks of both diverging legs: "
-      + to-str(legs.map(leg => leg.track.name).dedup())
-      + ". A turnout is normally set to one leg, so name the track of only one of them."
-  )
 }

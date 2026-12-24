@@ -1,3 +1,4 @@
+#import "/src/utils/error.typ": negative-position-message, position-beyond-message
 #import "/src/utils/init.typ": cetz, point-digits
 
 // The points are rounded, see point-digits, so they are compared with ==. Only whether a
@@ -71,10 +72,7 @@
 #let pos-on-track(points, name, pos) = {
   let c
 
-  assert(
-    pos >= 0,
-    message: "There is no position \"" + str(pos) + "\" on track \"" + name + "\". \n" + "Select a positive position.",
-  )
+  assert(pos >= 0, message: negative-position-message(pos, name))
 
   let length-sum = 0
   for (index, start) in points.slice(0, -1).enumerate() {
@@ -100,18 +98,6 @@
     break
   }
 
-  assert(
-    c != none,
-    message: "There is no position \""
-      + str(pos)
-      + "\" on track \""
-      + name
-      + "\" with a length of "
-      + str(length-sum)
-      + ". \n"
-      + "Select a position between 0 and "
-      + str(length-sum)
-      + ".",
-  )
+  assert(c != none, message: position-beyond-message(pos, name, length-sum))
   c
 }

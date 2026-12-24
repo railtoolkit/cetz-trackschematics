@@ -1,10 +1,14 @@
 #import "/src/utils/init.typ": cetz, init, resolve-rounded, round-point, track-points-in-frame
 #import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, styles-of-kind, track-id, track-name
 #import "/src/utils/turnouts.typ": (
-  could-still-match, is-preferred-tracks, no-pattern-message, track-legs, turnout-draw-data,
-  two-preferred-diverging-legs, two-preferred-message,
+  could-still-match, is-preferred-tracks, normalize-angle, track-legs, turnout-draw-data, turnout-patterns,
+  two-preferred-diverging-legs,
 )
-#import "/src/utils/error.typ": element-to-string
+#import "/src/utils/error.typ": (
+  element-to-string, end-without-track-message, no-pattern-message, no-set-message, not-a-symbol-message,
+  position-not-whole-message, positional-styles-message, preferred-type-message, too-few-points-message,
+  turnout-twice-message, two-preferred-message,
+)
 
 // Whether `symbol` is a symbol: a dictionary with default-styles, the styles that it reads
 // and their defaults, and draw, the function that draws it. Other entries are allowed.
@@ -17,22 +21,8 @@
 // Stops with an error if `symbol`, the symbol of the element `element` (such as "track")
 // at `point` with the name `name`, is auto, so missing, or is not a symbol
 #let check-symbol(element, symbol, point, name) = {
-  assert(
-    symbol != auto,
-    message: element-to-string(element, point, name)
-      + "This "
-      + element
-      + " belongs to no set of symbols and has no symbol of its own. Import the elements from a set, for example with import railtoolkit-trackschematics.generic: *, or give the "
-      + element
-      + " a symbol.",
-  )
-
-  assert(
-    is-symbol(symbol),
-    message: element-to-string(element, point, name)
-      + "A symbol is a dictionary with default-styles, the styles that it reads and their defaults, and draw, the function that draws it, got "
-      + repr(symbol),
-  )
+  assert(symbol != auto, message: element-to-string(element, point, name) + no-set-message(element))
+  assert(is-symbol(symbol), message: element-to-string(element, point, name) + not-a-symbol-message(symbol))
 }
 
 // The styles of an element: the default styles of its symbol, below the styles that the
@@ -75,13 +65,7 @@
   }
 
   if is-decimal-short-form(value) {
-    assert(
-      false,
-      message: "\"" + value + "\" is not a position on track \"" + name + "\". "
-        + "In the short form a position is a whole number, because a dot separates the parts of a name. "
-        + "For a position with decimals use the long form with a number: (name: \"" + name + "\", anchor: " + value
-        + "), or (name: \"<group>\", anchor: (\"" + name + "\", " + value + ")) for a track in a group.",
-    )
+    assert(false, message: position-not-whole-message(value, name))
   }
 
   let position = if type(value) in (int, float, decimal) {
@@ -146,14 +130,22 @@
 
     // A track that is drawn later can still add the missing leg
     if turnout == none and t.strict and not could-still-match(angles) {
-      assert(false, message: element-to-string("turnout", t.center-raw, t.name) + no-pattern-message(angles))
+      assert(
+        false,
+        message: element-to-string("turnout", t.center-raw, t.name)
+          + no-pattern-message(angles.map(normalize-angle), turnout-patterns.map(pattern => pattern.gaps)),
+      )
     }
 
     if turnout != none {
       let diverging = two-preferred-diverging-legs(turnout)
 
       if diverging != none {
-        assert(false, message: element-to-string("turnout", t.center-raw, t.name) + two-preferred-message(diverging))
+        assert(
+          false,
+          message: element-to-string("turnout", t.center-raw, t.name)
+            + two-preferred-message(diverging.map(leg => leg.track.name)),
+        )
       }
 
       cetz.draw.scope({
@@ -179,7 +171,7 @@
   assert("default-styles" in type-def.keys())
   assert("draw" in type-def.keys())
 
-  assert(points.len() > 1, message: "track expects at least two points, got " + str(points.len()))
+  assert(points.len() > 1, message: too-few-points-message(points.len()))
 
   cetz.draw.get-ctx(ctx => {
     let (ctx, ..pts) = resolve-rounded(ctx, ..points)
@@ -248,15 +240,11 @@
   assert("draw" in type-def.keys())
   assert(
     args.pos().len() == 0,
-    message: element-to-string("turnout", point, name)
-      + "Only the coordinate is positional, the styles are named arguments, got "
-      + repr(args.pos()),
+    message: element-to-string("turnout", point, name) + positional-styles-message(args.pos()),
   )
   assert(
     is-preferred-tracks(preferred),
-    message: element-to-string("turnout", point, name)
-      + "The parameter preferred has to be auto, the name of a track or a list of names, got "
-      + repr(preferred),
+    message: element-to-string("turnout", point, name) + preferred-type-message(preferred),
   )
 
   cetz.draw.get-ctx(ctx => {
@@ -279,8 +267,7 @@
 
     assert(
       ctx.trackschematics.turnouts.find(t => t.center == center) == none,
-      message: element-to-string("turnout", center-raw, name)
-        + "A turnout was already placed at this position. Only one turnout per position is allowed.",
+      message: element-to-string("turnout", center-raw, name) + turnout-twice-message(),
     )
 
     if name != none {
@@ -359,7 +346,7 @@
       }
     }
 
-    assert(found != none, message: "A track end needs a track that starts or ends at its point.")
+    assert(found != none, message: end-without-track-message())
 
     let (id, track, pts, anchor, next) = found
     let dir = cetz.vector.angle2(next, point)
