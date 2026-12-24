@@ -505,7 +505,7 @@ Each @set is a folder in `src/symbols/`, named after the @set. It contains:
 
 `lib.typ` exports the model as `model` and each @set under its name, one line per @set. The user manual shows the documentation of the @symbol files of each @set listed in `symbol-sets` in `manual.typ`.
 
-Every @set exports the @element:pl `track`, `track-end` and `turnout`, so that a @track-schematic written for one @set also compiles with another. For an @element without a @symbol of its own, a @set takes the @symbol of `generic`.
+Every @set exports `track`, `track-end` and `turnout`, so that a @track-schematic compiles with any @set that has the @kind:pl that it uses. An @element without a @symbol of its own takes the @symbol of `generic`.
 
 A @track-schematic imports `set.typ` with `*`, so it must export nothing else. Typst exports every name of a module, including the names that it imports, and these could hide names of CeTZ in the @track-schematic. `set.typ` therefore binds the @element:pl in a block, so that its imports stay inside. The block returns the @element:pl by name. This is the @set `generic`:
 
@@ -513,7 +513,7 @@ A @track-schematic imports `set.typ` with `*`, so it must export nothing else. T
 #let set-source = read("/src/symbols/generic/set.typ")
 #raw(set-source.slice(set-source.position("#let (")), lang: "typ", block: true)
 
-`model.bind` takes the @symbol:pl of the @set by the names of their @element:pl and returns these @element:pl. `set.typ` imports each @symbol, named after its @element, with the name of the @set added, so `track: track-generic` gives the @element `track` the @symbol `track` of `generic`. An @element draws with this @symbol unless another is given in its parameter `symbol`. A @track draws the @track-end[ends] given to it as a @kind, such as `ends: "buffer-stop"`, with the @symbol bound to `track-end`. Each @element gets all @symbol:pl of its @set in its parameter `_set`, which the user manual leaves out. The @element:pl of `model` belong to no @set, so they need a @symbol: without one they stop with an error.
+`model.bind` takes the @symbol:pl of the @set by the names of their @element:pl and returns these @element:pl. `set.typ` imports each @symbol, named after its @element, with the name of the @set that it comes from added, so `track: track-generic` gives the @element `track` the @symbol `track` of `generic`. An @element draws with this @symbol unless another is given in its parameter `symbol`. A @track draws the @track-end[ends] given to it as a @kind, such as `ends: "buffer-stop"`, with the @symbol bound to `track-end`. Each @element gets all @symbol:pl of its @set in its parameter `_set`, which the user manual leaves out. The @element:pl of `model` belong to no @set, so they need a @symbol: without one they stop with an error.
 
 == Imports
 

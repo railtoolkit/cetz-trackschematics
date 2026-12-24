@@ -2,7 +2,9 @@
 // schematic imports them with `import railtoolkit-trackschematics.generic: *`.
 //
 // Typst exports every name of a module, also the names that it imports. The elements are
-// bound in a block, so that only they are exported and the imports stay inside it.
+// bound in a block, so that only they are exported and the imports stay inside it. A symbol
+// is imported under the name of its element and the set it comes from, such as
+// track-generic, to tell it from the element.
 
 #let (track, track-end, turnout) = {
   import "/src/model.typ"

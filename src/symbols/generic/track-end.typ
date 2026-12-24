@@ -1,8 +1,6 @@
 #import "/src/utils/init.typ": cetz
 
-/// The @track-end[end] of a @track, drawn by its @kind:
-/// - `"buffer-stop"` or `"]"`, the default: a bracket across the @track-end[end] of the @track, open towards the @track
-/// - `"sliding-buffer-stop"` or `"]--"`: the same bracket, set back from the @track-end[end], so that the @track goes on behind it
+/// The @track-end[end] of a @track: a bracket across the end of the @track, open towards the @track.
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -14,6 +12,10 @@
 /// )
 /// >>> })
 /// ```
+///
+/// Kinds:
+/// - `"buffer-stop"` or `"]"`: the bracket at the end of the @track, the default
+/// - `"sliding-buffer-stop"` or `"]--"`: the bracket set back from the end, so that the @track goes on behind it
 ///
 /// Styles:
 /// - `stroke`: how to stroke the bracket, `1.25pt` by default. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.

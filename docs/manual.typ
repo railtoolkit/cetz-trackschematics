@@ -238,8 +238,8 @@ import railtoolkit-trackschematics.extended: turnout
 ```
 
 A single @element can be drawn with a @symbol of its own, given with its parameter `symbol`.
-A @symbol is a dictionary with `default-styles`, the styles that it reads and their defaults, and `draw`, the function that draws it.
-The implementation manual describes how to write one, in the chapters "Track symbol", "Track end symbol" and "Turnout symbol".
+The @kind:pl of the @element stay those of the @set that it is imported from.
+The chapter "Symbols" of the implementation manual describes how to write a @symbol.
 
 @set:pl:cap for further standards are welcome in the package.
 The chapter "Writing a set" of the implementation manual shows how to add one.
