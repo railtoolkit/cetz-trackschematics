@@ -47,9 +47,9 @@
   // Draws the line through the points of the track and the second line over it, given the
   // data of the track and the styles (see "Track symbol" in the implementation manual)
   draw: (track, stroke: auto, inner: none) => {
-    cetz.draw.line(..track.points, stroke: stroke)
+    cetz.draw.line(..track.points, stroke: stroke, fill: none)
     if inner != none {
-      cetz.draw.line(..track.points, stroke: inner)
+      cetz.draw.line(..track.points, stroke: inner, fill: none)
     }
   },
 )

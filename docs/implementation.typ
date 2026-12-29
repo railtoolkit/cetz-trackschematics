@@ -49,7 +49,7 @@ How an @element looks is up to its @symbol. A @symbol is a dictionary with these
 
 An @element draws with the @symbol that its @set binds to it (see @sets-of-symbols), or with a @symbol given to it with the parameter `symbol`. The @track, the @track-end and the @turnout have @symbol:pl. The @kind:pl of an @element are always those of the @symbol of its @set. A @symbol given with `symbol` draws the @element, but does not change its @kind:pl.
 
-The styles passed to `draw()` are exactly those listed in `default-styles`. An argument of the @element takes precedence over `set-style()` for the @element, for example `set-style(track: ...)`, which takes precedence over the default. Other styles are not passed, so `draw()` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole canvas, for example with `set-style(fill: blue)`. A fill of `auto` without a fill for the whole canvas becomes the color of the stroke of the canvas. A stroke of `auto` for a @turnout stays `auto`, so that its @symbol can take it from the @track:pl of its @leg:pl.
+The styles passed to `draw()` are exactly those listed in `default-styles`. An argument of the @element takes precedence over `set-style()` for the @element, for example `set-style(track: ...)`, which takes precedence over the default. Other styles are not passed, so `draw()` can declare its styles as named parameters. As everywhere in CeTZ, a style set to `auto` takes the value set for the whole canvas, for example with `set-style(fill: blue)`. CeTZ also fills an open line that bends, so a @symbol draws a line with `fill: none`. A fill of `auto` without a fill for the whole canvas becomes the color of the stroke of the canvas. A stroke of `auto` for a @turnout stays `auto`, so that its @symbol can take it from the @track:pl of its @leg:pl.
 
 The data is the interface between the package and the @symbol:pl. Future versions may add attributes, while renaming or removing one is a breaking change. A @symbol should therefore read only the attributes it needs.
 
@@ -109,15 +109,22 @@ The package calls `draw()` once for each @track. The @symbol draws in the frame 
 let marked = (
   default-styles: (stroke: 1pt),
   draw: (track, ..styles) => {
-    line(..track.points, ..styles)
-    for point in track.points {
+    let points = track.points
+    line(..points, ..styles, fill: none)
+    for point in points {
       circle(point, radius: .1, ..styles)
     }
   },
 )
 
-track((), (east: 2), (north-east: 1), (east: 1), name: "tr-1", symbol: marked)
-track("tr-1.1", (south-east: 1), (east: 2), symbol: marked)
+track(
+  (), (east: 2), (north-east: 1), (east: 1),
+  name: "tr-1", symbol: marked,
+)
+track(
+  "tr-1.1", (south-east: 1), (east: 2),
+  symbol: marked,
+)
 ```)
 
 For the first of these @track:pl, `draw()` receives:

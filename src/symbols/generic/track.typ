@@ -35,5 +35,5 @@
   ),
   // Draws the line through the points of the track, given the data of the track and the
   // styles (see "Track symbol" in the implementation manual)
-  draw: (track, ..styles) => cetz.draw.line(..track.points, ..styles),
+  draw: (track, ..styles) => cetz.draw.line(..track.points, ..styles, fill: none),
 )

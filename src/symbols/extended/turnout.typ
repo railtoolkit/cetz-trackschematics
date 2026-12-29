@@ -184,9 +184,9 @@
       // Runs on along the alternative leg, so that the corner has no gap
       let on = (alternative.angle, connection.distance + look(alternative).half)
 
-      cetz.draw.line(..connection.points, on, stroke: look(alternative).stroke)
+      cetz.draw.line(..connection.points, on, stroke: look(alternative).stroke, fill: none)
       if look(alternative).inner != none {
-        cetz.draw.line(..connection.points, on, stroke: look(alternative).inner)
+        cetz.draw.line(..connection.points, on, stroke: look(alternative).inner, fill: none)
       }
     }
   }),

@@ -43,6 +43,7 @@
         (-back, h / 2),
         (-back - w, h / 2),
         ..styles,
+        fill: none,
       )
     }
   },
