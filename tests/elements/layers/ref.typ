@@ -171,3 +171,35 @@
   circle((1, 0), radius: .3, stroke: none, fill: green)
   circle((3, 0), radius: .3, stroke: none, fill: green)
 })
+
+#pagebreak()
+
+#cetz.canvas({
+  import cetz.draw: *
+
+  line((0, -1), (3, -1), stroke: 6pt)
+  line((0, -.5), (3, -.5), stroke: 6pt)
+  line((0, 0), (3, 0), stroke: green + 6pt)
+  line((0, .5), (3, .5), stroke: red + 6pt)
+  line((1, -1.5), (1, 1), stroke: blue + 6pt)
+  rect((1.5, -1.5), (2, 1), stroke: none, fill: aqua)
+  rect((2.3, -1.5), (2.8, 1), stroke: none, fill: yellow)
+  line((.5, -1.5), (.5, 1), stroke: gray + 6pt)
+  line((0, 1.5), (3, 1.5))
+})
+
+#pagebreak()
+
+#cetz.canvas({
+  import cetz.draw: *
+
+  line((0, 0), (2, 0), stroke: 2pt)
+  line((3, 0), (5, 0), stroke: gray + 2pt)
+  line((6, 0), (8, 0), stroke: gray + 2pt)
+  line((1, 0), (2, 1), stroke: 2pt)
+  circle((1, 0), radius: .3, stroke: blue + 6pt, fill: aqua)
+  circle((4, 0), radius: .3, stroke: gray)
+  line((4, 0), (5, 1), stroke: blue + 2pt)
+  circle((7, 0), radius: .3, stroke: green + 6pt)
+  line((7, 0), (8, 1), stroke: blue + 2pt)
+})

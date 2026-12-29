@@ -49,6 +49,9 @@
         // The number of the layer that layer moves elements to, or none (see layer-in-set in
         // layers.typ)
         layer: none,
+        // While something is drawn on a sublayer with styles, the styles outside of it, for a
+        // turnout there that a track on the sublayer completes, else none
+        style: none,
       ))
 
       ctx

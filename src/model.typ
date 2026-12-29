@@ -65,10 +65,10 @@
 #import "/src/types.typ": check-symbol, end-of-track-type, is-symbol, track-type, turnout-type
 #import "/src/utils/error.typ": (
   bind-positional-message, default-kind-message, element-to-string, element-twice-message, end-element-message,
-  entry-message, kind-message, kinds-type-message, layer-element-message, layer-symbols-message,
+  entry-message, kind-message, kinds-type-message, layer-dot-message, layer-element-message, layer-entries-message,
   layers-missing-message, layers-order-message, layers-to-string, not-a-symbol-message, positional-styles-message,
   short-form-is-kind-message, short-form-kind-message, short-forms-type-message, style-kind-type-message,
-  style-kind-unknown-message, symbol-to-string,
+  style-kind-unknown-message, sublayer-styles-message, symbol-to-string,
 )
 
 // The default kind of each element with kinds, by its name with its label: the only kind
@@ -154,10 +154,17 @@
   }
 }
 
+// Whether `entries`, what a set lists on a layer, are sublayers with their styles, and not
+// elements with their symbols. `elements` are the names of the elements that there are. An
+// unknown name with a symbol is a mistake in the name of an element, not a sublayer.
+#let are-sublayers(entries, elements) = entries.pairs().all(((name, value)) => {
+  name not in elements and not is-symbol(value)
+})
+
 // Stops with an error if `layers`, the layers that a set gives to bind, break a rule (see
 // "Layers" in the implementation manual). They are a dictionary of each layer, from
-// the top, with the symbols of the elements on it, or none. `elements` are the names of the
-// elements that there are.
+// the top, with the symbols of the elements on it, the styles of its sublayers, or none.
+// `elements` are the names of the elements that there are.
 #let check-layers(layers, elements) = {
   let fail(message) = assert(false, message: layers-to-string() + message)
 
@@ -173,14 +180,29 @@
   }
 
   let layer-of = (:)
-  for (layer, symbols) in layers {
-    if symbols == none {
+  for (layer, entries) in layers {
+    // The dot separates a sublayer, such as changes.new, from its layer
+    if "." in layer {
+      fail(layer-dot-message(layer))
+    }
+    if entries == none {
       continue
     }
-    if type(symbols) != dictionary {
-      fail(layer-symbols-message(layer, symbols))
+    if type(entries) != dictionary {
+      fail(layer-entries-message(layer, entries))
     }
-    for element in symbols.keys() {
+    if are-sublayers(entries, elements) {
+      for (sublayer, styles) in entries {
+        if "." in sublayer {
+          fail(layer-dot-message(sublayer))
+        }
+        if type(styles) != dictionary {
+          fail(sublayer-styles-message(layer, sublayer, styles))
+        }
+      }
+      continue
+    }
+    for element in entries.keys() {
       if element not in elements {
         fail(layer-element-message(layer, elements, element))
       }
@@ -508,7 +530,10 @@
 //   )
 //
 // Each element lies on the layer that lists it. The base layers (see layers.typ) have to be
-// there, and a set can have layers of its own between them or below them.
+// there, and a set can have layers of its own between them or below them. In place of elements,
+// a layer can list sublayers from the top, each with its styles, such as
+// changes: (new: (stroke: red), removed: (stroke: yellow)). What a track schematic draws on the
+// sublayer, here changes.new, takes these styles.
 //
 // bind returns the elements that it is given symbols for, each with the set in its parameter
 // _set: by element, all the symbols and the numbers of the layers. An element draws with its
@@ -521,23 +546,31 @@
   let layers = layers.named()
   check-layers(layers, elements.keys())
 
-  // The symbol of each element, and the layer that it lies on
+  // The symbol of each element and the layer that it lies on, and the sublayers of each layer
+  // that lists some, with the styles of each sublayer
   let symbols = (:)
   let layer-of = (:)
-  for (layer, listed) in layers.pairs().filter(((layer, listed)) => listed != none) {
-    symbols += listed
-    layer-of += listed.keys().map(element => (element, layer)).to-dict()
+  let sublayers = (:)
+  let styles = (:)
+  for (layer, entries) in layers.pairs().filter(((layer, entries)) => entries != none) {
+    if are-sublayers(entries, elements.keys()) {
+      sublayers.insert(layer, entries.keys())
+      styles += entries.pairs().map(((sublayer, values)) => (layer + "." + sublayer, values)).to-dict()
+    } else {
+      symbols += entries
+      layer-of += entries.keys().map(element => (element, layer)).to-dict()
+    }
   }
   for element in symbols.keys() {
     check-symbol-of-set(symbols, element)
   }
 
-  let numbers = layer-numbers(layers.keys())
+  let numbers = layer-numbers(layers.keys(), sublayers: sublayers)
   let definition = (
     symbols: symbols,
     layers: layer-of.pairs().map(((element, layer)) => (element, numbers.at(layer))).to-dict(),
   )
 
   let bound = symbols.keys().map(element => (element, elements.at(element).with(_set: definition))).to-dict()
-  (..bound, layer: layer-in-set.with(numbers))
+  (..bound, layer: layer-in-set.with(numbers, styles))
 }

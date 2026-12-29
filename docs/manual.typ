@@ -235,6 +235,7 @@ From top to bottom, the base layers are:
 / background: What lies under the @track-schematic, such as a colored area. The package draws nothing on it.
 
 A @set can have more layers that extend the base layers.
+For example, the @set `extended` has the layer `changes` for what is new, removed or temporary during construction work.
 
 To draw on a specific layer, put the drawing into the `layer()` function with the name of the layer, such as `"background"`.
 The line that imports the @element:pl also imports `layer()`.
@@ -262,6 +263,7 @@ layer("background", rect(
 
 You can also put a @track, @track-end or @turnout into `layer()`, to move it to another layer.
 A @track takes its @track-end:pl with it, but not its @turnout:pl.
+For an example, see the @set `extended` on #ref(<example-of-changes>, form: "page").
 
 = Symbols <symbols>
 

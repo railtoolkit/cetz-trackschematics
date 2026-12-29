@@ -58,36 +58,45 @@ The data is the interface between the package and the @symbol:pl. Future version
 The chapter "Layers" of the user manual describes the base layers.
 A @symbol does not choose the layer that it draws on.
 The @set does: in `model.bind()`, it lists its layers from the top, each with the @element:pl on it and their @symbol:pl.
-This is an excerpt from the `set.typ` of the @set `generic`:
+This is an excerpt from the `set.typ` of the @set `extended`:
 
 ```typc
 import "/src/model.typ"
 // The symbols, each named after its element and the set that it comes from
-import "/src/symbols/generic/track.typ": track as track-generic
+import "/src/symbols/extended/track.typ": track as track-extended
 import "/src/symbols/generic/track-end.typ": track-end as track-end-generic
-import "/src/symbols/generic/turnout.typ": turnout as turnout-generic
+import "/src/symbols/extended/turnout.typ": turnout as turnout-extended
 
 model.bind(
   foreground: none, // top layer: nothing from the set
+  changes: ( // next lower layer: sublayers with their styles
+    temporary: (stroke: blue, fill: blue), // top sublayer
+    new: (stroke: red, fill: red), // next lower sublayer
+    removed: (stroke: yellow, fill: yellow), // bottom sublayer
+  ),
   fittings: ( // next lower layer: elements
     track-end: track-end-generic, // element, symbol imported from the set generic
-    turnout: turnout-generic, // element, symbol imported from the set generic
+    turnout: turnout-extended, // element, symbol imported from the set extended
   ),
   tracks: ( // next lower layer: elements
-    track: track-generic, // element, symbol imported from the set generic
+    track: track-extended, // element, symbol imported from the set extended
   ),
   background: none, // bottom layer: nothing from the set
 )
 ```
 
-The value of a layer says what is on it:
+The value of a layer says what is on it.
+@element:pl:cap and sublayers are written the same way, and only their names tell them apart:
 
 / Elements: The names `track`, `track-end` and `turnout`, each with the @symbol of this @element, as on the layer `fittings`. An @element lies on one layer only.
+
+/ Sublayers: Any other names, from the top, each with the styles of this sublayer, as on the layer `changes`. A layer with sublayers has no @element:pl. What a @track-schematic draws on the sublayer `changes.new` takes these styles, as if they were set there with `set-style()`: the stroke for lines, the fill for areas. A sublayer without styles has the value `(:)`.
 
 / None: Nothing from the @set, as on the layer `foreground`. The layer is there for what a @track-schematic draws itself.
 
 Every @set has the four base layers in this order, with `foreground` at the top.
-Layers of its own can be anywhere below `foreground`.
+Layers of its own, such as `changes`, can be anywhere below `foreground`.
+The name of a layer or sublayer has no dot, because the dot separates the two.
 
 The base layers of all @set:pl lie in the same place, so a @track-schematic can mix @element:pl of several @set:pl.
 Each @set places its other layers for itself.
@@ -593,7 +602,7 @@ A @set with @kind:pl of its own lists them in `kinds` of its @symbol (see @rules
 
 A @set with layers of its own has a line for each of them in `model.bind()` (see @layers-of-a-set).
 
-The documentation at the top of `set.typ` lists all layers of the @set, from the top, with what lies on them, as in the @set `extended`. An empty line follows it, because tidy takes it for the documentation of the code below otherwise.
+The documentation at the top of `set.typ` lists all layers of the @set, from the top, with what lies on them, as in the @set `extended`, which also shows what its layer `changes` is for. An empty line follows it, because tidy takes it for the documentation of the code below otherwise.
 
 The following example binds the @symbol `ring` to the @turnout and draws a @track-schematic with this @turnout and the @track of the @set `generic`. In `set.typ`, the block imports `/src/model.typ` in place of the first import and the @symbol file of `ring` in place of its definition, and `model.bind()` lists the other @element:pl too.
 

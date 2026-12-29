@@ -193,11 +193,13 @@
     + to-str(layers)
 )
 
-#let layer-symbols-message(layer, symbols) = (
+#let layer-dot-message(layer) = "The name of a layer has no dot, got " + repr(layer)
+
+#let layer-entries-message(layer, entries) = (
   "The layer "
     + repr(layer)
-    + " is none or a dictionary of the elements on it with their symbols, such as (track: line), got "
-    + repr(symbols)
+    + " is none, a dictionary of the elements on it with their symbols, such as (track: line), or one of its sublayers with their styles, such as (new: (stroke: red)), got "
+    + repr(entries)
 )
 
 #let layer-element-message(layer, elements, element) = (
@@ -207,6 +209,15 @@
     + elements.map(repr).join(", ", last: " and ")
     + ", got "
     + repr(element)
+)
+
+#let sublayer-styles-message(layer, sublayer, styles) = (
+  "A sublayer is given with its styles, such as (stroke: red), or (:) for none, got "
+    + repr(styles)
+    + " for "
+    + repr(sublayer)
+    + " of the layer "
+    + repr(layer)
 )
 
 #let element-twice-message(element, layers) = (

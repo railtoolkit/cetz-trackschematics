@@ -22,7 +22,7 @@
   )
 
   // The footer has the name and version of the package and the page number, except on the title page
-  set page(footer: context {
+  set page(numbering: "1", footer: context {
     if counter(page).get().first() > 1 {
       set text(size: 0.85em, fill: luma(100))
       grid(

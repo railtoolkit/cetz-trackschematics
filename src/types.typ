@@ -154,6 +154,15 @@
       // The turnout lies on its own layer, also where a track completes it that is moved to
       // another one
       place-on-layer(t.layer, t.at("moved-to", default: none), cetz.draw.scope({
+        // It also has the styles of the place where it lies, not those of a sublayer that the
+        // track is drawn on
+        let style = t.at("style", default: ctx.trackschematics.style)
+        if style != none {
+          cetz.draw.set-ctx(ctx => {
+            ctx.style = style
+            ctx
+          })
+        }
         cetz.draw.set-origin(t.center)
         (t.draw)(turnout, ..t.styles)
       }))
@@ -309,9 +318,10 @@
           draw: type-def.draw,
           layer: type-def.at("layer", default: layers-without-set.turnout),
           // Only a turnout that has preferred tracks keeps them, and only one that is moved to
-          // another layer keeps that layer: a field in every turnout makes a track schematic
-          // with many turnouts compile slower
+          // another layer keeps that layer and the styles there: a field in every turnout makes
+          // a track schematic with many turnouts compile slower
           ..if moved-to != none { (moved-to: moved-to) },
+          ..if ctx.trackschematics.style != none { (style: ctx.style) },
           ..if preferred != auto { (preferred: if type(preferred) == str { (preferred,) } else { preferred }) },
         ),
       )

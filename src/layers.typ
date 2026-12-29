@@ -18,10 +18,11 @@
 //   background   the lowest layer, for what lies under the track schematic, such as a
 //                background color; the package draws nothing on it
 //
-// A set lists its elements on these layers, and can have layers of its own between them (see
-// bind in model.typ). A track schematic can mix the elements of several sets, and CeTZ sorts by
-// number, so the base layers have the same number in every set. A new base layer, such as one
-// for signals, is added to base at the place where it belongs.
+// A set lists its elements on these layers, and can have layers of its own between them, also
+// with sublayers that have styles (see bind in model.typ). A track schematic can mix the
+// elements of several sets, and CeTZ sorts by number, so the base layers have the same number
+// in every set. A new base layer, such as one for signals, is added to base at the place where
+// it belongs.
 //
 // The chapter "Layers" of the user manual says what a track schematic can do with the layers,
 // and the one of the implementation manual says how a set lists them.
@@ -34,19 +35,31 @@
 
 // The number of each layer of a set by its name. `names` lists the layers of the set from the
 // top: the base layers in their order, and layers of its own between or below them.
+// `sublayers` lists the sublayers of a layer from the top, such as
+// (changes: ("new", "removed")) for the layers changes.new and changes.removed.
 //
-// The number of a base layer is minus its place in base, and the layers that the set lists
-// after it divide the space down to the next one in equal steps. So the base layers stay where
-// they are, however many layers a set has.
-#let layer-numbers(names) = {
+// The number of a base layer is minus its place in base. The space down to the next one is
+// shared: the sublayers of the base layer have the upper half, and the layers that the set
+// lists after it have the lower half, in equal steps, each with its sublayers in the upper
+// half of its step. So the base layers stay where they are, however many layers a set has.
+#let layer-numbers(names, sublayers: (:)) = {
   let places = base.map(layer => names.position(name => name == layer)) + (names.len(),)
 
   let numbers = (:)
   for (index, layer) in base.enumerate() {
-    numbers.insert(layer, -index)
     let own = names.slice(places.at(index) + 1, places.at(index + 1))
+    // Each layer with its number and the height of the space for its sublayers
+    let layers = ((layer, -index, 1 / 2),)
     for (place, name) in own.enumerate() {
-      numbers.insert(name, -index - (place + 1) / (own.len() + 1))
+      layers.push((name, -index - (1 + place / own.len()) / 2, 1 / own.len() / 4))
+    }
+
+    for (name, number, height) in layers {
+      numbers.insert(name, number)
+      let below = sublayers.at(name, default: ())
+      for (place, sublayer) in below.enumerate() {
+        numbers.insert(name + "." + sublayer, number - place / below.len() * height)
+      }
     }
   }
   numbers
@@ -71,20 +84,35 @@
 // `body` draws on the layer `name`. What is in a layer inside of `body` stays on that one.
 // `numbers` are the numbers of the layers of the set. The tracks, ends and turnouts in `body`
 // choose their layers themselves, so they find the number in the context and take it instead.
-#let layer-in-set(numbers, name, body) = {
+//
+// `styles` are the styles of the sublayers that have some, by the name of the sublayer. They
+// are set as with set-style, and only for `body`.
+#let layer-in-set(numbers, styles, name, body) = {
   check-layer(numbers, name, body)
   let number = numbers.at(name)
+  let has-styles = name in styles
 
   init()
   cetz.draw.get-ctx(outside => {
-    let move-to(layer) = cetz.draw.set-ctx(ctx => {
-      ctx.trackschematics.layer = layer
+    cetz.draw.set-ctx(ctx => {
+      ctx.trackschematics.layer = number
+      if has-styles and ctx.trackschematics.style == none {
+        ctx.trackschematics.style = ctx.style
+      }
       ctx
     })
-
-    move-to(number)
+    if has-styles {
+      cetz.draw.set-style(..styles.at(name))
+    }
     cetz.draw.on-layer(number, body)
-    move-to(outside.trackschematics.layer)
+    cetz.draw.set-ctx(ctx => {
+      ctx.trackschematics.layer = outside.trackschematics.layer
+      ctx.trackschematics.style = outside.trackschematics.style
+      if has-styles {
+        ctx.style = outside.style
+      }
+      ctx
+    })
   })
 }
 

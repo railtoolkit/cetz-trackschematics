@@ -21,7 +21,9 @@
 
 // A set lists layers of its own between the base layers and below them, and with any number
 // of them: they lie in the order of the list, and the base layers keep their numbers, so
-// that the elements of sets with different lists lie in the same order.
+// that the elements of sets with different lists lie in the same order. The sublayers of a
+// layer lie in their order too, from the layer itself down, and none reaches the next layer,
+// whatever their number.
 #let lists = (
   base,
   ("foreground", "signals", "fittings", "tracks", "background"),
@@ -38,6 +40,23 @@
   assert.eq(numbers.values().dedup().len(), names.len(), message: repr(numbers))
   for name in base {
     assert.eq(numbers.at(name), base-numbers.at(name), message: repr(numbers))
+  }
+
+  for layer in names {
+    for count in (1, 2, 7, 50) {
+      let below = range(count).map(index => "sub-" + str(index))
+      let all = layer-numbers(names, sublayers: ((layer): below))
+      let sublayers = below.map(name => all.at(layer + "." + name))
+
+      for name in names {
+        assert.eq(all.at(name), numbers.at(name), message: "a sublayer moves " + name)
+      }
+      assert.eq(sublayers.first(), numbers.at(layer))
+      assert.eq(sublayers, sublayers.sorted().rev(), message: repr(sublayers))
+      assert.eq(sublayers.dedup().len(), count, message: repr(sublayers))
+      let below = numbers.values().filter(number => number < numbers.at(layer))
+      assert(below.all(number => number < sublayers.last()), message: repr((sublayers, below)))
+    }
   }
 }
 
@@ -304,4 +323,63 @@
   track((2, -1), (north: 2), stroke: red + 6pt)
   track((3, -1), (north: 2), stroke: red + 6pt)
   layer("background", rect((.5, -.5), (3.5, .5), fill: yellow, stroke: none))
+})
+
+#pagebreak()
+
+// A set can give a layer sublayers with styles. This one draws the turnout as a circle in the
+// styles of the canvas.
+#let spot = (default-styles: (:), draw: turnout => cetz.draw.circle((0, 0), radius: .3))
+#let styled = model.bind(
+  foreground: none,
+  own: (upper: (stroke: blue + 6pt, fill: aqua), lower: (stroke: green + 6pt), plain: (:)),
+  fittings: (turnout: spot),
+  tracks: (track: track-symbol),
+  background: none,
+)
+
+// The sublayers lie in their order, over the tracks. What is drawn on one takes its styles, a
+// track as well as an area without a stroke, but an argument takes precedence. The styles end
+// with the sublayer, also those that are set on it.
+#cetz.canvas({
+  import cetz.draw: *
+  let (track, layer) = styled
+
+  layer("own.upper", {
+    line((1, -1.5), (1, 1))
+    rect((1.5, -1.5), (2, 1), stroke: none)
+    rect((2.3, -1.5), (2.8, 1), stroke: none, fill: yellow)
+  })
+  layer("own.lower", {
+    track((0, 0), (east: 3), stroke: 6pt)
+    set-style(stroke: red)
+    line((0, .5), (3, .5))
+  })
+  layer("own.plain", line((0, -.5), (3, -.5), stroke: 6pt))
+  layer("own", line((.5, -1.5), (.5, 1), stroke: gray + 6pt))
+  track((0, -1), (east: 3), stroke: 6pt)
+  line((0, 1.5), (3, 1.5))
+})
+
+#pagebreak()
+
+// A turnout has the styles of the place where it is, not of the track that completes it. From
+// the left: a turnout on a sublayer that a track outside completes, one outside that a track
+// on a sublayer inside of another one completes, in the styles of the canvas at that time, and
+// one on a sublayer that a track on another sublayer completes.
+#cetz.canvas({
+  let (track, turnout, layer) = styled
+
+  turnout((4, 0))
+  layer("own.upper", turnout((1, 0)))
+  track((0, 0), (east: 2))
+  track((1, 0), (north-east: 1))
+
+  cetz.draw.set-style(stroke: gray)
+  track((3, 0), (east: 2))
+  layer("own.lower", layer("own.upper", track((4, 0), (north-east: 1))))
+
+  layer("own.lower", turnout((7, 0)))
+  track((6, 0), (east: 2))
+  layer("own.upper", track((7, 0), (north-east: 1)))
 })
