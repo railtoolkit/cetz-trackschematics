@@ -46,6 +46,9 @@
       ctx.insert("trackschematics", (
         turnouts: (),
         tracks: (:),
+        // The number of the layer that layer moves elements to, or none (see layer-in-set in
+        // layers.typ)
+        layer: none,
       ))
 
       ctx

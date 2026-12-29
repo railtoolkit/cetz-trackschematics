@@ -61,10 +61,12 @@
 // The manual is built from the documentation in this file with tidy. Documentation is
 // written with three slashes, so this header uses two to stay out of it.
 
+#import "/src/layers.typ": base, layer-in-set, layer-numbers
 #import "/src/types.typ": check-symbol, end-of-track-type, is-symbol, track-type, turnout-type
 #import "/src/utils/error.typ": (
-  bind-element-message, bind-positional-message, default-kind-message, element-to-string, end-element-message,
-  entry-message, kind-message, kinds-type-message, not-a-symbol-message, positional-styles-message,
+  bind-positional-message, default-kind-message, element-to-string, element-twice-message, end-element-message,
+  entry-message, kind-message, kinds-type-message, layer-element-message, layer-symbols-message,
+  layers-missing-message, layers-order-message, layers-to-string, not-a-symbol-message, positional-styles-message,
   short-form-is-kind-message, short-form-kind-message, short-forms-type-message, style-kind-type-message,
   style-kind-unknown-message, symbol-to-string,
 )
@@ -73,13 +75,13 @@
 // that the element has without a set
 #let default-kinds = (track: (main: "main track"), track-end: (buffer-stop: "buffer stop"))
 
-// The kinds of the element `element` in its set, given by `symbols`, the symbols of the set
-// as bind gives them to the element (none without a set): as (kinds:, short-forms:), each
-// kind by its name with its label and each short form with the kind that it stands for,
-// from the symbol of the element. Without a set, or if that symbol lists no kinds, the
-// element has only its default kind.
-#let kinds-in-set(symbols, element) = {
-  let symbol = if symbols == none { (:) } else { symbols.at(element, default: (:)) }
+// The kinds of the element `element` in its set, given by `_set`, the set as bind gives it
+// to the element (none without a set): as (kinds:, short-forms:), each kind by its name with
+// its label and each short form with the kind that it stands for, from the symbol of the
+// element. Without a set, or if that symbol lists no kinds, the element has only its
+// default kind.
+#let kinds-in-set(_set, element) = {
+  let symbol = if _set == none { (:) } else { _set.symbols.at(element, default: (:)) }
   (
     kinds: symbol.at("kinds", default: default-kinds.at(element)),
     short-forms: symbol.at("short-forms", default: (:)),
@@ -152,6 +154,44 @@
   }
 }
 
+// Stops with an error if `layers`, the layers that a set gives to bind, break a rule (see
+// "Layers" in the implementation manual). They are a dictionary of each layer, from
+// the top, with the symbols of the elements on it, or none. `elements` are the names of the
+// elements that there are.
+#let check-layers(layers, elements) = {
+  let fail(message) = assert(false, message: layers-to-string() + message)
+
+  let names = layers.keys()
+  let missing = base.filter(name => name not in names)
+  if missing.len() > 0 {
+    fail(layers-missing-message(base, missing))
+  }
+
+  let places = base.map(name => names.position(layer => layer == name))
+  if places != places.sorted() or places.first() != 0 {
+    fail(layers-order-message(base, names))
+  }
+
+  let layer-of = (:)
+  for (layer, symbols) in layers {
+    if symbols == none {
+      continue
+    }
+    if type(symbols) != dictionary {
+      fail(layer-symbols-message(layer, symbols))
+    }
+    for element in symbols.keys() {
+      if element not in elements {
+        fail(layer-element-message(layer, elements, element))
+      }
+      if element in layer-of {
+        fail(element-twice-message(element, (layer-of.at(element), layer)))
+      }
+      layer-of.insert(element, layer)
+    }
+  }
+}
+
 /// Draws the @track-end[end] of a @track.
 ///
 /// An @track-end[end] is drawn at the @track-end[start] or the @track-end[end] of a @track, turned away from the @track.
@@ -206,11 +246,11 @@
   /// -> any
   ..styles,
 
-  // The symbols of the set that the end is imported from (see bind at the end of this
-  // file); the user manual leaves this parameter out.
+  // The set that the end is imported from, its symbols and layers (see bind at the end of
+  // this file); the user manual leaves this parameter out.
   _set: none,
 ) = {
-  let symbol = if symbol == auto and _set != none { _set.at("track-end", default: auto) } else { symbol }
+  let symbol = if symbol == auto and _set != none { _set.symbols.at("track-end", default: auto) } else { symbol }
   check-symbol("track end", symbol, point, none)
 
   assert(
@@ -225,7 +265,12 @@
     message: element-to-string("track end", point, none) + kind-message("end", kinds, kind, short-forms: short-forms),
   )
 
-  let type-def = (name: "track-end", default-styles: symbol.default-styles, draw: symbol.draw)
+  let type-def = (
+    name: "track-end",
+    default-styles: symbol.default-styles,
+    draw: symbol.draw,
+    ..if _set != none { (layer: _set.layers.track-end) },
+  )
   end-of-track-type(type-def, point, kind: kind, ..styles)
 }
 
@@ -301,11 +346,11 @@
   /// -> auto | dictionary
   symbol: auto,
 
-  // The symbols of the set that the track is imported from (see bind at the end of this
-  // file); the user manual leaves this parameter out.
+  // The set that the track is imported from, its symbols and layers (see bind at the end of
+  // this file); the user manual leaves this parameter out.
   _set: none,
 ) = {
-  let symbol = if symbol == auto and _set != none { _set.at("track", default: auto) } else { symbol }
+  let symbol = if symbol == auto and _set != none { _set.symbols.at("track", default: auto) } else { symbol }
   check-symbol("track", symbol, points.pos(), name)
   let kinds = kinds-in-set(_set, "track").kinds
   assert(
@@ -331,7 +376,12 @@
     element
   }
 
-  let type-def = (name: "track", default-styles: symbol.default-styles, draw: symbol.draw)
+  let type-def = (
+    name: "track",
+    default-styles: symbol.default-styles,
+    draw: symbol.draw,
+    ..if _set != none { (layer: _set.layers.track) },
+  )
   track-type(
     type-def,
     points.pos(),
@@ -390,9 +440,8 @@
 /// ```
 ///
 /// The @turnout is drawn as soon as its @leg:pl form one of the patterns: when it is placed, or after the @track that completes the pattern.
-/// So it lies on top of its @track:pl.
 /// If a later @track adds a @leg, the @turnout is drawn again, so a @three-way-turnout may first be drawn as a @simple-turnout.
-/// Other @track:pl that are drawn later lie on top of it.
+/// It lies over all @track:pl, also over those that are drawn later (see the chapter "Layers").
 ///
 /// A @turnout sees the @track:pl of its own group and the @track:pl drawn before the group, but not the @track:pl of other groups.
 /// So a @turnout outside a group misses the @leg:pl of the @track:pl inside it.
@@ -431,32 +480,64 @@
   /// -> any
   ..styles,
 
-  // The symbols of the set that the turnout is imported from (see bind at the end of this
-  // file); the user manual leaves this parameter out.
+  // The set that the turnout is imported from, its symbols and layers (see bind at the end of
+  // this file); the user manual leaves this parameter out.
   _set: none,
 ) = {
-  let symbol = if symbol == auto and _set != none { _set.at("turnout", default: auto) } else { symbol }
+  let symbol = if symbol == auto and _set != none { _set.symbols.at("turnout", default: auto) } else { symbol }
   check-symbol("turnout", symbol, point, name)
 
-  let type-def = (name: "turnout", default-styles: symbol.default-styles, draw: symbol.draw)
+  let type-def = (
+    name: "turnout",
+    default-styles: symbol.default-styles,
+    draw: symbol.draw,
+    ..if _set != none { (layer: _set.layers.turnout) },
+  )
   turnout-type(type-def, point, name: name, strict: strict, preferred: preferred, ..styles)
 }
 
-// The elements of a set, as it gives them to a track schematic. bind takes the symbols of
-// the set by the names of their elements, such as bind(track: line, track-end: bracket,
-// turnout: triangle), and returns these elements, each with all the symbols in its
-// parameter _set. An element draws with its own symbol when its parameter symbol is not
-// given or is auto, and a track draws the ends given to it as a kind with the symbol for
-// track-end. bind also checks each symbol against the rules for the symbols of a set, so
-// that a mistake in a symbol is found where the set is defined.
-#let bind(..symbols) = {
+// The elements of a set, as it gives them to a track schematic, and layer, which draws on the
+// layers of the set. bind takes the layers of the set from the top, each with the symbols of
+// the elements that lie on it, or none:
+//
+//   bind(
+//     foreground: none,
+//     fittings: (track-end: bracket, turnout: triangle),
+//     tracks: (track: line),
+//     background: none,
+//   )
+//
+// Each element lies on the layer that lists it. The base layers (see layers.typ) have to be
+// there, and a set can have layers of its own between them or below them.
+//
+// bind returns the elements that it is given symbols for, each with the set in its parameter
+// _set: by element, all the symbols and the numbers of the layers. An element draws with its
+// own symbol when its parameter symbol is not given or is auto, and a track draws the ends
+// given to it as a kind with the symbol for track-end. bind also checks the layers and each
+// symbol against the rules for them, so that a mistake is found where the set is defined.
+#let bind(..layers) = {
   let elements = (track: track, track-end: track-end, turnout: turnout)
-  assert.eq(symbols.pos(), (), message: bind-positional-message())
-  let symbols = symbols.named()
+  assert.eq(layers.pos(), (), message: layers-to-string() + bind-positional-message())
+  let layers = layers.named()
+  check-layers(layers, elements.keys())
+
+  // The symbol of each element, and the layer that it lies on
+  let symbols = (:)
+  let layer-of = (:)
+  for (layer, listed) in layers.pairs().filter(((layer, listed)) => listed != none) {
+    symbols += listed
+    layer-of += listed.keys().map(element => (element, layer)).to-dict()
+  }
   for element in symbols.keys() {
-    assert(element in elements, message: bind-element-message(elements.keys(), element))
     check-symbol-of-set(symbols, element)
   }
 
-  symbols.keys().map(element => (element, elements.at(element).with(_set: symbols))).to-dict()
+  let numbers = layer-numbers(layers.keys())
+  let definition = (
+    symbols: symbols,
+    layers: layer-of.pairs().map(((element, layer)) => (element, numbers.at(layer))).to-dict(),
+  )
+
+  let bound = symbols.keys().map(element => (element, elements.at(element).with(_set: definition))).to-dict()
+  (..bound, layer: layer-in-set.with(numbers))
 }

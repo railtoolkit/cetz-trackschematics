@@ -1,5 +1,6 @@
 #import "@preview/tidy:0.4.3"
 #import "@preview/cetz:0.5.2"
+#import "@preview/gentle-clues:1.3.3": warning as clues-warning
 #import "@preview/glossy:0.9.2": init-glossary, glossary as glossy-glossary
 
 #import "/src/lib.typ" as railtoolkit-trackschematics
@@ -89,6 +90,9 @@
   let c = (">>> cetz.canvas({ import railtoolkit-trackschematics.generic: *; import cetz.draw: *\n", code, "\n>>> })")
   c.fold(raw(""), (acc, code) => if type(code) == str { raw(acc.text + code) } else { raw(acc.text + code.text) })
 }
+
+// A box for what goes wrong without an error message
+#let warning = clues-warning.with(body-color: rgb("#fdf6e3"), content-inset: .8em)
 
 // An example does not break across pages. options go to the layout of tidy, for example
 // dir: ttb puts a long example above its picture.

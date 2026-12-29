@@ -1,20 +1,35 @@
-// The set generic: the elements of the model with the symbols of generic. A track
-// schematic imports them with `import railtoolkit-trackschematics.generic: *`.
+// The set generic. A track schematic imports it with
+// `import railtoolkit-trackschematics.generic: *`.
 //
-// Typst exports every name of a module, also the names that it imports. The elements are
-// bound in a block, so that only they are exported and the imports stay inside it. A symbol
-// is imported under the name of its element and the set it comes from, such as
-// track-generic, to tell it from the element.
+// "Sets of symbols" in the implementation manual explains how this file is built.
 
-#let (track, track-end, turnout) = {
+/// From the top (see the chapter "Layers"):
+/// - `foreground`: what you draw yourself
+/// - `fittings`: the @turnout:pl and the @track-end:pl
+/// - `tracks`: the @track:pl
+/// - `background`: what you draw under the @track-schematic
+
+#let (
+  // Elements
+  track,
+  track-end,
+  turnout,
+  // Draws on the layers of the set
+  layer,
+) = {
   import "/src/model.typ"
   import "/src/symbols/generic/track.typ": track as track-generic
   import "/src/symbols/generic/track-end.typ": track-end as track-end-generic
   import "/src/symbols/generic/turnout.typ": turnout as turnout-generic
 
+  // The layers from the top, each with the elements on it and their symbols
   model.bind(
-    track: track-generic,
-    track-end: track-end-generic,
-    turnout: turnout-generic,
+    foreground: none,
+    fittings: (
+      track-end: track-end-generic,
+      turnout: turnout-generic,
+    ),
+    tracks: (track: track-generic),
+    background: none,
   )
 }

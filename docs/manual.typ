@@ -2,7 +2,7 @@
 #import "@preview/cetz:0.5.2"
 
 #import "/src/lib.typ" as railtoolkit-trackschematics
-#import "common.typ": package, setup, example, glossary
+#import "common.typ": package, setup, example, warning, glossary
 
 #show: setup.with(title: [RailToolKit track schematics])
 
@@ -217,6 +217,52 @@ track(
   ),
 )
 
+= Layers <layers>
+
+A @track-schematic is a stack of layers, like transparent sheets lying on top of each other.
+What is on a higher layer covers what is on a lower one, even if you draw it first.
+The order in which you draw matters only within a layer, where the later drawing covers the earlier one.
+The package chooses the layer for each @track, @track-end and @turnout.
+By default, everything else that you draw goes on the top layer, the foreground.
+From top to bottom, the base layers are:
+
+/ foreground: Your own drawings, such as labels and extra symbols. The package draws nothing on it.
+
+/ fittings: The @turnout:pl and the @track-end:pl, which are placed over the @track:pl.
+
+/ tracks: The @track:pl of all @kind:pl.
+
+/ background: What lies under the @track-schematic, such as a colored area. The package draws nothing on it.
+
+A @set can have more layers that extend the base layers.
+
+To draw on a specific layer, put the drawing into the `layer` function with the name of the layer, such as `"background"`.
+The line that imports the @element:pl also imports `layer`.
+
+#warning[
+  The function `on-layer` of CeTZ does not move a @track, @track-end or @turnout.
+  It moves only drawings that have no layer yet, but the package has already put these on their layers.
+  They stay where they are, without an error message, so use `layer` to move them.
+]
+
+#example(```typc
+// On the foreground, so over the tracks
+content(
+  (2, 0),
+  box(fill: white, inset: 3pt)[Station],
+)
+track((0, 0), (east: 4))
+track((0, -1), (east: 4), kind: "secondary")
+// On the background, so under the tracks
+layer("background", rect(
+  (0, -1.5), (4, .5),
+  fill: yellow.lighten(80%), stroke: none,
+))
+```)
+
+You can also put a @track, @track-end or @turnout into `layer`, to move it to another layer.
+A @track takes its @track-end:pl with it, but not its @turnout:pl.
+
 = Symbols <symbols>
 
 A @track-schematic shows what the railway is made of, such as @track:pl, their @track-end[ends] and @turnout:pl, where they are and how they connect.
@@ -244,7 +290,7 @@ The chapter "Symbols" of the implementation manual describes how to write a @sym
 @set:pl:cap for further standards are welcome in the package.
 The chapter "Writing a set" of the implementation manual shows how to add one.
 
-Each section of this chapter shows one @set, its @symbol:pl and the styles they read.
+Each section of this chapter shows one @set: its @symbol:pl, the styles they read, and its layers.
 An @element that a section leaves out is drawn with the @symbol of `generic`, such as the @track-end[ends] in `extended`.
 
 // The sets of symbols, each with the files of its symbols. A new set is one line here.
@@ -260,16 +306,23 @@ An @element that a section leaves out is drawn with the @symbol of `generic`, su
 #for (name, files) in symbol-sets {
   heading(level: 2, name)
 
-  for file in files {
+  let parse(file) = tidy.parse-module(
+    read(file),
+    name: name,
+    scope: (
+      cetz: cetz,
+      railtoolkit-trackschematics: railtoolkit-trackschematics,
+    ),
+  )
+
+  // The documentation at the top of set.typ is about the layers of the set. tidy shows only
+  // that of functions and variables, so it is shown like that of a variable.
+  let layers = parse("/src/symbols/" + name + "/set.typ")
+  layers.variables = ((name: "Layers", description: layers.description),)
+
+  for docs in files.map(parse) + (layers,) {
     tidy.show-module(
-      tidy.parse-module(
-        read(file),
-        name: name,
-        scope: (
-          cetz: cetz,
-          railtoolkit-trackschematics: railtoolkit-trackschematics,
-        ),
-      ),
+      docs,
       first-heading-level: 2,
       show-module-name: false,
       show-outline: false,

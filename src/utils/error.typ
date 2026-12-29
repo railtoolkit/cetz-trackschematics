@@ -101,6 +101,12 @@
 // The start of a message of bind about the symbol for the element `element`
 #let symbol-to-string(element) = "\nERROR: bind, symbol for " + element + "\n"
 
+// The start of a message of bind about the layers of a set
+#let layers-to-string() = "\nERROR: bind, layers\n"
+
+// The start of a message about the layer given to layer
+#let layer-to-string() = "\nERROR: layer\n"
+
 // Messages by topic
 
 // Elements
@@ -164,6 +170,59 @@
   "The style kind has styles for " + repr(kind) + ", which is none of the kinds " + kinds-to-string(kinds)
 )
 
+// Layers, for the layers of a set and the elements on them, in the order in which bind checks
+// them, and then for the name and the drawing that layer is given
+
+#let bind-positional-message() = (
+  "bind takes the layers of the set by name, each with the symbols of its elements, such as tracks: (track: line)"
+)
+
+#let layers-missing-message(base, missing) = (
+  "The layers must include "
+    + base.map(repr).join(", ", last: " and ")
+    + ", missing "
+    + missing.map(repr).join(", ", last: " and ")
+)
+
+#let layers-order-message(base, layers) = (
+  "The layers "
+    + base.map(repr).join(", ", last: " and ")
+    + " must be in this order, and "
+    + repr(base.first())
+    + " the first, got "
+    + to-str(layers)
+)
+
+#let layer-symbols-message(layer, symbols) = (
+  "The layer "
+    + repr(layer)
+    + " is none or a dictionary of the elements on it with their symbols, such as (track: line), got "
+    + repr(symbols)
+)
+
+#let layer-element-message(layer, elements, element) = (
+  "The elements on the layer "
+    + repr(layer)
+    + " can be "
+    + elements.map(repr).join(", ", last: " and ")
+    + ", got "
+    + repr(element)
+)
+
+#let element-twice-message(element, layers) = (
+  "An element lies on one layer, got " + repr(element) + " on " + layers.map(repr).join(" and ")
+)
+
+#let layer-name-message(name) = "A layer is given by its name, such as \"background\", got " + repr(name)
+
+#let layer-body-message(body) = (
+  "What goes on a layer is something to draw, such as rect((0, 0), (1, 1)) or content((0, 0), [text]), got " + repr(body)
+)
+
+#let unknown-layer-message(names, name) = (
+  "The layer can be " + names.map(repr).join(", ", last: " or ") + ", got " + repr(name)
+)
+
 // Kinds of tracks and ends, for the kind of an element of type `what` ("track" or "end") and
 // for the kind of an end that a track is given
 
@@ -183,14 +242,6 @@
     + kinds-to-string(kinds, short-forms: short-forms)
     + ", got "
     + repr(element)
-)
-
-// bind, for what it is given
-
-#let bind-positional-message() = "bind takes the symbol of each element by the name of the element"
-
-#let bind-element-message(elements, element) = (
-  "bind takes symbols for " + elements.map(repr).join(", ", last: " and ") + ", got " + repr(element)
 )
 
 // Tracks

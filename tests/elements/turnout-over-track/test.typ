@@ -3,10 +3,10 @@
 #import "/src/lib.typ" as railtoolkit-trackschematics
 #import "/tests/util.typ": cetz
 
-// A turnout is drawn after the track that completes it and again after a track that adds
-// a leg, so its symbol lies on top of all its tracks. A track that adds no leg lies on top
-// of it. The symbol is a white disc, so what lies on top shows; ref.typ draws the tracks
-// and the disc by hand in the expected order.
+// The symbol of a turnout lies on the layer fittings, over all its tracks, whatever the
+// order in which the turnout and its tracks are drawn, and also over a track that adds no
+// leg. The symbol is a white disc, so what lies on top shows; ref.typ draws the tracks and
+// the disc by hand, the disc last.
 
 #let disc = (
   default-styles: (fill: white),
@@ -48,8 +48,8 @@
 
 #pagebreak()
 
-// Placed after its tracks, and a later track that adds no leg lies on top of it, also
-// when the turnout was placed before its tracks
+// Placed after its tracks, and a later track that adds no leg lies under it, also when the
+// turnout was placed before its tracks
 #cetz.canvas({
   import railtoolkit-trackschematics.generic: *
 

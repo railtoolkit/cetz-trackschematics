@@ -9,7 +9,7 @@
 #import "/src/symbols/extended/track.typ": track as extended-line
 #import "/src/symbols/generic/track-end.typ": track-end as bracket
 #import "/src/symbols/generic/track.typ": track as line
-#import "/tests/util.typ": cetz
+#import "/tests/util.typ": cetz, on-base-layers
 
 // A track schematic gets its symbols from the set that it imports the elements from. A set
 // has exactly the elements of generic and differs from it only in their symbols.
@@ -24,9 +24,9 @@
 // The package exports the model and the sets, and nothing else
 #assert.eq(dictionary(railtoolkit-trackschematics).keys().sorted(), ("extended", "generic", "model"))
 
-// Every set has exactly the elements of generic
+// Every set has exactly the elements of generic, and layer
 #let elements = dictionary(generic).keys().sorted()
-#assert.eq(elements, ("track", "track-end", "turnout"))
+#assert.eq(elements, ("layer", "track", "track-end", "turnout"))
 
 #for symbols in (generic, extended, dot-set) {
   assert.eq(dictionary(symbols).keys().sorted(), elements, message: repr(symbols))
@@ -65,7 +65,7 @@
     kinds: (buffer-stop: "buffer stop", wall: "wall"),
     short-forms: ("|": "wall"),
   )
-  let (track, track-end) = model.bind(track: line, track-end: walls)
+  let (track, track-end) = model.bind(..on-base-layers(track: line, track-end: walls))
 
   cetz.canvas({
     import cetz.draw: get-ctx
@@ -112,16 +112,16 @@
 
 // bind returns the elements that it is given symbols for, each with all of these symbols:
 // an element draws with its own, and a track draws the ends that it is given as a kind with
-// the symbol for track-end, as the track-end of the same set does. bind leaves out the
-// elements that it is given no symbol for. An element that the model does not have, and an
+// the symbol for track-end, as the track-end of the same set does. With them comes layer.
+// bind leaves out the elements that it is given no symbol for. An element that the model does not have, and an
 // end given as a kind to a track without a symbol for track-end, stop the compilation with
 // an error, so they are checked by hand.
 #for symbols in (
   (track: line, track-end: noting-end("a")),
   (turnout: dot, track-end: noting-end("a"), track: line),
 ) {
-  let elements = model.bind(..symbols)
-  assert.eq(elements.keys(), symbols.keys())
+  let elements = model.bind(..on-base-layers(..symbols))
+  assert.eq(elements.keys().sorted(), ("layer", ..symbols.keys()).sorted())
 
   cetz.canvas({
     import cetz.draw: get-ctx
@@ -136,7 +136,7 @@
 }
 
 // A track without a symbol for track-end draws, if it is given no end as a kind
-#cetz.canvas((model.bind(track: line).track)((0, 0), (east: 2)))
+#cetz.canvas((model.bind(..on-base-layers(track: line)).track)((0, 0), (east: 2)))
 
 // bind takes symbols at the limits of the rules for the symbols of a set (see "Symbols" in
 // the implementation manual), and the elements draw with them: a symbol without the entries
@@ -144,18 +144,18 @@
 // and styles under kind for only some of the kinds. A symbol that breaks a rule stops the
 // compilation with an error, so that is checked by hand.
 #{
-  let (track: bare-track) = model.bind(track: (default-styles: (stroke: auto), draw: line.draw))
-  let (track: some-track) = model.bind(
+  let (track: bare-track) = model.bind(..on-base-layers(track: (default-styles: (stroke: auto), draw: line.draw)))
+  let (track: some-track) = model.bind(..on-base-layers(
     track: (..line, default-styles: (stroke: auto, kind: (secondary: (stroke: 1pt)))),
-  )
-  let (track, track-end) = model.bind(
+  ))
+  let (track, track-end) = model.bind(..on-base-layers(
     track: line,
     track-end: (..noting-end("forms"), short-forms: ("]": "buffer-stop", "[": "buffer-stop")),
-  )
-  let (track: bare-end-track) = model.bind(
+  ))
+  let (track: bare-end-track) = model.bind(..on-base-layers(
     track: line,
     track-end: (default-styles: (:), draw: noting-end("bare").draw),
-  )
+  ))
 
   cetz.canvas({
     import cetz.draw: get-ctx
@@ -206,8 +206,8 @@
 #check-symbol(generic.turnout.with(symbol: dot).with(symbol: bar), bar, "bound twice")
 
 // A turnout that bind gives a symbol draws with it, and a symbol given to it takes its place
-#check-symbol(model.bind(turnout: dot).turnout, dot, "bound to dot")
-#check-symbol(model.bind(turnout: dot).turnout.with(symbol: bar), bar, "bound to dot, with bar")
+#check-symbol(model.bind(..on-base-layers(turnout: dot)).turnout, dot, "bound to dot")
+#check-symbol(model.bind(..on-base-layers(turnout: dot)).turnout.with(symbol: bar), bar, "bound to dot, with bar")
 
 // A bound element passes on all other arguments: the coordinate, the name, preferred,
 // strict and the styles
@@ -218,7 +218,7 @@
   cetz.canvas({
     import cetz.draw: get-ctx
     import generic: track
-    let turnout = model.bind(turnout: dot).turnout
+    let turnout = model.bind(..on-base-layers(turnout: dot)).turnout
 
     track((0, 0), (east: 4), name: "tr-1")
     track("tr-1.2", (north-east: 1), (east: 1), name: "tr-2")

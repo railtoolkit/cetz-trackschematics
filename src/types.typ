@@ -1,3 +1,4 @@
+#import "/src/layers.typ": layers-without-set, place-on-layer
 #import "/src/utils/init.typ": cetz, init, resolve-rounded, round-point, track-points-in-frame
 #import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, styles-of-kind, track-id, track-name
 #import "/src/utils/turnouts.typ": (
@@ -150,10 +151,12 @@
         )
       }
 
-      cetz.draw.scope({
+      // The turnout lies on its own layer, also where a track completes it that is moved to
+      // another one
+      place-on-layer(t.layer, t.at("moved-to", default: none), cetz.draw.scope({
         cetz.draw.set-origin(t.center)
         (t.draw)(turnout, ..t.styles)
-      })
+      }))
     }
 
     cetz.draw.set-ctx(ctx => {
@@ -165,7 +168,8 @@
 
 // A track: the package keeps its model, that is its points, its name with the positions
 // and anchors, and the elements at its ends. The draw function of the type-def only draws
-// how the track looks (see "Track symbol" in the implementation manual).
+// how the track looks (see "Track symbol" in the implementation manual). The layer of the
+// type-def is the number of the layer that this goes on (see place-on-layer in layers.typ).
 #let track-type(type-def, points, name: none, kind: none, start: none, end: none, ..args) = {
   init()
 
@@ -210,7 +214,9 @@
       cetz.draw.line(..pts, name: name, stroke: none, fill: none, mark: none)
     }
 
-    (type-def.draw)((name: name, points: pts, kind: kind), ..styles)
+    let layer = type-def.at("layer", default: layers-without-set.track)
+    let drawing = (type-def.draw)((name: name, points: pts, kind: kind), ..styles)
+    place-on-layer(layer, ctx.trackschematics.layer, drawing)
 
     if start != none {
       start(pts.first())
@@ -220,8 +226,7 @@
       end(pts.last())
     }
 
-    // The turnouts that this track completes are drawn after it, so that their symbols lie
-    // on top of it
+    // The turnouts that this track completes are drawn now, on their own layer
     cetz.draw.get-ctx(ctx => draw-finished-turnouts(ctx))
 
     // Positions on the track are anchors of the track
@@ -290,6 +295,7 @@
     }
 
     // Save turnout so that it can be drawn when its legs are known
+    let moved-to = ctx.trackschematics.layer
     cetz.draw.set-ctx(ctx => {
       ctx.trackschematics.turnouts.push(
         (
@@ -301,8 +307,11 @@
           center-raw: center-raw,
           name: name,
           draw: type-def.draw,
-          // Only a turnout that has preferred tracks keeps them: a field in every turnout
-          // makes a track schematic with many turnouts compile slower
+          layer: type-def.at("layer", default: layers-without-set.turnout),
+          // Only a turnout that has preferred tracks keeps them, and only one that is moved to
+          // another layer keeps that layer: a field in every turnout makes a track schematic
+          // with many turnouts compile slower
+          ..if moved-to != none { (moved-to: moved-to) },
           ..if preferred != auto { (preferred: if type(preferred) == str { (preferred,) } else { preferred }) },
         ),
       )
@@ -360,13 +369,14 @@
       round-point((x * cos + y * sin, y * cos - x * sin, z))
     })
 
-    cetz.draw.scope({
+    let layer = type-def.at("layer", default: layers-without-set.track-end)
+    place-on-layer(layer, ctx.trackschematics.layer, cetz.draw.scope({
       cetz.draw.set-origin(point)
       cetz.draw.rotate(dir)
       (type-def.draw)(
         (kind: kind, anchor: anchor, track: track-data(id, track, points)),
         ..styles,
       )
-    })
+    }))
   })
 }

@@ -1,7 +1,7 @@
 #import "/src/lib.typ" as railtoolkit-trackschematics
 #import "/src/symbols/generic/track.typ": track as line-symbol
 #import "/tests/symbols/sets/examples.typ": example
-#import "/tests/util.typ": cetz
+#import "/tests/util.typ": cetz, on-base-layers
 
 // The parameter symbol of a track: the symbol given to it draws the track, with the data
 // that "Track symbol" in the implementation manual describes and with the styles that it
@@ -11,9 +11,9 @@
 #let paint(stroke) = stroke.at("paint", default: none)
 
 // The track of a set with the kinds of generic and siding
-#let track-with-siding = railtoolkit-trackschematics.model.bind(
+#let track-with-siding = railtoolkit-trackschematics.model.bind(..on-base-layers(
   track: (..line-symbol, kinds: (..line-symbol.kinds, siding: "siding")),
-).track
+)).track
 
 // Appends `entry` to the list `key` in ctx, so a check after the track sees what happened
 #let note(key, entry) = cetz.draw.set-ctx(ctx => {

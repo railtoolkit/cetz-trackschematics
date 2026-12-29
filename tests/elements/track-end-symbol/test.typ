@@ -3,7 +3,7 @@
 #import "/src/symbols/generic/track.typ": track as line
 #import "/tests/symbols/sets/examples.typ": example
 #import "/tests/symbols/sets/noting-end.typ": noted-ends, noting-end
-#import "/tests/util.typ": cetz
+#import "/tests/util.typ": cetz, on-base-layers
 
 // The symbol of an end of a track: it draws each end that track-end or a track with a kind of
 // end gives it, with the data that "Track end symbol" in the implementation
@@ -13,7 +13,9 @@
 #let thickness(stroke) = stroke.at("thickness", default: none)
 
 // The track of a set whose ends are drawn by `symbol`
-#let track-with-ends(symbol) = railtoolkit-trackschematics.model.bind(track: line, track-end: symbol).track
+#let track-with-ends(symbol) = railtoolkit-trackschematics.model.bind(
+  ..on-base-layers(track: line, track-end: symbol),
+).track
 #let paint(stroke) = stroke.at("paint", default: none)
 
 // The points of the track below in the frame of its start and of its end. The start looks
