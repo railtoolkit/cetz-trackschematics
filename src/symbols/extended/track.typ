@@ -1,6 +1,6 @@
 #import "/src/utils/init.typ": cetz
 
-/// The @track: a line through the points of the @track, as in `generic`, with three @kind:pl of
+/// The @track: a line through the points of the @track, as in the @set `generic`, with three @kind:pl of
 /// @track:pl.
 /// A @track of the @kind `"line"` looks like a railway line on a map: black and white alternate inside a black frame.
 ///
@@ -24,7 +24,7 @@
 /// Styles:
 /// - `stroke`: how to stroke the line, for every @kind. The default `auto` takes the stroke set for the whole canvas with `set-style(stroke: ...)`, else black. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
 /// - `inner`: how to stroke a second line, drawn over the line, for every @kind. With `none`, the default, there is no second line.
-/// - `kind`: values of their own for each @kind, which replace the ones above (see `track`). By default:
+/// - `kind`: values of their own for each @kind, which replace the ones above (see `track()`). By default:
 ///   - `line: (stroke: 2pt, inner: (paint: white, thickness: 1pt, dash: (array: (4pt, 4pt), phase: 4pt)))`
 ///   - `main: (stroke: 2pt)`
 ///   - `service: (stroke: 1pt)`

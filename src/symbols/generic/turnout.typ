@@ -34,7 +34,7 @@
 /// ```
 ///
 /// Styles:
-/// - `fill`: how to fill the triangle. The default `auto` takes the fill set for the canvas with `set-style`, and without one the color of the stroke of the canvas.
+/// - `fill`: how to fill the triangle. The default `auto` takes the fill set for the canvas with `set-style()`, and without one the color of the stroke of the canvas.
 /// - `stroke`: how to stroke the triangle, `none` by default. With `auto`, it leaves the lines of the @track:pl uncovered as its sides along the @leg:pl, and draws its side across the @short-gap like the @track of the @alternative-leg, under a @main-track if that is another kind. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
 #let turnout = (
   default-styles: (fill: auto, stroke: none),

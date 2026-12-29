@@ -54,6 +54,16 @@
     it
   }
 
+  // A function in the text, written with parentheses as in `layer()`, has the same color as in
+  // the examples. Typst makes raw text smaller, here twice, so the size is set back once.
+  show raw.where(block: false, lang: none): it => {
+    if it.text.contains(regex("^[a-z][\w.-]*\(.*\)$")) {
+      text(size: 1.25em, raw(it.text, lang: "typc"))
+    } else {
+      it
+    }
+  }
+
   // A term of the glossary, written as @leg, links to its entry
   show: init-glossary.with(entries, term-links: true)
 

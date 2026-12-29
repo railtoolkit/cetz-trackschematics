@@ -121,7 +121,7 @@ It places an @element on the @track, such as a @turnout or a circle of CeTZ.
 #t-raw[#t("str").#t("int")] or #t-raw[(name: #t("str"), anchor: #t("number"))]
 
 It is written like an anchor of CeTZ, but the number counts the steps of the grid along the @track, also on a diagonal, and not the length.
-@position:cap 1 of a @track from (1, 1) to (2, 2) is its @track-end[end] at (2, 2), and not the point at a length of 1 along the line.
+@position:cap 1 of a @track from (1, 1) to (2, 2) is its @track-end at (2, 2), and not the point at a length of 1 along the line.
 
 The short form takes a whole number, because a dot separates the parts of a name.
 A @position with decimals needs the long form, for example #t-raw[(name: "tr-1", anchor: 1.5)].
@@ -236,13 +236,13 @@ From top to bottom, the base layers are:
 
 A @set can have more layers that extend the base layers.
 
-To draw on a specific layer, put the drawing into the `layer` function with the name of the layer, such as `"background"`.
-The line that imports the @element:pl also imports `layer`.
+To draw on a specific layer, put the drawing into the `layer()` function with the name of the layer, such as `"background"`.
+The line that imports the @element:pl also imports `layer()`.
 
 #warning[
-  The function `on-layer` of CeTZ does not move a @track, @track-end or @turnout.
+  The function `on-layer()` of CeTZ does not move a @track, @track-end or @turnout.
   It moves only drawings that have no layer yet, but the package has already put these on their layers.
-  They stay where they are, without an error message, so use `layer` to move them.
+  They stay where they are, without an error message, so use `layer()` to move them.
 ]
 
 #example(```typc
@@ -260,20 +260,20 @@ layer("background", rect(
 ))
 ```)
 
-You can also put a @track, @track-end or @turnout into `layer`, to move it to another layer.
+You can also put a @track, @track-end or @turnout into `layer()`, to move it to another layer.
 A @track takes its @track-end:pl with it, but not its @turnout:pl.
 
 = Symbols <symbols>
 
-A @track-schematic shows what the railway is made of, such as @track:pl, their @track-end[ends] and @turnout:pl, where they are and how they connect.
+A @track-schematic shows what the railway is made of, such as @track:pl, their @track-end:pl and @turnout:pl, where they are and how they connect.
 A @symbol says how an @element is drawn and which styles it takes.
 The package keeps the two apart, because standards draw the same railway in different ways.
 
 The @symbol:pl come in @set:pl.
 The @set is chosen with the line that imports the @element:pl, for example `import railtoolkit-trackschematics.generic: *`.
 Another @set in that line changes how the @track-schematic looks, but not what it shows.
-The @kind:pl of @track:pl and @track-end[ends] can differ from @set to @set: each section of this chapter lists those of its @set.
-The examples in this manual import `generic`.
+The @kind:pl of @track:pl and @track-end:pl can differ from @set to @set: each section of this chapter lists those of its @set.
+The examples in this manual import the @set `generic`.
 To try another @set, change `generic` in that line, for example to `extended`.
 
 A second import line takes single @element:pl from another @set, because a later import takes precedence over an earlier one:
@@ -291,7 +291,7 @@ The chapter "Symbols" of the implementation manual describes how to write a @sym
 The chapter "Writing a set" of the implementation manual shows how to add one.
 
 Each section of this chapter shows one @set: its @symbol:pl, the styles they read, and its layers.
-An @element that a section leaves out is drawn with the @symbol of `generic`, such as the @track-end[ends] in `extended`.
+An @element that a section leaves out is drawn with the @symbol of the @set `generic`, such as the @track-end:pl of the @set `extended`.
 
 // The sets of symbols, each with the files of its symbols. A new set is one line here.
 #let symbol-sets = (

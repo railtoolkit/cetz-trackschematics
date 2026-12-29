@@ -24,9 +24,9 @@
   positions: (<positions-on-a-track>, ["Positions on a track"], "user manual"),
   drawing-elements: (<drawing-elements>, ["Drawing elements"], "user manual"),
   symbols: (<symbols>, ["Symbols"], "user manual"),
-  track: (label("model-track()"), `track`, "user manual"),
-  track-end: (label("model-track-end()"), `track-end`, "user manual"),
-  turnout: (label("model-turnout()"), `turnout`, "user manual"),
+  track: (label("model-track()"), `track()`, "user manual"),
+  track-end: (label("model-track-end()"), `track-end()`, "user manual"),
+  turnout: (label("model-turnout()"), `turnout()`, "user manual"),
   legs: (<legs>, ["Legs"], "implementation manual"),
   gaps: (<gaps>, ["Gaps"], "implementation manual"),
   roles: (<roles>, ["Roles"], "implementation manual"),
@@ -93,7 +93,7 @@
     ),
     "track-end": (
       short: "track end",
-      description: [Where a track ends. _In this package_, every track has two track ends, its start at its first point and its end at its last, also where another track goes on, so the ends of a track, in the plural, include its start. Its kind, such as a buffer stop, says what is drawn there, given with `ends`, `start` and `end` of the track or with `track-end`; without one, nothing is drawn.],
+      description: [Where a track ends. _In this package_, every track has two track ends, its start at its first point and its end at its last, also where another track goes on, so the ends of a track, in the plural, include its start. Its kind, such as a buffer stop, says what is drawn there, given with `ends`, `start` and `end` of the track or with `track-end()`; without one, nothing is drawn.],
       see: places.track-end,
     ),
     "buffer-stop": (

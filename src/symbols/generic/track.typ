@@ -19,7 +19,7 @@
 ///
 /// Styles:
 /// - `stroke`: how to stroke the line, for every @kind. The default `auto` takes the stroke set for the whole canvas with `set-style(stroke: ...)`, else black. See #link("https://typst.app/docs/reference/visualize/line/#parameters-stroke")[Typst's line documentation] for the values of a stroke.
-/// - `kind`: values of their own for each @kind, which replace the ones above (see `track`). By default:
+/// - `kind`: values of their own for each @kind, which replace the ones above (see `track()`). By default:
 ///   - `main: (stroke: 2pt)`
 ///   - `secondary: (stroke: 1pt)`
 #let track = (

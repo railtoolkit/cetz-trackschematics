@@ -214,7 +214,7 @@
 /// ```
 ///
 /// A @track draws its @track-end[ends] itself, given their @kind:pl with its parameters `ends`, `start` and `end`.
-/// An @track-end[end] with arguments of its own is given there as `track-end` with these arguments:
+/// An @track-end[end] with arguments of its own is given there as `track-end.with(...)`:
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -284,7 +284,7 @@
 /// ```
 #let track(
   /// Two or more coordinates of the @track, as positional arguments.
-  /// Named arguments that are not parameters of `track` are styles for its @symbol, for example `stroke: red`. They take precedence over `set-style(track: ...)`.
+  /// Named arguments that are not parameters of `track()` are styles for its @symbol, for example `stroke: red`. They take precedence over `set-style(track: ...)`.
   /// A style that the @symbol does not have is ignored.
   /// -> coordinate
   ..points,
@@ -306,11 +306,11 @@
   /// >>> })
   /// ```
   ///
-  /// The styles set for @track:pl apply to every @kind. Values given under `kind` for one @kind replace them for that @kind, a stroke only in the parts that it gives. By default each @kind of `generic` gives its width there, so `set-style(track: (stroke: red))` makes every @track red and keeps the widths, and `set-style(track: (kind: (main: (stroke: 3pt))))` makes the @main-track:pl 3pt wide.
+  /// The styles set for @track:pl apply to every @kind. Values given under `kind` for one @kind replace them for that @kind, a stroke only in the parts that it gives. By default each @kind of the @set `generic` gives its width there, so `set-style(track: (stroke: red))` makes every @track red and keeps the widths, and `set-style(track: (kind: (main: (stroke: 3pt))))` makes the @main-track:pl 3pt wide.
   /// -> str
   kind: "main",
 
-  /// The @track-end[ends] of the @track, at its first and its last point: given by their @kind, such as `"buffer-stop"`, or as `track-end` with arguments of its own (see `track-end`).
+  /// The @track-end[ends] of the @track, at its first and its last point: given by their @kind, such as `"buffer-stop"`, or, with arguments of its own, as `track-end.with(...)` (see `track-end()`).
   /// With `none`, the default, none are drawn.
   /// `start` and `end` give one of them another value.
   ///
