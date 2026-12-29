@@ -64,6 +64,15 @@
     }
   }
 
+  // A reference to a chapter or section, written as @layers, is its title in quotes as a link
+  show ref.where(form: "normal"): it => {
+    if it.element != none and it.element.func() == heading {
+      link(it.target)["#it.element.body"]
+    } else {
+      it
+    }
+  }
+
   // A term of the glossary, written as @leg, links to its entry
   show: init-glossary.with(entries, term-links: true)
 

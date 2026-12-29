@@ -1,7 +1,7 @@
 // The terms of the package and of the railway, for the glossary of both manuals (with the
-// package glossy). The text marks every use of a term: @leg, @leg:pl in the plural,
-// @leg:cap at the start of a sentence, and @track-end[end] for a text of its own. Each
-// manual lists the terms that it uses, by topic, with the pages on which they occur.
+// package glossy). The text marks every use of a term: @leg, @leg:pl in the plural and
+// @leg:cap at the start of a sentence. Each manual lists the terms that it uses, by topic,
+// with the pages on which they occur.
 //
 // A term of CeTZ, such as a style or an anchor, or a plain word, such as center, has no
 // entry. A description says what the term means, also beyond what the package draws today.

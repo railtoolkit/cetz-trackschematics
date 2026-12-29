@@ -3,7 +3,7 @@
 //
 // "Sets of symbols" in the implementation manual explains how this file is built.
 
-/// From the top (see the chapter "Layers"):
+/// From the top (see the chapter @layers):
 /// - `foreground`: what you draw yourself
 /// - `fittings`: the @turnout:pl and the @track-end:pl
 /// - `tracks`: the @track:pl

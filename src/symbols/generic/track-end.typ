@@ -1,6 +1,6 @@
 #import "/src/utils/init.typ": cetz
 
-/// The @track-end[end] of a @track: a bracket across the end of the @track, open towards the @track.
+/// The @track-end: a bracket across the end of the @track, open towards the @track.
 ///
 /// ```examplec
 /// >>> cetz.canvas({

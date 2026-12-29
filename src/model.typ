@@ -192,9 +192,9 @@
   }
 }
 
-/// Draws the @track-end[end] of a @track.
+/// Draws a @track-end.
 ///
-/// An @track-end[end] is drawn at the @track-end[start] or the @track-end[end] of a @track, turned away from the @track.
+/// A @track-end is drawn at the start or the end of a @track, turned away from the @track.
 /// If several @track:pl start or end there, it belongs to the one drawn last.
 /// Its @kind says what is there.
 ///
@@ -213,8 +213,8 @@
 /// >>> })
 /// ```
 ///
-/// A @track draws its @track-end[ends] itself, given their @kind:pl with its parameters `ends`, `start` and `end`.
-/// An @track-end[end] with arguments of its own is given there as `track-end.with(...)`:
+/// A @track draws its @track-end:pl itself, given their @kind:pl with its parameters `ends`, `start` and `end`.
+/// A @track-end with arguments of its own is given there as `track-end.with(...)`:
 ///
 /// ```examplec
 /// >>> cetz.canvas({
@@ -227,17 +227,17 @@
 /// >>> })
 /// ```
 #let track-end(
-  /// The @track-end[start] or the @track-end[end] of a @track.
+  /// The start or the end of a @track.
   /// -> coordinate
   point,
 
-  /// The @kind of the @track-end[end], in full or as its short form. Each @set has its own @kind:pl and short forms, listed in its section of the chapter "Symbols", and all have `"buffer-stop"`, the default. A @kind that the @set does not have is an error. In the @set `generic`, `"buffer-stop"` or `"]"` is a @buffer-stop and `"sliding-buffer-stop"` or `"]--"` a @sliding-buffer-stop, which brakes a train by sliding along the rails.
+  /// The @kind of the @track-end, in full or as its short form. Each @set has its own @kind:pl and short forms, listed in its section of the chapter @symbols, and all have `"buffer-stop"`, the default. A @kind that the @set does not have is an error. In the @set `generic`, `"buffer-stop"` or `"]"` is a @buffer-stop and `"sliding-buffer-stop"` or `"]--"` a @sliding-buffer-stop, which brakes a train by sliding along the rails.
   /// -> str
   kind: "buffer-stop",
 
-  /// The @symbol that draws the @track-end[end].
-  /// With `auto`, the default, it is the @symbol of the @set that the @track-end[end] is imported from.
-  /// A @symbol given here draws the @track-end[end] instead, and the @track-end[end] then takes the styles of that @symbol (see the chapter "Symbols").
+  /// The @symbol that draws the @track-end.
+  /// With `auto`, the default, it is the @symbol of the @set that the @track-end is imported from.
+  /// A @symbol given here draws the @track-end instead, and the @track-end then takes the styles of that @symbol (see the chapter @symbols).
   /// -> auto | dictionary
   symbol: auto,
 
@@ -293,7 +293,7 @@
   /// -> none | str
   name: none,
 
-  /// The @kind of the @track. Each @set has its own @kind:pl, listed in its section of the chapter "Symbols", and all have `"main"`, the default. A @kind that the @set does not have is an error. In the @set `generic`, `"main"` is a @main-track and `"secondary"` a @secondary-track:
+  /// The @kind of the @track. Each @set has its own @kind:pl, listed in its section of the chapter @symbols, and all have `"main"`, the default. A @kind that the @set does not have is an error. In the @set `generic`, `"main"` is a @main-track and `"secondary"` a @secondary-track:
   ///
   /// ```examplec
   /// >>> cetz.canvas({
@@ -310,7 +310,7 @@
   /// -> str
   kind: "main",
 
-  /// The @track-end[ends] of the @track, at its first and its last point: given by their @kind, such as `"buffer-stop"`, or, with arguments of its own, as `track-end.with(...)` (see `track-end()`).
+  /// The @track-end:pl of the @track, at its first and its last point: given by their @kind, such as `"buffer-stop"`, or, with arguments of its own, as `track-end.with(...)` (see `track-end()`).
   /// With `none`, the default, none are drawn.
   /// `start` and `end` give one of them another value.
   ///
@@ -342,7 +342,7 @@
 
   /// The @symbol that draws the @track.
   /// With `auto`, the default, it is the @symbol of the @set that the @track is imported from.
-  /// A @symbol given here draws the @track instead, and the @track then takes the styles of that @symbol (see the chapter "Symbols").
+  /// A @symbol given here draws the @track instead, and the @track then takes the styles of that @symbol (see the chapter @symbols).
   /// -> auto | dictionary
   symbol: auto,
 
@@ -441,7 +441,7 @@
 ///
 /// The @turnout is drawn as soon as its @leg:pl form one of the patterns: when it is placed, or after the @track that completes the pattern.
 /// If a later @track adds a @leg, the @turnout is drawn again, so a @three-way-turnout may first be drawn as a @simple-turnout.
-/// It lies over all @track:pl, also over those that are drawn later (see the chapter "Layers").
+/// It lies over all @track:pl, also over those that are drawn later (see the chapter @layers).
 ///
 /// A @turnout sees the @track:pl of its own group and the @track:pl drawn before the group, but not the @track:pl of other groups.
 /// So a @turnout outside a group misses the @leg:pl of the @track:pl inside it.
@@ -456,7 +456,7 @@
   name: none,
 
   /// The @track or @track:pl whose @leg:pl are preferred, by name.
-  /// The two @leg:pl on either side of a @short-gap are a @preferred-leg and an @alternative-leg, which a @symbol can show differently (see the chapter "Symbols").
+  /// The two @leg:pl on either side of a @short-gap are a @preferred-leg and an @alternative-leg, which a @symbol can show differently (see the chapter @symbols).
   /// With `auto`, the default, the @preferred-leg is the one that runs straight through the @turnout, and if both or neither do, the @leg of the @track that was drawn first.
   /// A name decides where exactly one of the two @leg:pl belongs to a named @track. A name that no @track of the @turnout has changes nothing.
   /// A @turnout is normally set to one @leg, so in a @three-way-turnout name the @track of only one of the two @diverging-leg:pl: naming both is an error.
@@ -471,7 +471,7 @@
 
   /// The @symbol that draws the @turnout.
   /// With `auto`, the default, it is the @symbol of the @set that the @turnout is imported from.
-  /// A @symbol given here draws the @turnout instead, and the @turnout then takes the styles of that @symbol (see the chapter "Symbols").
+  /// A @symbol given here draws the @turnout instead, and the @turnout then takes the styles of that @symbol (see the chapter @symbols).
   /// -> auto | dictionary
   symbol: auto,
 
