@@ -167,17 +167,17 @@
     ),
     "role": (
       short: "role",
-      description: [Whether a leg of a short gap is its preferred or its alternative leg.],
+      description: [Whether a leg of a turnout is preferred or alternative.],
       see: places.roles,
     ),
     "preferred-leg": (
       short: "preferred leg",
-      description: [The leg of a short gap to which the turnout is normally set.],
+      description: [The leg to which a turnout is set in its normal position, the one that it has by default.],
       see: places.roles,
     ),
     "alternative-leg": (
       short: "alternative leg",
-      description: [The other leg of a short gap, beside its preferred leg.],
+      description: [A leg to which a turnout can be set instead of its preferred leg.],
       see: places.roles,
     ),
   ),

@@ -478,10 +478,13 @@
   name: none,
 
   /// The @track or @track:pl whose @leg:pl are preferred, by name.
-  /// The two @leg:pl on either side of a @short-gap are a @preferred-leg and an @alternative-leg, which a @symbol can show differently (see the chapter @symbols).
+  ///
+  /// A @turnout can have a normal position, which it is set to by default. The @leg that it leads to in this position is the @preferred-leg, the other one is the @alternative-leg, and a @symbol can show them differently (see the chapter @symbols).
+  /// A @three-way-turnout has two @alternative-leg:pl, and a @slip has a @preferred-leg and an @alternative-leg on each side.
+  ///
   /// With `auto`, the default, the @preferred-leg is the one that runs straight through the @turnout, and if both or neither do, the @leg of the @track that was drawn first.
   /// A name decides where exactly one of the two @leg:pl belongs to a named @track. A name that no @track of the @turnout has changes nothing.
-  /// A @turnout is normally set to one @leg, so in a @three-way-turnout name the @track of only one of the two @diverging-leg:pl: naming both is an error.
+  /// A @turnout has only one normal position, so in a @three-way-turnout name the @track of only one of the two @diverging-leg:pl: naming both is an error.
   /// -> auto | str | array
   preferred: auto,
 

@@ -1,7 +1,7 @@
 #import "/src/utils/turnouts.typ": turnout-draw-data, two-preferred-diverging-legs
 #import "/src/utils/error.typ": two-preferred-message
 
-// A turnout is normally set to one leg, so naming the tracks of both diverging legs of a
+// A turnout has only one normal position, so naming the tracks of both diverging legs of a
 // three-way turnout in preferred is an error. two-preferred-diverging-legs finds this
 // case, and turnout then stops with an error. That error stops the compilation, so it is
 // checked by hand.

@@ -328,5 +328,5 @@
 #let two-preferred-message(names) = (
   "preferred names the tracks of both diverging legs: "
     + to-str(names.dedup())
-    + ". A turnout is normally set to one leg, so name the track of only one of them."
+    + ". A turnout has only one normal position, so name the track of only one of them."
 )

@@ -259,7 +259,7 @@
 }
 
 // The two diverging legs of a three-way turnout if preferred names the tracks of both,
-// else none. This is an error, because a turnout is normally set to one leg. `turnout` is
+// else none. This is an error, because a turnout has only one normal position. `turnout` is
 // the data from turnout-draw-data.
 //
 // Both short gaps then have the through leg as their alternative leg. Only the two short

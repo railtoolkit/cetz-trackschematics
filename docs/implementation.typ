@@ -283,7 +283,7 @@ Two @leg:pl pointing in the same direction create a @gap of 0°, which is not va
 
 The two @leg:pl bounding a @short-gap have different @role:pl. @leg:pl:cap outside the @short-gap:pl have no @role.
 
-/ Preferred leg: The @leg to which the @turnout is normally set.
+/ Preferred leg: The @leg to which the @turnout is set in its normal position.
 
 / Alternative leg: The other @leg bounding the same @short-gap.
 
