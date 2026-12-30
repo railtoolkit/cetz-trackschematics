@@ -141,7 +141,7 @@
   /// -> coordinate
   point,
 
-  /// The @kind of the @track-end, in full or as its short form. Each @set has its own @kind:pl and short forms, listed in its section of the chapter @symbols, and all have `"buffer-stop"`, the default. A @kind that the @set does not have is an error. In the @set `generic`, `"buffer-stop"` or `"]"` is a @buffer-stop and `"sliding-buffer-stop"` or `"]--"` a @sliding-buffer-stop, which brakes a train by sliding along the rails.
+  /// The @kind of the @track-end, in full or as its short form. Each @set has its own @kind:pl and short forms, listed in its section of the chapter @symbols, and all have `"buffer-stop"`, the default. A @kind that the @set does not have is an error. In the @set `generic`, `"buffer-stop"` or `"]"` is a @buffer-stop and `"sliding-buffer-stop"` or `"]--"` a @sliding-buffer-stop, which brakes a train by sliding along the rails. `"dead-end"` is a @dead-end, which has no @buffer-stop, and `"open-end"` an @open-end, where the @track goes on outside the @track-schematic.
   /// -> str
   kind: "buffer-stop",
 

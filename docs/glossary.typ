@@ -106,6 +106,16 @@
       description: [A buffer stop that slides along the rails when a vehicle runs into it, and so brakes the vehicle. In the set `generic` it is the kind `"sliding-buffer-stop"` of a track end, or `"]--"` for short.],
       see: places.track-end,
     ),
+    "dead-end": (
+      short: "dead end",
+      description: [A track end behind which there is no track. _In this package_, it is one without a buffer stop. In the set `generic` it is the kind `"dead-end"` of a track end.],
+      see: places.track-end,
+    ),
+    "open-end": (
+      short: "open end",
+      description: [A track end at the edge of the track schematic: the track goes on there, but is not drawn any further. In the set `generic` it is the kind `"open-end"` of a track end, which has no mark.],
+      see: places.track-end,
+    ),
   ),
   "Turnouts": (
     "turnout": (

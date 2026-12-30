@@ -157,6 +157,7 @@
   ((ends: "]--", start: none), (("end", "sliding-buffer-stop"),)),
   ((start: "]--"), (("start", "sliding-buffer-stop"),)),
   ((end: "]"), (("end", "buffer-stop"),)),
+  ((start: "dead-end", end: "open-end"), (("start", "dead-end"), ("end", "open-end"))),
 ) {
   cetz.canvas({
     import cetz.draw: *
