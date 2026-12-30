@@ -1,4 +1,5 @@
-#import "/src/model.typ"
+// Gives the elements the symbols of a set
+#import "/src/sets.typ": bind
 
 // The sets of symbols, one line each
 #import "/src/symbols/generic/set.typ" as generic

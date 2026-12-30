@@ -1,5 +1,6 @@
+#import "/src/utils/cetz.typ": cetz
 #import "/src/utils/error.typ": negative-position-message, position-beyond-message
-#import "/src/utils/init.typ": cetz, point-digits
+#import "/src/utils/points.typ": point-digits, round-point
 
 // The points are rounded, see point-digits, so they are compared with ==. Only whether a
 // point is on a line needs a tolerance: a point on a line that is not horizontal,
@@ -44,6 +45,51 @@
 
 // The name of the track with the id `id`, none if the track has none
 #let track-name(id) = if id.starts-with("unnamed.") { none } else { id }
+
+// What a symbol gets of the track `track` with the id `id`, as track-type keeps it, with the
+// points `points` in the frame of the symbol (see "Track symbol" in the implementation manual)
+#let track-data(id, track, points) = (name: track-name(id), points: points, kind: track.at("kind", default: "main"))
+
+// Tracks are stored with the transform that was active when they were drawn,
+// because translate, scale and rotate groups change the coordinate frame.
+// Returns the points of such a track in the frame that is active now, rounded to
+// `point-digits`.
+#let track-points-in-frame(track, transform) = {
+  if track.transform == transform {
+    return track.pts
+  }
+
+  cetz.util.revert-transform(transform, ..cetz.util.apply-transform(track.transform, ..track.pts)).map(round-point)
+}
+
+// The end of a track that lies at `point`, none if no track of `tracks` starts or ends there.
+// `tracks` are the tracks by id, as track-type keeps them, and `transform` is that of the frame
+// that `point` is in. Returns (angle:, anchor:, track:): the direction in which the track ends,
+// its anchor there, "start" or "end", and the track as a symbol gets it, with its points in the
+// frame of the end.
+//
+// The track drawn last comes first, so that a track that draws its ends finds itself, also where
+// another track starts or ends at the same point.
+#let track-end-at(tracks, point, transform) = {
+  for (id, track) in tracks.pairs().rev() {
+    let points = track-points-in-frame(track, transform)
+    let anchor = if points.first() == point { "start" } else if points.last() == point { "end" }
+
+    if anchor != none {
+      let next = if anchor == "start" { points.at(1) } else { points.at(-2) }
+      let angle = cetz.vector.angle2(next, point)
+
+      // Moved by -point and turned by -angle
+      let (cos, sin) = (calc.cos(angle), calc.sin(angle))
+      points = points.map(pt => {
+        let (x, y, z) = cetz.vector.sub(pt, point)
+        round-point((x * cos + y * sin, y * cos - x * sin, z))
+      })
+
+      return (angle: angle, anchor: anchor, track: track-data(id, track, points))
+    }
+  }
+}
 
 // The styles for a track of the kind `kind`, without the entry kind: `styles` are those for
 // every kind, and the values under kind for `kind` replace them

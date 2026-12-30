@@ -45,7 +45,7 @@ How an @element looks is up to its @symbol. A @symbol is a dictionary with these
 
 / draw: The function that draws the @element. It receives the data of the @element as its first argument and the styles as named arguments.
 
-`model.bind()` checks the symbols of a @set against these rules (see @sets-of-symbols).
+`bind()` checks the symbols of a @set against these rules (see @sets-of-symbols).
 
 An @element draws with the @symbol that its @set binds to it (see @sets-of-symbols), or with a @symbol given to it with the parameter `symbol`. The @track, the @track-end and the @turnout have @symbol:pl. The @kind:pl of an @element are always those of the @symbol of its @set. A @symbol given with `symbol` draws the @element, but does not change its @kind:pl.
 
@@ -57,17 +57,17 @@ The data is the interface between the package and the @symbol:pl. Future version
 
 The chapter "Layers" of the user manual describes the base layers.
 A @symbol does not choose the layer that it draws on.
-The @set does: in `model.bind()`, it lists its layers from the top, each with the @element:pl on it and their @symbol:pl.
+The @set does: in `bind()`, it lists its layers from the top, each with the @element:pl on it and their @symbol:pl.
 This is an excerpt from the `set.typ` of the @set `extended`:
 
 ```typc
-import "/src/model.typ"
+import "/src/sets.typ": bind
 // The symbols, each named after its element and the set that it comes from
 import "/src/symbols/extended/track.typ": track as track-extended
 import "/src/symbols/generic/track-end.typ": track-end as track-end-generic
 import "/src/symbols/extended/turnout.typ": turnout as turnout-extended
 
-model.bind(
+bind(
   foreground: none, // top layer: nothing from the set
   changes: ( // next lower layer: sublayers with their styles
     temporary: (stroke: blue, fill: blue), // top sublayer
@@ -564,7 +564,7 @@ Each @set is a folder in `src/symbols/`, named after the @set. It contains:
 
 / set.typ: The @element:pl of the @set, with its @symbol:pl bound to them, and `layer()`, which draws on its layers (see @layers-of-a-set). Nothing else. Its documentation lists these layers.
 
-`lib.typ` exports the model as `model` and each @set under its name, one line per @set. The user manual shows the documentation of the @symbol files and of the `set.typ` of each @set listed in `symbol-sets` in `manual.typ`.
+`lib.typ` exports `bind()` and each @set under its name, one line per @set. The user manual shows the documentation of the @symbol files and of the `set.typ` of each @set listed in `symbol-sets` in `manual.typ`.
 
 Every @set exports `track()`, `track-end()`, `turnout()` and `layer()`, so that a @track-schematic compiles with any @set that has the @kind:pl that it uses. An @element without a @symbol of its own takes the @symbol of the @set `generic`.
 
@@ -574,15 +574,18 @@ A @track-schematic imports `set.typ` with `*`, so it must export nothing else. T
 #let set-source = read("/src/symbols/generic/set.typ")
 #raw(set-source.slice(set-source.position("#let (")), lang: "typ", block: true)
 
-`model.bind()` takes the layers of the @set with its @symbol:pl (see @layers-of-a-set), and returns the @element:pl and `layer()`. It checks the layers, and each @symbol against the rules of the chapter @rules-for-symbols, and stops with an error that names the layer or the @element. `set.typ` imports each @symbol, named after its @element, with the name of the @set that it comes from added: `track: track-generic` gives the @element `track` the @symbol `track` of the @set `generic`. An @element draws with this @symbol unless another is given in its parameter `symbol`, and a @track draws the @track-end:pl given to it as a @kind with the @symbol bound to `track-end`. Each @element gets the @symbol:pl and the layers of its @set in its parameter `_set`, which the user manual leaves out. The @element:pl of `model` belong to no @set, so without a @symbol they stop with an error.
+`bind()` takes the layers of the @set with its @symbol:pl (see @layers-of-a-set), and returns the @element:pl and `layer()`. It checks the layers, and each @symbol against the rules of the chapter @rules-for-symbols, and stops with an error that names the layer or the @element. `set.typ` imports each @symbol, named after its @element, with the name of the @set that it comes from added: `track: track-generic` gives the @element `track` the @symbol `track` of the @set `generic`. An @element draws with this @symbol unless another is given in its parameter `symbol`, and a @track draws the @track-end:pl given to it as a @kind with the @symbol bound to `track-end`. Each @element gets the @symbol:pl and the layers of its @set in its parameter `_set`, which the user manual leaves out. The @element:pl in `elements.typ` belong to no @set, so without a @symbol they stop with an error.
 
 == Imports
 
-The imports keep the model and the @symbol:pl apart, and only `set.typ` brings them together.
+Every file has one role, and the role says which files it may import.
+This keeps the @element:pl and the @symbol:pl apart, and only the `set.typ` of a @set brings them together.
 
-- A @symbol file imports only `cetz` (from `utils/init.typ`), @symbol:pl of other @set:pl, and helpers from `utils/` that work without the context of the canvas. It never imports `model.typ`, `types.typ` or `utils/turnouts.typ`, the logic of the @turnout: everything a @symbol needs to know about its @element comes with the data that `draw()` is given.
-- `set.typ` imports `model.typ` and the files of the @symbol:pl that it binds, also those of other @set:pl.
-- `model.typ` imports no @set and no @symbol, so the model does not depend on any look.
+- A @symbol file imports only `cetz` (from `utils/cetz.typ`), @symbol:pl of other @set:pl, and helpers from `utils/`. It never imports the @element:pl, the files that put them onto the canvas, or `utils/turnouts.typ`, the logic of the @turnout: everything a @symbol needs to know about its @element comes with the data that `draw()` is given.
+- `set.typ` imports `bind()` from `sets.typ`, and the files of the @symbol:pl that it binds, also those of other @set:pl. It gets the @element:pl from `bind()`.
+- `elements.typ` imports no @set and no @symbol, so the @element:pl do not depend on any look.
+
+The test `roles` checks the imports of every file.
 
 = Writing a set
 
@@ -596,20 +599,20 @@ A @set for a standard that no @set covers yet is added to the package in five st
 
 == set.typ
 
-The `set.typ` of a new @set is built like the one of the @set `generic` (see @sets-of-symbols): it lists every @element with its @symbol on a layer in one call of `model.bind()`. For an @element that looks as in the @set `generic`, it imports the @symbol file of that @set, as the @set `extended` does for the @track-end:pl.
+The `set.typ` of a new @set is built like the one of the @set `generic` (see @sets-of-symbols): it lists every @element with its @symbol on a layer in one call of `bind()`. For an @element that looks as in the @set `generic`, it imports the @symbol file of that @set, as the @set `extended` does for the @track-end:pl.
 
 A @set with @kind:pl of its own lists them in `kinds` of its @symbol (see @rules-for-symbols) and in the documentation of that @symbol, which the user manual shows. Its @track @symbol has values under the style `kind` for each @kind, in the same order, as in the @set `extended`.
 
-A @set with layers of its own has a line for each of them in `model.bind()` (see @layers-of-a-set).
+A @set with layers of its own has a line for each of them in `bind()` (see @layers-of-a-set).
 
 The documentation at the top of `set.typ` lists all layers of the @set, from the top, with what lies on them, as in the @set `extended`, which also shows what its layer `changes` is for. An empty line follows it, because tidy takes it for the documentation of the code below otherwise.
 
-The following example binds the @symbol `ring` to the @turnout and draws a @track-schematic with this @turnout and the @track of the @set `generic`. In `set.typ`, the block imports `/src/model.typ` in place of the first import and the @symbol file of `ring` in place of its definition, and `model.bind()` lists the other @element:pl too.
+The following example binds the @symbol `ring` to the @turnout and draws a @track-schematic with this @turnout and the @track of the @set `generic`. In `set.typ`, the block imports `bind()` from `/src/sets.typ` in place of the first import and the @symbol file of `ring` in place of its definition, and `bind()` lists the other @element:pl too.
 
 #example(dir: ttb, ```typc
 // The turnout of the set
 let turnout = {
-  import railtoolkit-trackschematics: model
+  import railtoolkit-trackschematics: bind
 
   let ring = (
     default-styles: (stroke: 1pt),
@@ -618,7 +621,7 @@ let turnout = {
     },
   )
 
-  model.bind(
+  bind(
     foreground: none,
     fittings: (turnout: ring),
     tracks: none,

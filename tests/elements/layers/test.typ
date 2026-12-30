@@ -1,11 +1,12 @@
 #set page(width: auto, height: auto, margin: 1em)
 
 #import "/src/lib.typ" as railtoolkit-trackschematics
+#import "/src/elements.typ" as elements-without-set
 #import "/src/layers.typ": base, layer-numbers
 #import "/src/symbols/generic/track.typ": track as track-symbol
 #import "/tests/util.typ": cetz
 
-#let model = railtoolkit-trackschematics.model
+#let bind = railtoolkit-trackschematics.bind
 
 // The package draws on layers, which lie over each other whatever the order in which a
 // track schematic draws on them. This file draws in the opposite order to the layers, and
@@ -174,7 +175,7 @@
 // A set with a layer of its own between tracks and background: what the track schematic draws
 // there lies over the background and under all tracks, also under a track of generic, which has
 // no such layer
-#let halo-set = model.bind(
+#let halo-set = bind(
   foreground: none,
   fittings: none,
   tracks: (track: track-symbol),
@@ -199,7 +200,7 @@
 
 // A set with a layer of its own over fittings: the marks on it lie over the end and the turnout
 // of generic and over the tracks, although these are drawn after them
-#let signal-set = model.bind(
+#let signal-set = bind(
   foreground: none,
   signals: none,
   fittings: none,
@@ -286,7 +287,7 @@
 // An element lies on the layer that its set lists it on. This set has its tracks on a layer of
 // its own under tracks, its ends on tracks, and its turnouts on the background. So its tracks
 // lie under those of generic and over its turnouts.
-#let deep-set = model.bind(
+#let deep-set = bind(
   foreground: none,
   fittings: none,
   tracks: (track-end: turnout-disc),
@@ -308,17 +309,17 @@
 
 #pagebreak()
 
-// The elements of the model belong to no set. They lie on the base layers as those of generic
-// do: the turnout and the end over the red tracks of generic, which are drawn later, and the
+// The elements in elements.typ belong to no set. They lie on the base layers as those of
+// generic do: the turnout and the end over the red tracks of generic, which are drawn later, and the
 // track under them and over the background.
 #cetz.canvas({
   import cetz.draw: *
   import railtoolkit-trackschematics.generic: layer, track
 
-  (model.turnout)((1, 0), symbol: turnout-disc, fill: green)
-  (model.track)((0, 0), (east: 3), symbol: track-symbol, stroke: blue + 6pt, name: "tr-1")
-  (model.track-end)("tr-1.end", symbol: turnout-disc, fill: green)
-  (model.track)((1, 0), (north-east: 1), symbol: track-symbol, stroke: blue + 6pt)
+  (elements-without-set.turnout)((1, 0), symbol: turnout-disc, fill: green)
+  (elements-without-set.track)((0, 0), (east: 3), symbol: track-symbol, stroke: blue + 6pt, name: "tr-1")
+  (elements-without-set.track-end)("tr-1.end", symbol: turnout-disc, fill: green)
+  (elements-without-set.track)((1, 0), (north-east: 1), symbol: track-symbol, stroke: blue + 6pt)
   track((1.1, -1), (north: 2), stroke: red + 6pt)
   track((2, -1), (north: 2), stroke: red + 6pt)
   track((3, -1), (north: 2), stroke: red + 6pt)
@@ -330,7 +331,7 @@
 // A set can give a layer sublayers with styles. This one draws the turnout as a circle in the
 // styles of the canvas.
 #let spot = (default-styles: (:), draw: turnout => cetz.draw.circle((0, 0), radius: .3))
-#let styled = model.bind(
+#let styled = bind(
   foreground: none,
   own: (upper: (stroke: blue + 6pt, fill: aqua), lower: (stroke: green + 6pt), plain: (:)),
   fittings: (turnout: spot),

@@ -1,5 +1,5 @@
 #import "/src/lib.typ" as railtoolkit-trackschematics
-#import "/src/utils/init.typ": resolve-rounded
+#import "/src/canvas.typ": resolve-rounded
 #import "/tests/util.typ": cetz
 
 #set page(width: auto, height: auto, margin: 1em)
@@ -59,6 +59,12 @@
   group({
     translate((5, -3))
     circle("g.tr-2.3", radius: .1, fill: green, stroke: none)
+  })
+
+  // The name alone is the same point in both forms
+  get-ctx(ctx => {
+    let (_, short, long) = resolve(ctx, "tr-1", (name: "tr-1"))
+    assert.eq(short, long)
   })
 
   get-ctx(ctx => check(ctx, (

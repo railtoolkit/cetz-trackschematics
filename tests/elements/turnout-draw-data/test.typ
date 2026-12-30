@@ -1,6 +1,6 @@
 #import "/src/lib.typ" as railtoolkit-trackschematics
 #import "/src/types.typ": turnout-type
-#import "/src/utils/init.typ": resolve-rounded
+#import "/src/canvas.typ": resolve-rounded
 #import "/src/utils/turnouts.typ": turnout-patterns
 #import "/tests/util.typ": cetz
 

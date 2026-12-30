@@ -19,7 +19,7 @@
 //                background color; the package draws nothing on it
 //
 // A set lists its elements on these layers, and can have layers of its own between them, also
-// with sublayers that have styles (see bind in model.typ). A track schematic can mix the
+// with sublayers that have styles (see bind in sets.typ). A track schematic can mix the
 // elements of several sets, and CeTZ sorts by number, so the base layers have the same number
 // in every set. A new base layer, such as one for signals, is added to base at the place where
 // it belongs.
@@ -27,8 +27,9 @@
 // The chapter "Layers" of the user manual says what a track schematic can do with the layers,
 // and the one of the implementation manual says how a set lists them.
 
+#import "/src/canvas.typ": init
+#import "/src/utils/cetz.typ": cetz
 #import "/src/utils/error.typ": layer-body-message, layer-name-message, layer-to-string, unknown-layer-message
-#import "/src/utils/init.typ": cetz, init
 
 // The base layers from top to bottom
 #let base = ("foreground", "fittings", "tracks", "background")

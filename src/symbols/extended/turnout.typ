@@ -1,4 +1,4 @@
-#import "/src/utils/init.typ": cetz
+#import "/src/utils/cetz.typ": cetz
 #import "/src/symbols/extended/track.typ": track as track-symbol
 #import "/src/utils/track.typ": track-styles
 

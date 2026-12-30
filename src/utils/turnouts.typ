@@ -1,5 +1,6 @@
-#import "/src/utils/init.typ": cetz
-#import "/src/utils/track.typ": point-is-on-line
+#import "/src/utils/cetz.typ": cetz
+#import "/src/utils/points.typ": round-point
+#import "/src/utils/track.typ": point-is-on-line, track-data, track-points-in-frame
 
 // The terms of this file (center, leg, gap, short gap, pattern and role) are defined in the
 // implementation manual, in the chapter "Turnout symbol".
@@ -217,6 +218,17 @@
 
   (preferred: if alternative == a1 { a2 } else { a1 }, alternative: alternative)
 })
+
+// The tracks of the legs `legs`, by id, as a symbol gets them, with their points in the frame of
+// the turnout, whose origin is `center`. `tracks` are all tracks by id, as track-type keeps them,
+// and `transform` is that of the frame that `center` is in.
+#let tracks-of-legs(legs, center, tracks, transform) = legs.map(leg => leg.last()).dedup().map(id => {
+  let track = tracks.at(id)
+  let points = track-points-in-frame(track, transform)
+  // The points are moved without cetz: a closure that uses the module is slow to call
+  points = points.map(pt => round-point(pt.zip(center).map(((a, b)) => a - b)))
+  (id, track-data(id, track, points))
+}).to-dict()
 
 // What the draw function of a turnout gets (see "Draw function" in the implementation
 // manual), or none if its legs fit no pattern. `legs` are the legs of the turnout as

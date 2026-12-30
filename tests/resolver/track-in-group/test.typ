@@ -1,7 +1,7 @@
 #set page(width: auto, height: auto, margin: 1em)
 
 #import "/src/lib.typ" as railtoolkit-trackschematics
-#import "/src/utils/init.typ": resolve-rounded
+#import "/src/canvas.typ": resolve-rounded
 #import "/tests/util.typ": cetz
 
 // Positions on a track are anchors of the track, so they work for tracks in groups,

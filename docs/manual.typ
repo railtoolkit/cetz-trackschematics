@@ -7,10 +7,10 @@
 #show: setup.with(title: [RailToolKit track schematics])
 
 #let docs = tidy.parse-module(
-  read("/src/model.typ"),
+  read("/src/elements.typ"),
   name: "Drawing elements",
-  // The glossary links to the elements by these labels, such as model-track()
-  label-prefix: "model-",
+  // The glossary links to the elements by these labels, such as element-track()
+  label-prefix: "element-",
   require-all-parameters: true,
   scope: (
     cetz: cetz,

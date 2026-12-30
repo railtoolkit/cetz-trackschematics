@@ -13,7 +13,7 @@
 #let thickness(stroke) = stroke.at("thickness", default: none)
 
 // The track of a set whose ends are drawn by `symbol`
-#let track-with-ends(symbol) = railtoolkit-trackschematics.model.bind(
+#let track-with-ends(symbol) = railtoolkit-trackschematics.bind(
   ..on-base-layers(track: line, track-end: symbol),
 ).track
 #let paint(stroke) = stroke.at("paint", default: none)

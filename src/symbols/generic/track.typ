@@ -1,4 +1,4 @@
-#import "/src/utils/init.typ": cetz
+#import "/src/utils/cetz.typ": cetz
 
 /// The @track: a line through the points of the @track.
 ///

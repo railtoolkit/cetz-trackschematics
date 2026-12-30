@@ -18,15 +18,15 @@
 // The places that define terms: the label of the place, its name and the manual that has
 // it. A term is defined in a chapter or a section, in the user manual if both manuals
 // define it, and a term of the railway where the element that draws it is documented.
-// tidy labels the documentation of an element as model-track().
+// tidy labels the documentation of an element as element-track().
 #let places = (
   directions: (<directions>, ["Directions"], "user manual"),
   positions: (<positions-on-a-track>, ["Positions on a track"], "user manual"),
   drawing-elements: (<drawing-elements>, ["Drawing elements"], "user manual"),
   symbols: (<symbols>, ["Symbols"], "user manual"),
-  track: (label("model-track()"), `track()`, "user manual"),
-  track-end: (label("model-track-end()"), `track-end()`, "user manual"),
-  turnout: (label("model-turnout()"), `turnout()`, "user manual"),
+  track: (label("element-track()"), `track()`, "user manual"),
+  track-end: (label("element-track-end()"), `track-end()`, "user manual"),
+  turnout: (label("element-turnout()"), `turnout()`, "user manual"),
   legs: (<legs>, ["Legs"], "implementation manual"),
   gaps: (<gaps>, ["Gaps"], "implementation manual"),
   roles: (<roles>, ["Roles"], "implementation manual"),

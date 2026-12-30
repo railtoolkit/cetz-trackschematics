@@ -1,32 +1,17 @@
+#import "/src/canvas.typ": init, resolve-rounded
 #import "/src/layers.typ": layers-without-set, place-on-layer
-#import "/src/utils/init.typ": cetz, init, resolve-rounded, round-point, track-points-in-frame
-#import "/src/utils/track.typ": is-decimal-short-form, is-whole-position, pos-on-track, styles-of-kind, track-id, track-name
+#import "/src/utils/cetz.typ": cetz
+#import "/src/utils/error.typ": (
+  element-to-string, end-without-track-message, no-pattern-message, position-not-whole-message, turnout-twice-message,
+  two-preferred-message,
+)
+#import "/src/utils/track.typ": (
+  is-decimal-short-form, is-whole-position, pos-on-track, styles-of-kind, track-end-at, track-id, track-points-in-frame,
+)
 #import "/src/utils/turnouts.typ": (
-  could-still-match, is-preferred-tracks, normalize-angle, track-legs, turnout-draw-data, turnout-patterns,
+  could-still-match, normalize-angle, track-legs, tracks-of-legs, turnout-draw-data, turnout-patterns,
   two-preferred-diverging-legs,
 )
-#import "/src/utils/error.typ": (
-  element-to-string, end-without-track-message, no-pattern-message, no-set-message, not-a-symbol-message,
-  position-not-whole-message, positional-styles-message, preferred-type-message, too-few-points-message,
-  turnout-twice-message, two-preferred-message,
-)
-
-// Whether `symbol` is a symbol: a dictionary with default-styles, the styles that it reads
-// and their defaults, and draw, the function that draws it. Other entries are allowed, since
-// a symbol given to an element is not checked for them; bind checks them for the symbols of
-// a set.
-#let is-symbol(symbol) = (
-  type(symbol) == dictionary
-    and type(symbol.at("default-styles", default: none)) == dictionary
-    and type(symbol.at("draw", default: none)) == function
-)
-
-// Stops with an error if `symbol`, the symbol of the element `element` (such as "track")
-// at `point` with the name `name`, is auto, so missing, or is not a symbol
-#let check-symbol(element, symbol, point, name) = {
-  assert(symbol != auto, message: element-to-string(element, point, name) + no-set-message(element))
-  assert(is-symbol(symbol), message: element-to-string(element, point, name) + not-a-symbol-message(symbol))
-}
 
 // The styles of an element: the default styles of its symbol, below the styles that the
 // user has set for it, below its arguments
@@ -87,10 +72,6 @@
   cetz.util.apply-transform(transform, pos-on-track(pts, name, float(position)))
 }
 
-// What a symbol gets of the track `track` with the id `id`, as track-type keeps it, with the
-// points `points` in the frame of the symbol (see "Track symbol" in the implementation manual)
-#let track-data(id, track, points) = (name: track-name(id), points: points, kind: track.at("kind", default: "main"))
-
 // Adds the legs of a new track with the id `id` to the turnouts that have been placed
 // before it.
 #let link-track-to-turnouts(ctx, pts, id) = {
@@ -120,15 +101,7 @@
 
     let angles = t.legs.map(leg => leg.first())
 
-    // The tracks of the legs, with their points in the frame of the turnout. The points are
-    // moved without cetz: a closure that uses the module is slow to call.
-    let tracks = t.legs.map(leg => leg.last()).dedup().map(id => {
-      let track = ctx.trackschematics.tracks.at(id)
-      let points = track-points-in-frame(track, ctx.transform)
-      points = points.map(pt => round-point(pt.zip(t.center).map(((a, b)) => a - b)))
-      (id, track-data(id, track, points))
-    }).to-dict()
-
+    let tracks = tracks-of-legs(t.legs, t.center, ctx.trackschematics.tracks, ctx.transform)
     let turnout = turnout-draw-data(t.legs, tracks, preferred: t.at("preferred", default: auto))
 
     // A track that is drawn later can still add the missing leg
@@ -185,8 +158,6 @@
   assert("name" in type-def.keys())
   assert("default-styles" in type-def.keys())
   assert("draw" in type-def.keys())
-
-  assert(points.len() > 1, message: too-few-points-message(points.len()))
 
   cetz.draw.get-ctx(ctx => {
     let (ctx, ..pts) = resolve-rounded(ctx, ..points)
@@ -254,14 +225,6 @@
   assert("name" in type-def.keys())
   assert("default-styles" in type-def.keys())
   assert("draw" in type-def.keys())
-  assert(
-    args.pos().len() == 0,
-    message: element-to-string("turnout", point, name) + positional-styles-message(args.pos()),
-  )
-  assert(
-    is-preferred-tracks(preferred),
-    message: element-to-string("turnout", point, name) + preferred-type-message(preferred),
-  )
 
   cetz.draw.get-ctx(ctx => {
     let center-raw = point
@@ -349,42 +312,15 @@
     let styles = resolve-styles(ctx, args.named(), type-def.name, defaults: type-def.default-styles)
     styles = type-def.default-styles.keys().map(key => (key, styles.at(key))).to-dict()
 
-    // The track, the anchor of the end on it, and the point of the track next to the end.
-    // The track drawn last comes first, so that a track that draws its ends finds itself,
-    // also where another track starts or ends at the same point.
-    let found = none
-    for (id, track) in ctx.trackschematics.tracks.pairs().rev() {
-      let pts = track-points-in-frame(track, ctx.transform)
-
-      if pts.first() == point {
-        found = (id, track, pts, "start", pts.at(1))
-        break
-      }
-
-      if pts.last() == point {
-        found = (id, track, pts, "end", pts.at(-2))
-        break
-      }
-    }
-
-    assert(found != none, message: end-without-track-message())
-
-    let (id, track, pts, anchor, next) = found
-    let dir = cetz.vector.angle2(next, point)
-
-    // The points of the track in the frame of the end, moved by -point and turned by -dir
-    let (cos, sin) = (calc.cos(dir), calc.sin(dir))
-    let points = pts.map(pt => {
-      let (x, y, z) = cetz.vector.sub(pt, point)
-      round-point((x * cos + y * sin, y * cos - x * sin, z))
-    })
+    let end = track-end-at(ctx.trackschematics.tracks, point, ctx.transform)
+    assert(end != none, message: end-without-track-message())
 
     let layer = type-def.at("layer", default: layers-without-set.track-end)
     place-on-layer(layer, ctx.trackschematics.layer, cetz.draw.scope({
       cetz.draw.set-origin(point)
-      cetz.draw.rotate(dir)
+      cetz.draw.rotate(end.angle)
       (type-def.draw)(
-        (kind: kind, anchor: anchor, track: track-data(id, track, points)),
+        (kind: kind, anchor: end.anchor, track: end.track),
         ..styles,
       )
     }))
