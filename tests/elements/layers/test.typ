@@ -6,7 +6,7 @@
 #import "/src/symbols/generic/track.typ": track as track-symbol
 #import "/tests/util.typ": cetz
 
-#let bind = railtoolkit-trackschematics.bind
+#let symbol-set = railtoolkit-trackschematics.symbol-set
 
 // The package draws on layers, which lie over each other whatever the order in which a
 // track schematic draws on them. This file draws in the opposite order to the layers, and
@@ -175,7 +175,7 @@
 // A set with a layer of its own between tracks and background: what the track schematic draws
 // there lies over the background and under all tracks, also under a track of generic, which has
 // no such layer
-#let halo-set = bind(
+#let halo-set = symbol-set(
   foreground: none,
   fittings: none,
   tracks: (track: track-symbol),
@@ -200,7 +200,7 @@
 
 // A set with a layer of its own over fittings: the marks on it lie over the end and the turnout
 // of generic and over the tracks, although these are drawn after them
-#let signal-set = bind(
+#let signal-set = symbol-set(
   foreground: none,
   signals: none,
   fittings: none,
@@ -287,7 +287,7 @@
 // An element lies on the layer that its set lists it on. This set has its tracks on a layer of
 // its own under tracks, its ends on tracks, and its turnouts on the background. So its tracks
 // lie under those of generic and over its turnouts.
-#let deep-set = bind(
+#let deep-set = symbol-set(
   foreground: none,
   fittings: none,
   tracks: (track-end: turnout-disc),
@@ -331,7 +331,7 @@
 // A set can give a layer sublayers with styles. This one draws the turnout as a circle in the
 // styles of the canvas.
 #let spot = (default-styles: (:), draw: turnout => cetz.draw.circle((0, 0), radius: .3))
-#let styled = bind(
+#let styled = symbol-set(
   foreground: none,
   own: (upper: (stroke: blue + 6pt, fill: aqua), lower: (stroke: green + 6pt), plain: (:)),
   fittings: (turnout: spot),

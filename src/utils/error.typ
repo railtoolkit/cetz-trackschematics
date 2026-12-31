@@ -98,11 +98,11 @@
   "\n"
 }
 
-// The start of a message of bind about the symbol for the element `element`
-#let symbol-to-string(element) = "\nERROR: bind, symbol for " + element + "\n"
+// The start of a message of symbol-set about the symbol for the element `element`
+#let symbol-to-string(element) = "\nERROR: symbol-set, symbol for " + element + "\n"
 
-// The start of a message of bind about the layers of a set
-#let layers-to-string() = "\nERROR: bind, layers\n"
+// The start of a message of symbol-set about the layers of a set
+#let layers-to-string() = "\nERROR: symbol-set, layers\n"
 
 // The start of a message about the layer given to layer
 #let layer-to-string() = "\nERROR: layer\n"
@@ -123,8 +123,8 @@
   "Only the coordinate is positional, the styles are named arguments, got " + repr(positional)
 )
 
-// A symbol, for a value that is not one and for the rules that bind checks for the symbols of
-// a set (see "Symbols" in the implementation manual), in the order of the checks
+// A symbol, for a value that is not one and for the rules that symbol-set checks for the
+// symbols of a set (see "Symbols" in the implementation manual), in the order of the checks
 
 #let not-a-symbol-message(value) = (
   "A symbol is a dictionary with default-styles, the styles that it reads and their defaults, and draw, the function that draws it, got "
@@ -170,11 +170,11 @@
   "The style kind has styles for " + repr(kind) + ", which is none of the kinds " + kinds-to-string(kinds)
 )
 
-// Layers, for the layers of a set and the elements on them, in the order in which bind checks
-// them, and then for the name and the drawing that layer is given
+// Layers, for the layers of a set and the elements on them, in the order in which symbol-set
+// checks them, and then for the name and the drawing that layer is given
 
-#let bind-positional-message() = (
-  "bind takes the layers of the set by name, each with the symbols of its elements, such as tracks: (track: line)"
+#let symbol-set-positional-message() = (
+  "symbol-set takes the layers of the set by name, each with the symbols of its elements, such as tracks: (track: line)"
 )
 
 #let layers-missing-message(base, missing) = (

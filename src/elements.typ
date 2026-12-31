@@ -10,7 +10,7 @@
 // puts an element into the canvas (the context, names and anchors, styles, and when it
 // is drawn), and utils/ holds the calculations, such as angles and positions on a
 // track. A track schematic imports the elements from a set of symbols, which binds its
-// symbols to them with bind in sets.typ.
+// symbols to them with symbol-set in sets.typ.
 //
 // Documenting an element
 //
@@ -72,11 +72,11 @@
 // that the element has without a set
 #let default-kinds = (track: (main: "main track"), track-end: (buffer-stop: "buffer stop"))
 
-// The kinds of the element `element` in its set, given by `_set`, the set as bind gives it
-// to the element (none without a set): as (kinds:, short-forms:), each kind by its name with
-// its label and each short form with the kind that it stands for, from the symbol of the
-// element. Without a set, or if that symbol lists no kinds, the element has only its
-// default kind.
+// The kinds of the element `element` in its set, given by `_set`, the set as symbol-set gives
+// it to the element (none without a set): as (kinds:, short-forms:), each kind by its name
+// with its label and each short form with the kind that it stands for, from the symbol of the
+// element. Without a set, or if that symbol lists no kinds, the element has only its default
+// kind.
 #let kinds-in-set(_set, element) = {
   let symbol = if _set == none { (:) } else { _set.symbols.at(element, default: (:)) }
   (
@@ -87,8 +87,8 @@
 
 // Whether `symbol` is a symbol: a dictionary with default-styles, the styles that it reads
 // and their defaults, and draw, the function that draws it. Other entries are allowed, since
-// a symbol given to an element is not checked for them; bind checks them for the symbols of
-// a set.
+// a symbol given to an element is not checked for them; symbol-set checks them for the symbols
+// of a set.
 #let is-symbol(symbol) = (
   type(symbol) == dictionary
     and type(symbol.at("default-styles", default: none)) == dictionary
@@ -156,7 +156,7 @@
   /// -> any
   ..styles,
 
-  // The set that the end is imported from, its symbols and layers (see bind in
+  // The set that the end is imported from, its symbols and layers (see symbol-set in
   // sets.typ); the user manual leaves this parameter out.
   _set: none,
 ) = {
@@ -256,7 +256,7 @@
   /// -> auto | dictionary
   symbol: auto,
 
-  // The set that the track is imported from, its symbols and layers (see bind in
+  // The set that the track is imported from, its symbols and layers (see symbol-set in
   // sets.typ); the user manual leaves this parameter out.
   _set: none,
 ) = {
@@ -394,7 +394,7 @@
   /// -> any
   ..styles,
 
-  // The set that the turnout is imported from, its symbols and layers (see bind in
+  // The set that the turnout is imported from, its symbols and layers (see symbol-set in
   // sets.typ); the user manual leaves this parameter out.
   _set: none,
 ) = {

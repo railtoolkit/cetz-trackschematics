@@ -11,7 +11,7 @@
 #let paint(stroke) = stroke.at("paint", default: none)
 
 // The track of a set with the kinds of generic and siding
-#let track-with-siding = railtoolkit-trackschematics.bind(..on-base-layers(
+#let track-with-siding = railtoolkit-trackschematics.symbol-set(..on-base-layers(
   track: (..line-symbol, kinds: (..line-symbol.kinds, siding: "siding")),
 )).track
 

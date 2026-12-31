@@ -51,13 +51,13 @@
   // Draws on the layers of the set
   layer,
 ) = {
-  import "/src/sets.typ": bind
+  import "/src/sets.typ": symbol-set
   import "/src/symbols/extended/track.typ": track as track-extended
   import "/src/symbols/generic/track-end.typ": track-end as track-end-generic
   import "/src/symbols/extended/turnout.typ": turnout as turnout-extended
 
   // The layers from the top, each with the elements on it and their symbols
-  bind(
+  symbol-set(
     foreground: none,
     // For a stage of construction work, over what exists, as the documentation above describes
     changes: (

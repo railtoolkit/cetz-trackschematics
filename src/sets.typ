@@ -1,13 +1,13 @@
 // What this file is for
 //
-// sets.typ puts the elements and the symbols of a set together: bind gives each element its
-// symbol and its layer, and checks the set against the rules for sets. It is called in the
+// sets.typ puts the elements and the symbols of a set together: symbol-set gives each element
+// its symbol and its layer, and checks the set against the rules for sets. It is called in the
 // set.typ of each set (see "Sets of symbols" in the implementation manual).
 
 #import "/src/elements.typ": default-kinds, is-symbol, track, track-end, turnout
 #import "/src/layers.typ": base, layer-in-set, layer-numbers
 #import "/src/utils/error.typ": (
-  bind-positional-message, default-kind-message, element-twice-message, entry-message, kinds-type-message,
+  symbol-set-positional-message, default-kind-message, element-twice-message, entry-message, kinds-type-message,
   layer-dot-message, layer-element-message, layer-entries-message, layers-missing-message, layers-order-message,
   layers-to-string, not-a-symbol-message, short-form-is-kind-message, short-form-kind-message,
   short-forms-type-message, style-kind-type-message, style-kind-unknown-message, sublayer-styles-message,
@@ -24,7 +24,7 @@
 
 // Stops with an error that names the element `element` if its symbol breaks a rule for the
 // symbols of a set (see "Symbols" in the implementation manual). `symbols` are all the
-// symbols that bind is given, by element.
+// symbols that symbol-set is given, by element.
 #let check-symbol-of-set(symbols, element) = {
   let symbol = symbols.at(element)
   let fail(message) = assert(false, message: symbol-to-string(element) + message)
@@ -87,9 +87,9 @@
   name not in elements and not is-symbol(value)
 })
 
-// Stops with an error if `layers`, the layers that a set gives to bind, break a rule (see
-// "Layers" in the implementation manual). They are a dictionary of each layer, from
-// the top, with the symbols of the elements on it, the styles of its sublayers, or none.
+// Stops with an error if `layers`, the layers that a set gives to symbol-set, break a rule
+// (see "Layers" in the implementation manual). They are a dictionary of each layer, from the
+// top, with the symbols of the elements on it, the styles of its sublayers, or none.
 // `elements` are the names of the elements that there are.
 #let check-layers(layers, elements) = {
   let fail(message) = assert(false, message: layers-to-string() + message)
@@ -141,10 +141,10 @@
 }
 
 // The elements of a set, as it gives them to a track schematic, and layer, which draws on the
-// layers of the set. bind takes the layers of the set from the top, each with the symbols of
-// the elements that lie on it, or none:
+// layers of the set. symbol-set takes the layers of the set from the top, each with the
+// symbols of the elements that lie on it, or none:
 //
-//   bind(
+//   symbol-set(
 //     foreground: none,
 //     fittings: (track-end: bracket, turnout: triangle),
 //     tracks: (track: line),
@@ -157,14 +157,15 @@
 // changes: (new: (stroke: red), removed: (stroke: yellow)). What a track schematic draws on the
 // sublayer, here changes.new, takes these styles.
 //
-// bind returns the elements that it is given symbols for, each with the set in its parameter
-// _set: by element, all the symbols and the numbers of the layers. An element draws with its
-// own symbol when its parameter symbol is not given or is auto, and a track draws the ends
-// given to it as a kind with the symbol for track-end. bind also checks the layers and each
-// symbol against the rules for them, so that a mistake is found where the set is defined.
-#let bind(..layers) = {
+// symbol-set returns the elements that it is given symbols for, each with the set in its
+// parameter _set: by element, all the symbols and the numbers of the layers. An element draws
+// with its own symbol when its parameter symbol is not given or is auto, and a track draws the
+// ends given to it as a kind with the symbol for track-end. symbol-set also checks the layers
+// and each symbol against the rules for them, so that a mistake is found where the set is
+// defined.
+#let symbol-set(..layers) = {
   let elements = (track: track, track-end: track-end, turnout: turnout)
-  assert.eq(layers.pos(), (), message: layers-to-string() + bind-positional-message())
+  assert.eq(layers.pos(), (), message: layers-to-string() + symbol-set-positional-message())
   let layers = layers.named()
   check-layers(layers, elements.keys())
 

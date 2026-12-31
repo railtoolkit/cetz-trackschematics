@@ -19,7 +19,7 @@
 //                background color; the package draws nothing on it
 //
 // A set lists its elements on these layers, and can have layers of its own between them, also
-// with sublayers that have styles (see bind in sets.typ). A track schematic can mix the
+// with sublayers that have styles (see symbol-set in sets.typ). A track schematic can mix the
 // elements of several sets, and CeTZ sorts by number, so the base layers have the same number
 // in every set. A new base layer, such as one for signals, is added to base at the place where
 // it belongs.

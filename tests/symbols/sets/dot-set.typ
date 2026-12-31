@@ -8,12 +8,12 @@
   turnout,
   layer,
 ) = {
-  import "/src/sets.typ": bind
+  import "/src/sets.typ": symbol-set
   import "/src/symbols/generic/track.typ": track
   import "/tests/symbols/sets/dot.typ": turnout
   import "/tests/symbols/sets/noting-end.typ": noting-end
 
-  bind(
+  symbol-set(
     foreground: none,
     fittings: (track-end: noting-end("dot-set"), turnout: turnout),
     tracks: (track: track),

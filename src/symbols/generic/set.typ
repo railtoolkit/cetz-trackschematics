@@ -17,13 +17,13 @@
   // Draws on the layers of the set
   layer,
 ) = {
-  import "/src/sets.typ": bind
+  import "/src/sets.typ": symbol-set
   import "/src/symbols/generic/track.typ": track as track-generic
   import "/src/symbols/generic/track-end.typ": track-end as track-end-generic
   import "/src/symbols/generic/turnout.typ": turnout as turnout-generic
 
   // The layers from the top, each with the elements on it and their symbols
-  bind(
+  symbol-set(
     foreground: none,
     fittings: (
       track-end: track-end-generic,
