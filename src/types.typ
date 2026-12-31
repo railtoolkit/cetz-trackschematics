@@ -2,8 +2,8 @@
 #import "/src/layers.typ": layers-without-set, place-on-layer
 #import "/src/utils/cetz.typ": cetz
 #import "/src/utils/error.typ": (
-  element-to-string, end-without-track-message, no-pattern-message, position-not-whole-message, turnout-twice-message,
-  two-preferred-message,
+  element-to-string, end-without-track-message, no-pattern-message, position-not-whole-message, strict-type-message,
+  turnout-twice-message, two-preferred-message,
 )
 #import "/src/utils/track.typ": (
   is-decimal-short-form, is-whole-position, pos-on-track, styles-of-kind, track-end-at, track-id, track-points-in-frame,
@@ -219,7 +219,7 @@
   })
 }
 
-#let turnout-type(type-def, point, name: none, strict: true, preferred: auto, ..args) = {
+#let turnout-type(type-def, point, name: none, strict: auto, preferred: auto, ..args) = {
   init()
 
   assert("name" in type-def.keys())
@@ -243,6 +243,14 @@
     if stroke == auto and "stroke" in styles {
       styles.stroke = auto
     }
+
+    // strict of auto is the value set for turnouts, and true without one or if that is auto too
+    let strict = if strict == auto { set-for-turnouts.at("strict", default: auto) } else { strict }
+    let strict = if strict == auto { true } else { strict }
+    assert(
+      type(strict) == bool,
+      message: element-to-string("turnout", center-raw, name) + strict-type-message(strict),
+    )
 
     assert(
       ctx.trackschematics.turnouts.find(t => t.center == center) == none,

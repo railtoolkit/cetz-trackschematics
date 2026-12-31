@@ -41,7 +41,7 @@ How an @element looks is up to its @symbol. A @symbol is a dictionary with these
 
 / short-forms: Optional, and only for the @track-end: short names of @kind:pl, each with the @kind of the @symbol that it stands for, such as `("]": "buffer-stop")`. A short name is not the name of a @kind.
 
-/ default-styles: The styles that the @symbol reads, with their default values. A style without a meaningful default is set to `auto` or `none`.
+/ default-styles: The styles that the @symbol reads, with their default values. A style without a meaningful default is set to `auto` or `none`. A style cannot have the name of a parameter of the @element, such as `strict` of the @turnout, because the @element takes that argument itself.
 
 / draw: The function that draws the @element. It receives the data of the @element as its first argument and the styles as named arguments.
 

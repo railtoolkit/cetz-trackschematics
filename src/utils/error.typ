@@ -309,6 +309,11 @@
   "The parameter preferred has to be auto, the name of a track or a list of names, got " + repr(preferred)
 )
 
+// For strict, given to the turnout or set with set-style
+#let strict-type-message(strict) = (
+  "The parameter strict has to be auto, true or false, also in set-style, got " + repr(strict)
+)
+
 #let turnout-twice-message() = (
   "A turnout was already placed at this position. Only one turnout per position is allowed."
 )

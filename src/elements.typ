@@ -377,11 +377,13 @@
   /// -> auto | str | array
   preferred: auto,
 
-  /// Raise an error if the @leg:pl of the @turnout form none of the patterns and no @track that is drawn later can still add a missing @leg.
-  /// With `false` such a @turnout is left out without a message.
+  /// Whether it is an error if the @leg:pl of the @turnout form none of the patterns and no @track that is drawn later can still add a missing @leg.
+  ///
+  /// With `auto`, the default, it is an error, unless `set-style(turnout: (strict: false))` is set for the canvas or the group (see the chapter @settings).
+  /// With `true` or `false`, this @turnout does not depend on `set-style()`. With `false`, it is left out without a message.
   /// A @turnout with fewer than three @leg:pl is never an error, it is just not drawn.
-  /// -> bool
-  strict: true,
+  /// -> auto | bool
+  strict: auto,
 
   /// The @symbol that draws the @turnout.
   /// With `auto`, the default, it is the @symbol of the @set that the @turnout is imported from.

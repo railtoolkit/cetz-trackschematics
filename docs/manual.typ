@@ -265,6 +265,42 @@ You can also put a @track, @track-end or @turnout into `layer()`, to move it to 
 A @track takes its @track-end:pl with it, but not its @turnout:pl.
 For an example, see the @set `extended` on #ref(<example-of-changes>, form: "page").
 
+= Settings <settings>
+
+What applies to a whole @track-schematic can be set once with `set-style()`, instead of at every @element.
+Under the name of an @element, it takes the styles of its @symbol, which depend on the @set (see the chapter @symbols).
+For a @turnout, it also takes the parameter `strict`, which works in the same way with every @set.
+
+A setting applies to everything that you draw after it in the same canvas or group.
+An argument of an @element takes precedence over it.
+
+#example(```typc
+set-style(
+  track: (stroke: blue),
+  turnout: (fill: blue, strict: false),
+)
+
+track((0, 0), (east: 4), name: "tr-1")
+track("tr-1.1", (north-east: 1), (east: 1))
+turnout("tr-1.1")
+// An argument takes precedence
+track((0, -1), (east: 4), stroke: red)
+```)
+
+Several @track-schematic:pl can share their settings.
+Give the settings a name, for example in a file of your own, and write this name at the start of each canvas:
+
+```typ
+#let settings = cetz.draw.set-style(turnout: (strict: false))
+
+#cetz.canvas({
+  import railtoolkit-trackschematics.generic: *
+  settings
+
+  // The track schematic
+})
+```
+
 = Symbols <symbols>
 
 A @track-schematic shows what the railway is made of, such as @track:pl, their @track-end:pl and @turnout:pl, where they are and how they connect.
