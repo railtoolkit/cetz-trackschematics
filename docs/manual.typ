@@ -22,8 +22,6 @@
   tidy.styles.default.show-type(type, style-args: (colors: tidy.styles.default.colors))
 }
 
-#let t-raw(content) = text(font: "DejaVu Sans Mono", size: 0.8em, content)
-
 #align(center)[
   #image("railtoolkit-logo.svg", width: 75%, alt: "RailToolKit")
   #show title: set text(size: 2.2em)
@@ -62,8 +60,8 @@ For @track:pl it adds three forms: a @direction, a @position on a @track, and a 
   align: (left, center),
   [
     A @direction goes a number of units from the previous point.
-    For example #t-raw[(east: 2)] goes two units east, the same as #t-raw[(rel: (2, 0))].
-    On a diagonal it goes as many units along each axis: #t-raw[(north-east: 1)] is #t-raw[(rel: (1, 1))].
+    For example `(east: 2)` goes two units east, the same as `(rel: (2, 0))`.
+    On a diagonal it goes as many units along each axis: `(north-east: 1)` is `(rel: (1, 1))`.
   ],
   [
     #cetz.canvas({
@@ -80,9 +78,9 @@ For @track:pl it adds three forms: a @direction, a @position on a @track, and a 
   ],
 )
 
-#t-raw[(#t("key"): #t("number"))]
+`(`#t("key")`: `#t("number")`)`
 
-#t("key"): one of the eight @direction:pl: #t-raw[north, north-east, east, south-east, south, south-west, west, north-west]. \
+#t("key"): one of the eight @direction:pl: `north`, `north-east`, `east`, `south-east`, `south`, `south-west`, `west`, `north-west`.
 
 #example(```typc
 
@@ -118,18 +116,18 @@ track(
 A @position is a point on a @track, given by the name of the @track and a number.
 It places an @element on the @track, such as a @turnout or a circle of CeTZ.
 
-#t-raw[#t("str").#t("int")] or #t-raw[(name: #t("str"), anchor: #t("number"))]
+#t("str")`.`#t("int") or `(name: `#t("str")`, anchor: `#t("number")`)`
 
 It is written like an anchor of CeTZ, but the number counts the steps of the grid along the @track, also on a diagonal, and not the length.
 @position:cap 1 of a @track from (1, 1) to (2, 2) is its @track-end at (2, 2), and not the point at a length of 1 along the line.
 
 The short form takes a whole number, because a dot separates the parts of a name.
-A @position with decimals needs the long form, for example #t-raw[(name: "tr-1", anchor: 1.5)].
+A @position with decimals needs the long form, for example `(name: "tr-1", anchor: 1.5)`.
 
-The anchors #t-raw[start] and #t-raw[end] of a @track work too.
+The anchors `start` and `end` of a @track work too.
 
 A @track in a group is reached with the name of the group in front, like every element of CeTZ:
-#t-raw["group.tr-1.2"] or #t-raw[(name: "group", anchor: ("tr-1", 1.5))].
+`"group.tr-1.2"` or `(name: "group", anchor: ("tr-1", 1.5))`.
 
 
 #example(```typc
@@ -182,9 +180,10 @@ circle(
 
 A @direction with the name of a @track in place of the number goes from the previous point in that @direction until it meets the @track.
 
-#t-raw[(#t("key"): #t("str"))]
+`(`#t("key")`: `#t("str")`)`
 
-#t("key"): one of the eight @direction:pl: #t-raw[north, north-east, east, south-east, south, south-west, west, north-west]. \
+#t("key"): one of the eight @direction:pl: `north`, `north-east`, `east`, `south-east`, `south`, `south-west`, `west`, `north-west`.
+
 #t("str"): the name of a @track.
 
 #example(```typc
