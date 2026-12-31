@@ -562,19 +562,19 @@ Each @set is a folder in `src/symbols/`, named after the @set. It contains:
 
 / Symbol files: One file per @symbol, for example `turnout.typ`, with its documentation for tidy. A drawing helper that only this @symbol needs is defined in the same file. A @symbol file may export such helpers, so that they can be tested on their own.
 
-/ set.typ: The @element:pl of the @set, with its @symbol:pl bound to them, and `layer()`, which draws on its layers (see @layers-of-a-set). Nothing else. Its documentation lists these layers.
+/ set.typ: The @element:pl of the @set, with its @symbol:pl bound to them, `layer()`, which draws on its layers (see @layers-of-a-set), and `symbols`, its @symbol:pl by @element. Nothing else. Its documentation lists these layers.
 
 `lib.typ` exports `symbol-set()` and each @set under its name, one line per @set. The user manual shows the documentation of the @symbol files and of the `set.typ` of each @set listed in `symbol-sets` in `manual.typ`.
 
-Every @set exports `track()`, `track-end()`, `turnout()` and `layer()`, so that a @track-schematic compiles with any @set that has the @kind:pl that it uses. An @element without a @symbol of its own takes the @symbol of the @set `generic`.
+Every @set exports `track()`, `track-end()`, `turnout()` and `layer()`, so that a @track-schematic compiles with any @set that has the @kind:pl that it uses. It also exports `symbols`, from which another @set can take some, such as `generic.symbols.track-end` (see @sets-outside-the-package). An @element without a @symbol of its own takes the @symbol of the @set `generic`.
 
-A @track-schematic imports `set.typ` with `*`, so it must export nothing else. Typst exports every name of a module, including the names that it imports, and these could hide names of CeTZ in the @track-schematic. `set.typ` therefore binds the @element:pl in a block, so that its imports stay inside. The block returns the @element:pl and `layer()` by name. This is the @set `generic`:
+A @track-schematic imports `set.typ` with `*`, so it must export nothing else. Typst exports every name of a module, including the names that it imports, and these could hide names of CeTZ in the @track-schematic. `set.typ` therefore binds the @element:pl in a block, so that its imports stay inside. The block returns the @element:pl, `layer()` and `symbols` by name. This is the @set `generic`:
 
 // The binding, without the comments at the top of the file
 #let set-source = read("/src/symbols/generic/set.typ")
 #raw(set-source.slice(set-source.position("#let (")), lang: "typ", block: true)
 
-`symbol-set()` takes the layers of the @set with its @symbol:pl (see @layers-of-a-set), and returns the @element:pl and `layer()`. It checks the layers, and each @symbol against the rules of the chapter @rules-for-symbols, and stops with an error that names the layer or the @element. `set.typ` imports each @symbol, named after its @element, with the name of the @set that it comes from added: `track: track-generic` gives the @element `track` the @symbol `track` of the @set `generic`. An @element draws with this @symbol unless another is given in its parameter `symbol`, and a @track draws the @track-end:pl given to it as a @kind with the @symbol bound to `track-end`. Each @element gets the @symbol:pl and the layers of its @set in its parameter `_set`, which the user manual leaves out. The @element:pl in `elements.typ` belong to no @set, so without a @symbol they stop with an error.
+`symbol-set()` takes the layers of the @set with its @symbol:pl (see @layers-of-a-set), and returns the @element:pl, `layer()` and these @symbol:pl as `symbols`. It checks the layers, and each @symbol against the rules of the chapter @rules-for-symbols, and stops with an error that names the layer or the @element. `set.typ` imports each @symbol, named after its @element, with the name of the @set that it comes from added: `track: track-generic` gives the @element `track` the @symbol `track` of the @set `generic`. An @element draws with this @symbol unless another is given in its parameter `symbol`, and a @track draws the @track-end:pl given to it as a @kind with the @symbol bound to `track-end`. Each @element gets the @symbol:pl and the layers of its @set in its parameter `_set`, which the user manual leaves out. The @element:pl in `elements.typ` belong to no @set, so without a @symbol they stop with an error.
 
 == Imports
 
@@ -607,12 +607,18 @@ A @set with layers of its own has a line for each of them in `symbol-set()` (see
 
 The documentation at the top of `set.typ` lists all layers of the @set, from the top, with what lies on them, as in the @set `extended`, which also shows what its layer `changes` is for. An empty line follows it, because tidy takes it for the documentation of the code below otherwise.
 
-The following example binds the @symbol `ring` to the @turnout and draws a @track-schematic with this @turnout and the @track of the @set `generic`. In `set.typ`, the block imports `symbol-set()` from `/src/sets.typ` in place of the first import and the @symbol file of `ring` in place of its definition, and `symbol-set()` lists the other @element:pl too.
+== Sets outside the package <sets-outside-the-package>
+
+A @set does not have to be part of the package, it can also be in a file of your own.
+It is built with `symbol-set()` too, and the @track-schematic:pl import that file with `*`.
+
+It takes the @symbol:pl that look the same from another @set, such as `generic.symbols.track-end`, and only has to define the others.
+This one draws the @turnout as a ring and takes the other @symbol:pl from the @set `generic`:
 
 #example(dir: ttb, ```typc
-// The turnout of the set
-let turnout = {
-  import railtoolkit-trackschematics: symbol-set
+// The set
+let (track, track-end, turnout, layer, symbols) = {
+  import railtoolkit-trackschematics: symbol-set, generic
 
   let ring = (
     default-styles: (stroke: 1pt),
@@ -623,14 +629,17 @@ let turnout = {
 
   symbol-set(
     foreground: none,
-    fittings: (turnout: ring),
-    tracks: none,
+    fittings: (
+      track-end: generic.symbols.track-end,
+      turnout: ring,
+    ),
+    tracks: (track: generic.symbols.track),
     background: none,
-  ).turnout
+  )
 }
 
 // A track schematic drawn with it
-track((), (east: 4), name: "tr-1")
+track((), (east: 4), name: "tr-1", end: "]")
 track("tr-1.1", (north-east: 1), (east: 2))
 turnout("tr-1.1")
 
@@ -639,6 +648,20 @@ track("tr-2.1", (north-east: 1), (east: 2))
 track("tr-2.1", (south-east: 1), (east: 2))
 turnout("tr-2.1")
 ```)
+
+In a file of its own, the @set also has to import CeTZ and the package.
+It needs the version of CeTZ that the package uses, which is in `src/utils/cetz.typ`.
+
+A @set outside the package can rely on the following. Renaming or removing any of it is a breaking change of the package:
+
+- `symbol-set()`, and `symbols` of the @set:pl of the package
+- the names of the base layers (see @layers-of-a-set)
+- the entries of a @symbol (see @rules-for-symbols)
+- the data that a @symbol receives (see the chapters on the @symbol:pl of the @track, the @track-end and the @turnout)
+
+Everything else is private and can change at any time, such as the helpers in `utils/`.
+
+The folder `docs/examples` shows the step from a @set of the package to one of your own. The example `basic` is drawn with the @set `generic`. The example `my-set` is the same @track-schematic, drawn with the @set in `set-loading-ramp.typ`, which extends the @set `generic` by a @kind of @track-end, and by a road on a layer of its own.
 
 = Glossary
 

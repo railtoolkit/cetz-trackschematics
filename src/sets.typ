@@ -140,9 +140,10 @@
   }
 }
 
-// The elements of a set, as it gives them to a track schematic, and layer, which draws on the
-// layers of the set. symbol-set takes the layers of the set from the top, each with the
-// symbols of the elements that lie on it, or none:
+// The elements of a set, as it gives them to a track schematic, layer, which draws on the
+// layers of the set, and symbols, its symbols by element, from which another set can take
+// some. symbol-set takes the layers of the set from the top, each with the symbols of
+// the elements that lie on it, or none:
 //
 //   symbol-set(
 //     foreground: none,
@@ -195,5 +196,5 @@
   )
 
   let bound = symbols.keys().map(element => (element, elements.at(element).with(_set: definition))).to-dict()
-  (..bound, layer: layer-in-set.with(numbers, styles))
+  (..bound, layer: layer-in-set.with(numbers, styles), symbols: symbols)
 }

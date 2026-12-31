@@ -25,13 +25,23 @@
 // The package exports symbol-set and the sets, and nothing else
 #assert.eq(dictionary(railtoolkit-trackschematics).keys().sorted(), ("extended", "generic", "symbol-set"))
 
-// Every set has exactly the elements of generic, and layer
+// Every set has exactly the elements of generic, layer and symbols
 #let elements = dictionary(generic).keys().sorted()
-#assert.eq(elements, ("layer", "track", "track-end", "turnout"))
+#assert.eq(elements, ("layer", "symbols", "track", "track-end", "turnout"))
 
 #for symbols in (generic, extended, dot-set) {
   assert.eq(dictionary(symbols).keys().sorted(), elements, message: repr(symbols))
 }
+
+// symbols are those that the elements of the set are bound to: bound again, they give the same
+// elements
+#for of-set in (generic, extended, dot-set) {
+  let bound-again = symbol-set(..on-base-layers(..of-set.symbols))
+  for element in ("track", "track-end", "turnout") {
+    assert(dictionary(of-set).at(element) == bound-again.at(element), message: element)
+  }
+}
+#assert(extended.symbols.turnout == open-turnout-symbol and extended.symbols.track-end == bracket)
 
 // Each set has the kinds of the symbols that it binds, with main for tracks and buffer-stop
 // for ends, and its elements take each of them. The track symbol has styles of their own
@@ -113,16 +123,17 @@
 
 // symbol-set returns the elements that it is given symbols for, each with all of these
 // symbols: an element draws with its own, and a track draws the ends that it is given as a
-// kind with the symbol for track-end, as the track-end of the same set does. With them comes
-// layer. symbol-set leaves out the elements that it is given no symbol for. An element that
-// does not exist, and an end given as a kind to a track without a symbol for track-end, stop
-// the compilation with an error, so they are checked by hand.
+// kind with the symbol for track-end, as the track-end of the same set does. With them come
+// layer and symbols. symbol-set leaves out the elements that it is given no symbol for. An
+// element that does not exist, and an end given as a kind to a track without a symbol for
+// track-end, stop the compilation with an error, so they are checked by hand.
 #for symbols in (
   (track: line, track-end: noting-end("a")),
   (turnout: dot, track-end: noting-end("a"), track: line),
 ) {
   let elements = symbol-set(..on-base-layers(..symbols))
-  assert.eq(elements.keys().sorted(), ("layer", ..symbols.keys()).sorted())
+  assert.eq(elements.keys().sorted(), ("layer", "symbols", ..symbols.keys()).sorted())
+  assert.eq(elements.symbols, symbols)
 
   cetz.canvas({
     import cetz.draw: get-ctx
@@ -290,16 +301,16 @@
   })
 })
 
-// The example of set.typ in "Writing a set" in the implementation manual, as it is there:
-// the turnout bound to ring draws a simple and a three-way turnout with ring and its
-// default stroke, without the parameter symbol
+// The example of "Sets outside the package" in the implementation manual, as it is there, with
+// nothing but the package: its turnout draws a simple and a three-way turnout with ring and
+// its default stroke, without the parameter symbol
 #cetz.canvas({
   import cetz.draw: *
   import generic: *
 
   let (definition, schematic) = example("/docs/implementation.typ", "ring")
   let ring = eval(definition + "\nring", mode: "code", scope: (cetz: cetz))
-  eval(schematic, mode: "code", scope: (railtoolkit-trackschematics: railtoolkit-trackschematics, track: track, ring: ring))
+  eval(schematic, mode: "code", scope: (railtoolkit-trackschematics: railtoolkit-trackschematics, ring: ring))
 
   get-ctx(ctx => {
     let (first, second) = ctx.trackschematics.turnouts

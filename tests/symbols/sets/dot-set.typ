@@ -7,6 +7,7 @@
   track-end,
   turnout,
   layer,
+  symbols,
 ) = {
   import "/src/sets.typ": symbol-set
   import "/src/symbols/generic/track.typ": track

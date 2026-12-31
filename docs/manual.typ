@@ -287,10 +287,11 @@ import railtoolkit-trackschematics.extended: turnout
 
 A single @element can be drawn with a @symbol of its own, given with its parameter `symbol`.
 The @kind:pl of the @element stay those of the @set that it is imported from.
+Each @set has its @symbol:pl in `symbols`, such as `railtoolkit-trackschematics.extended.symbols.turnout`.
 The chapter "Symbols" of the implementation manual describes how to write a @symbol.
 
 @set:pl:cap for further standards are welcome in the package.
-The chapter "Writing a set" of the implementation manual shows how to add one.
+The chapter "Writing a set" of the implementation manual shows how to add one, and how to write one that stays outside the package.
 
 Each section of this chapter shows one @set: its @symbol:pl, the styles they read, and its layers.
 An @element that a section leaves out is drawn with the @symbol of the @set `generic`, such as the @track-end:pl of the @set `extended`.

@@ -50,6 +50,8 @@
   turnout,
   // Draws on the layers of the set
   layer,
+  // The symbols by element, for a set that takes some of them
+  symbols,
 ) = {
   import "/src/sets.typ": symbol-set
   import "/src/symbols/extended/track.typ": track as track-extended
