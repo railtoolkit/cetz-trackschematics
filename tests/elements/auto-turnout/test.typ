@@ -8,9 +8,8 @@
 // out, so the turnouts are not strict.
 #let possible_points = ((1, 0), (-1, 0), (1, 1), (-1, -1), (-1, 1), (1, -1), (0, 1), (0, -1))
 
-// Keep this so its possible to overwrite it when testing specific cases
+// A list of its own, so that a single case can be tested by overwriting both as below
 #let diverging_points = possible_points
-
 
 // #let possible_points = ((0, -1),)
 // #let diverging_points = ((0, -1), (0, 1))
@@ -40,7 +39,7 @@
             (
               cetz.canvas({
                 import cetz.draw: *
-                import railtoolkit-trackschematics.draw: *
+                import railtoolkit-trackschematics.generic: *
 
                 // For correct centering of the turnout
                 rect((-1, -1), (1, 1), stroke: none)
@@ -78,7 +77,7 @@
             (
               cetz.canvas({
                 import cetz.draw: *
-                import railtoolkit-trackschematics.draw: *
+                import railtoolkit-trackschematics.generic: *
 
                 // For correct centering of the turnout
                 rect((-1, -1), (1, 1), stroke: none)
@@ -115,7 +114,7 @@
               (
                 cetz.canvas({
                   import cetz.draw: *
-                  import railtoolkit-trackschematics.draw: *
+                  import railtoolkit-trackschematics.generic: *
 
                   // For correct centering of the turnout
                   rect((-1, -1), (1, 1), stroke: none)

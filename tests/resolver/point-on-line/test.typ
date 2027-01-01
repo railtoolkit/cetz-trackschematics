@@ -1,4 +1,4 @@
-#import "/src/utils/init.typ": round-point
+#import "/src/utils/points.typ": round-point
 #import "/src/utils/track.typ": point-is-on-line
 
 // The package rounds every point that it gets from CeTZ and compares points with ==.

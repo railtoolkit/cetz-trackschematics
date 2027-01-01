@@ -4,7 +4,7 @@
 #set page(width: auto, height: auto)
 
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track(
     (),
@@ -21,9 +21,9 @@
 
 #pagebreak()
 
-// Different directions of untersection
+// Up to a track from different directions
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((), (east: 1), (north-east: 1), (east: 3), name: "tr1")
 
@@ -34,9 +34,9 @@
 
 #pagebreak()
 
-// Choose nearest intersection
+// Where the way crosses the track twice, the nearest crossing counts
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((), (east: 1), (north-east: 2), (east: 1), (south-east: 2), (east: 1), name: "tr1")
   track((7, 1), (west: "tr1"), stroke: red)

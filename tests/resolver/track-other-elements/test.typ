@@ -1,5 +1,5 @@
 #import "/src/lib.typ" as railtoolkit-trackschematics
-#import "/src/utils/init.typ": resolve-rounded
+#import "/src/canvas.typ": resolve-rounded
 #import "/tests/util.typ": cetz
 
 #set page(width: auto, height: auto, margin: 1em)
@@ -27,7 +27,7 @@
 // A track that runs east, bends north-east and runs east again, 7 steps long
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((0, 0), (east: 3), (north-east: 2), (east: 2), name: "tr-1")
 
@@ -43,7 +43,7 @@
   circle((name: "tr-1", anchor: 5.5), radius: .1, fill: purple, stroke: none)
 
   // An element of the package, at the last position, which is the end of the track
-  buffer-stop("tr-1.7")
+  track-end("tr-1.7")
 
   // The same name in two groups, from outside the groups and from another group
   group(name: "g", {
@@ -59,6 +59,12 @@
   group({
     translate((5, -3))
     circle("g.tr-2.3", radius: .1, fill: green, stroke: none)
+  })
+
+  // The name alone is the same point in both forms
+  get-ctx(ctx => {
+    let (_, short, long) = resolve(ctx, "tr-1", (name: "tr-1"))
+    assert.eq(short, long)
   })
 
   get-ctx(ctx => check(ctx, (
@@ -98,7 +104,7 @@
 // the track, whichever way it runs, also on the diagonals.
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   let directions = (
     east: (1, 0),
@@ -144,7 +150,7 @@
 // point of the canvas.
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   group(name: "moved", {
     translate((0, -1.5))

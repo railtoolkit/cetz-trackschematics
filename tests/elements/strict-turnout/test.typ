@@ -6,7 +6,7 @@
 // With strict: true a turnout raises an error if its legs can never fit a turnout.
 // None of these does, so all of them are drawn.
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   // All legs are there when the turnout is placed
   track((0, 0), (east: 4), name: "main")

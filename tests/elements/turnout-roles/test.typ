@@ -135,11 +135,11 @@
     gaps: (((0, 45), 0, 45), ((315, 0), 0, 315)),
   ),
   (
-    message: "three-way turnout, the tracks of both diverging legs are the preferred ones",
+    message: "three-way turnout, the through track and a diverging track are named, so the rule keeps the through leg preferred",
     tracks: (((0, 0), (4, 0)), ((2, 0), (3, 1)), ((2, 0), (3, -1))),
-    preferred: ("tr-2", "tr-3"),
-    legs: ((0, "alternative"), (45, "preferred"), (180, none), (315, "preferred")),
-    gaps: (((0, 45), 45, 0), ((315, 0), 315, 0)),
+    preferred: ("tr-1", "tr-2"),
+    legs: ((0, "preferred"), (45, "alternative"), (180, none), (315, "alternative")),
+    gaps: (((0, 45), 0, 45), ((315, 0), 0, 315)),
   ),
   (
     message: "three-way turnout, only the track of the leg at 315° is named: the through leg stays preferred in the other short gap",
@@ -203,7 +203,7 @@
 
 #let drawing(case, order, type-def) = {
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   let preferred = case.at("preferred", default: auto)
 

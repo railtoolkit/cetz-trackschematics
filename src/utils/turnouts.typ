@@ -1,9 +1,12 @@
-#import "/src/utils/init.typ": cetz
-#import "/src/utils/track.typ": point-is-on-line, track-name
-#import "/src/utils/error.typ": degrees, element-to-string
+#import "/src/utils/cetz.typ": cetz
+#import "/src/utils/points.typ": round-point
+#import "/src/utils/track.typ": point-is-on-line, track-data, track-points-in-frame
 
-// The terms of this file (center, leg, gap and short gap) are defined in the
+// The terms of this file (center, leg, gap, short gap, pattern and role) are defined in the
 // implementation manual, in the chapter "Turnout symbol".
+//
+// Everything here is computed from its arguments: nothing reads the context of the
+// canvas or draws. types.typ keeps the turnouts in the context and draws them.
 
 // Angles are compared exactly below. Round them first, so that floating point
 // noise in the coordinates of the tracks does not make a turnout disappear.
@@ -16,11 +19,11 @@
   degrees * 1deg
 }
 
-/// The legs that a track (given by its points and its id) contributes to a turnout at
-/// `center`, each as `(angle, id)`. Looks at every segment, so a track that ends, bends
-/// or passes straight through the turnout is counted correctly: it gives one leg or
-/// two. A leg is a pair and not a dictionary, because dictionaries in the context make
-/// a plan with 240 turnouts compile 7.5 % slower.
+// The legs that a track (given by its points and its id) gives a turnout at `center`,
+// each as `(angle, id)`. Looks at every segment, so a track that ends, bends or passes
+// straight through the turnout gives one leg or two. A leg is a pair and not a
+// dictionary, because dictionaries in the context make a track schematic with 240
+// turnouts compile 7.5 % slower.
 #let track-legs(center, pts, id) = {
   let legs = ()
 
@@ -41,27 +44,7 @@
   legs
 }
 
-/// Adds the legs of a new track with the id `id` to the turnouts that have been placed
-/// before it.
-#let link-track-to-turnouts(ctx, pts, id) = {
-  for (index, t) in ctx.trackschematics.turnouts.enumerate() {
-    let legs = track-legs(t.center, pts, id)
-
-    if legs.len() > 0 {
-      ctx.trackschematics.turnouts.at(index).legs += legs
-    }
-  }
-
-  ctx
-}
-
 #let loop-index(index, items) = calc.rem-euclid(index, items.len())
-
-// The point on the edge of the square with the half-width `size` around the center,
-// in the direction of the angle `a`, as a polar coordinate (angle, length). On a
-// diagonal the length is `size` times sqrt(2). It changes smoothly with the angle, so
-// noise in the angle needs no rounding.
-#let point-on-leg(a, size) = (a, size / calc.max(calc.abs(calc.cos(a)), calc.abs(calc.sin(a))))
 
 // True if `gaps` and `pattern` are the same sequence around a circle: they may
 // start at another element and may run in the other direction.
@@ -83,9 +66,8 @@
   false
 }
 
-// The turnouts that are drawn: the four sequences of gaps of the implementation manual.
-// `gaps` are the angles between each leg and the next one, going around. A turnout
-// matches in any rotation, and mirrored.
+// The four patterns of a turnout, each as its gaps going around the center. A turnout fits
+// a pattern in any rotation, and mirrored.
 #let turnout-patterns = (
   // Slip
   (gaps: (45deg, 135deg, 45deg, 135deg)),
@@ -102,7 +84,7 @@
 // given by the angles of the two legs on its sides, as a pair going counterclockwise.
 #let short-gaps-in-pattern(leg-angles, pattern-gaps) = {
   // The angles of the legs in their order around the turnout, so that every leg is
-  // followed by its neighbour. Only they are sorted: the gaps keep that order.
+  // followed by its neighbor. Only they are sorted: the gaps keep that order.
   let around = leg-angles.map(normalize-angle).sorted()
   let pattern-gaps = pattern-gaps.map(snap)
   let short = calc.min(..pattern-gaps)
@@ -189,17 +171,6 @@
   completions(leg-angles, patterns: patterns).len() > 0
 }
 
-// What to tell the user about a turnout whose legs fit no pattern
-#let no-pattern-message(leg-angles) = {
-  (
-    "No turnout fits its legs at "
-      + degrees(leg-angles.map(normalize-angle).sorted())
-      + ".\nGoing around the turnout, the angles between neighbouring legs have to be one of these, starting at any leg and in either direction:\n"
-      + turnout-patterns.map(pattern => "  " + degrees(pattern.gaps)).join("\n")
-      + "\nA track that ends or starts at the turnout gives one leg, a track that runs through or bends at it gives two. Two tracks on top of each other count twice."
-  )
-}
-
 // Whether `preferred`, as given to turnout, is auto, the name of a track or a non-empty
 // list of names
 #let is-preferred-tracks(preferred) = (
@@ -210,18 +181,18 @@
 
 // The angles of the legs of the short gap `gap` (a pair of angles, see
 // short-gaps-for-legs) that belong to the preferred tracks, given by name. `legs` are
-// dictionaries with `angle` and `track`.
+// dictionaries with `angle` and `track`, which has the `name` of the track.
 #let preferred-legs(legs, gap, preferred) = {
   if preferred == auto {
     return ()
   }
 
-  gap.filter(angle => legs.find(leg => leg.angle == angle).track in preferred)
+  gap.filter(angle => legs.find(leg => leg.angle == angle).track.name in preferred)
 }
 
 // The roles of the two legs of every short gap (pairs of angles, see
 // short-gaps-for-legs): `(preferred:, alternative:)` as angles. The first rule that
-// decides gives the preferred leg:
+// decides gives the preferred leg (see "Roles" in the implementation manual):
 //
 // 1. the leg of the tracks named in `preferred`, if the short gap has exactly one,
 // 2. the through leg, if the other leg is not one,
@@ -248,69 +219,68 @@
   (preferred: if alternative == a1 { a2 } else { a1 }, alternative: alternative)
 })
 
-#let draw-finished-turnouts(ctx) = {
-  for (index, t) in ctx.trackschematics.turnouts.enumerate() {
-    // Fewer legs than three is not a turnout (yet)
-    if t.legs.len() < 3 {
-      continue
-    }
+// The tracks of the legs `legs`, by id, as a symbol gets them, with their points in the frame of
+// the turnout, whose origin is `center`. `tracks` are all tracks by id, as track-type keeps them,
+// and `transform` is that of the frame that `center` is in.
+#let tracks-of-legs(legs, center, tracks, transform) = legs.map(leg => leg.last()).dedup().map(id => {
+  let track = tracks.at(id)
+  let points = track-points-in-frame(track, transform)
+  // The points are moved without cetz: a closure that uses the module is slow to call
+  points = points.map(pt => round-point(pt.zip(center).map(((a, b)) => a - b)))
+  (id, track-data(id, track, points))
+}).to-dict()
 
-    // Look at every turnout once for the legs it has, not again after every later
-    // track or turnout. It is looked at again when legs have been added since.
-    if t.legs-checked == t.legs.len() {
-      continue
-    }
+// What the draw function of a turnout gets (see "Draw function" in the implementation
+// manual), or none if its legs fit no pattern. `legs` are the legs of the turnout as
+// (angle, id), in the order in which they were drawn, `tracks` are their tracks by id as
+// the symbol gets them, and `preferred` is auto or a list of the names of the preferred
+// tracks.
+//
+// Symbols that are not part of the package rely on this data: an attribute can be added,
+// but renaming or removing one breaks them.
+#let turnout-draw-data(legs, tracks, preferred: auto) = {
+  let short-gaps = short-gaps-for-legs(legs.map(leg => leg.first()))
 
-    let angles = t.legs.map(leg => leg.first())
-    let short-gaps = short-gaps-for-legs(angles)
+  if short-gaps == none {
+    return none
+  }
 
-    // A track that is drawn later can still add the missing leg
-    if short-gaps == none and t.strict and not could-still-match(angles) {
-      assert(false, message: element-to-string("turnout", t.center-raw, t.name) + no-pattern-message(angles))
-    }
+  let legs = legs.map(((angle, id)) => (angle: normalize-angle(angle), track: tracks.at(id)))
+  let directions = legs.map(leg => leg.angle)
+  legs = legs.map(leg => (..leg, through: normalize-angle(leg.angle + 180deg) in directions))
 
-    // What the draw function gets, with the center as the origin: the legs ordered by
-    // their angle as (angle:, track:, through:, role:), and every short gap as (legs:,
-    // preferred:, alternative:), with its two legs, the one that comes first
-    // counterclockwise first. track is the name of the track or none, through says
-    // whether a leg lies opposite, and role is "alternative" for the alternative leg of
-    // a short gap, "preferred" for any other leg of a short gap, and none for a leg in
-    // no short gap.
-    if short-gaps != none {
-      let legs = t.legs.map(((angle, id)) => (angle: normalize-angle(angle), track: track-name(id)))
-      let directions = legs.map(leg => leg.angle)
-      legs = legs.map(leg => (..leg, through: normalize-angle(leg.angle + 180deg) in directions))
+  // The roles need the legs in the order in which they were drawn
+  let roles = roles-of-short-gaps(legs, short-gaps, preferred: preferred)
+  let role(angle) = if roles.any(gap => gap.alternative == angle) {
+    "alternative"
+  } else if roles.any(gap => gap.preferred == angle) {
+    "preferred"
+  }
 
-      // The roles need the legs in the order in which they were drawn
-      let roles = roles-of-short-gaps(legs, short-gaps, preferred: t.at("preferred", default: auto))
-      let role(angle) = if roles.any(gap => gap.alternative == angle) {
-        "alternative"
-      } else if roles.any(gap => gap.preferred == angle) {
-        "preferred"
-      }
+  legs = legs.map(leg => (..leg, role: role(leg.angle))).sorted(key: leg => leg.angle)
+  let leg-at(angle) = legs.find(leg => leg.angle == angle)
 
-      legs = legs.map(leg => (..leg, role: role(leg.angle))).sorted(key: leg => leg.angle)
-      let leg-at(angle) = legs.find(leg => leg.angle == angle)
+  (
+    legs: legs,
+    short-gaps: short-gaps.zip(roles).map(((pair, gap)) => (
+      legs: pair.map(leg-at),
+      preferred: leg-at(gap.preferred),
+      alternative: leg-at(gap.alternative),
+    )),
+  )
+}
 
-      cetz.draw.scope({
-        cetz.draw.set-origin(t.center)
-        (t.draw)(
-          (
-            legs: legs,
-            short-gaps: short-gaps.zip(roles).map(((pair, gap)) => (
-              legs: pair.map(leg-at),
-              preferred: leg-at(gap.preferred),
-              alternative: leg-at(gap.alternative),
-            )),
-          ),
-          ..t.styles,
-        )
-      })
-    }
+// The two diverging legs of a three-way turnout if preferred names the tracks of both,
+// else none. This is an error, because a turnout has only one normal position. `turnout` is
+// the data from turnout-draw-data.
+//
+// Both short gaps then have the through leg as their alternative leg. Only the two short
+// gaps of a three-way turnout share a leg, so no other pattern gives two short gaps with
+// the same alternative leg.
+#let two-preferred-diverging-legs(turnout) = {
+  let gaps = turnout.short-gaps
 
-    cetz.draw.set-ctx(ctx => {
-      ctx.trackschematics.turnouts.at(index).legs-checked = t.legs.len()
-      ctx
-    })
+  if gaps.len() == 2 and gaps.first().alternative == gaps.last().alternative {
+    gaps.map(gap => gap.preferred)
   }
 }

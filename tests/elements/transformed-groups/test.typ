@@ -13,7 +13,7 @@
 
 // Named tracks
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   // Plain track in the root frame, deliberately without a turnout. It is drawn
   // before the groups, because a group sees the tracks of the frame around it.
@@ -50,7 +50,7 @@
 
 // Unnamed tracks are kept with the frame they were drawn in as well
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   // Plain track in the root frame, like "root" above
   track((0, 0), (east: 6))

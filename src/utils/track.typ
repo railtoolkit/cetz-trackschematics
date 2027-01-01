@@ -1,4 +1,6 @@
-#import "/src/utils/init.typ": cetz, point-digits
+#import "/src/utils/cetz.typ": cetz
+#import "/src/utils/error.typ": negative-position-message, position-beyond-message
+#import "/src/utils/points.typ": point-digits, round-point
 
 // The points are rounded, see point-digits, so they are compared with ==. Only whether a
 // point is on a line needs a tolerance: a point on a line that is not horizontal,
@@ -44,15 +46,79 @@
 // The name of the track with the id `id`, none if the track has none
 #let track-name(id) = if id.starts-with("unnamed.") { none } else { id }
 
-/// Position `pos` on the track `name`, which is given by its points.
-/// Takes the points instead of the context, so the caller decides where they come from.
+// What a symbol gets of the track `track` with the id `id`, as track-type keeps it, with the
+// points `points` in the frame of the symbol (see "Track symbol" in the implementation manual)
+#let track-data(id, track, points) = (name: track-name(id), points: points, kind: track.at("kind", default: "main"))
+
+// Tracks are stored with the transform that was active when they were drawn,
+// because translate, scale and rotate groups change the coordinate frame.
+// Returns the points of such a track in the frame that is active now, rounded to
+// `point-digits`.
+#let track-points-in-frame(track, transform) = {
+  if track.transform == transform {
+    return track.pts
+  }
+
+  cetz.util.revert-transform(transform, ..cetz.util.apply-transform(track.transform, ..track.pts)).map(round-point)
+}
+
+// The end of a track that lies at `point`, none if no track of `tracks` starts or ends there.
+// `tracks` are the tracks by id, as track-type keeps them, and `transform` is that of the frame
+// that `point` is in. Returns (angle:, anchor:, track:): the direction in which the track ends,
+// its anchor there, "start" or "end", and the track as a symbol gets it, with its points in the
+// frame of the end.
+//
+// The track drawn last comes first, so that a track that draws its ends finds itself, also where
+// another track starts or ends at the same point.
+#let track-end-at(tracks, point, transform) = {
+  for (id, track) in tracks.pairs().rev() {
+    let points = track-points-in-frame(track, transform)
+    let anchor = if points.first() == point { "start" } else if points.last() == point { "end" }
+
+    if anchor != none {
+      let next = if anchor == "start" { points.at(1) } else { points.at(-2) }
+      let angle = cetz.vector.angle2(next, point)
+
+      // Moved by -point and turned by -angle
+      let (cos, sin) = (calc.cos(angle), calc.sin(angle))
+      points = points.map(pt => {
+        let (x, y, z) = cetz.vector.sub(pt, point)
+        round-point((x * cos + y * sin, y * cos - x * sin, z))
+      })
+
+      return (angle: angle, anchor: anchor, track: track-data(id, track, points))
+    }
+  }
+}
+
+// The styles for a track of the kind `kind`, without the entry kind: `styles` are those for
+// every kind, and the values under kind for `kind` replace them
+#let styles-of-kind(styles, kind) = {
+  let kinds = styles.remove("kind", default: (:))
+  if kind in kinds { cetz.styles.resolve(styles, merge: kinds.at(kind)) } else { styles }
+}
+
+// The styles of a track drawn with the track symbol `symbol` when no styles are given to
+// the track: the defaults of `symbol`, replaced by what set-style sets for tracks in
+// `style`, the styles of the canvas. Returns (kinds:, other:): the styles of each kind
+// that has values of its own under kind, by kind, and the styles of any other kind.
+// Symbols of turnouts use them to draw like the tracks.
+#let track-styles(style, symbol) = {
+  let styles = cetz.styles.resolve(style, root: "track", base: symbol.default-styles)
+  let kinds = (:)
+  for kind in styles.kind.keys() {
+    kinds.insert(kind, styles-of-kind(styles, kind))
+  }
+  let _ = styles.remove("kind")
+  (kinds: kinds, other: styles)
+}
+
+// Position `pos` on the track `name`, which is given by its points.
+// Takes the points instead of the context, so the caller decides where they come from.
 #let pos-on-track(points, name, pos) = {
   let c
 
-  assert(
-    pos >= 0,
-    message: "There is no position \"" + str(pos) + "\" on track \"" + name + "\". \n" + "Select a positive position.",
-  )
+  assert(pos >= 0, message: negative-position-message(pos, name))
 
   let length-sum = 0
   for (index, start) in points.slice(0, -1).enumerate() {
@@ -78,18 +144,6 @@
     break
   }
 
-  assert(
-    c != none,
-    message: "There is no position \""
-      + str(pos)
-      + "\" on track \""
-      + name
-      + "\" with a length of "
-      + str(length-sum)
-      + ". \n"
-      + "Select a position between 0 and "
-      + str(length-sum)
-      + ".",
-  )
+  assert(c != none, message: position-beyond-message(pos, name, length-sum))
   c
 }

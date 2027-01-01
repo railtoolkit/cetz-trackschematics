@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/railtoolkit-logo.svg" alt="RailToolKit" width="400"></p>
 
-# RailToolkit track schematics
+# RailToolKit track schematics
 
 [![License: ISC][license-img]][license-url]
 [![User Manual][manual-img]][manual-url]
@@ -15,7 +15,7 @@ Typst package for drawing track schematics based on [CeTZ](https://cetz-package.
 #import "@preview/cetz:0.5.2"
 
 #cetz.canvas({
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   track((), (east: 6), name: "tr-1")
 
@@ -28,7 +28,10 @@ Typst package for drawing track schematics based on [CeTZ](https://cetz-package.
 })
 ```
 
-See the user [manual][manual-url] for documentation, or the [implementation manual][implementation-url] if you want to contribute or use custom symbols.
+The symbols come in sets, chosen with the line that imports the elements.
+To draw the same track schematic with another set, change `generic` in that line, for example to `extended`.
+
+See the user [manual][manual-url] for documentation, or the [implementation manual][implementation-url] if you want to contribute or write symbols of your own.
 
 ## Testing
 

@@ -19,7 +19,7 @@
 
   specs.zip(angles).map(((spec, angle)) => (
     angle: angle,
-    track: spec.last(),
+    track: (name: spec.last()),
     through: normalize-angle(angle + 180deg) in angles,
   ))
 }
@@ -52,6 +52,9 @@
 #assert.eq(roles-of(simple, ("tr-2",)), (gap(45, 0),))
 #assert.eq(roles-of(symmetric, ("tr-3",)), (gap(315, 45),))
 #assert.eq(roles-of(slip, ("tr-2",)), (gap(45, 0), gap(225, 180)))
+
+// Also the tracks of both diverging legs of a three-way turnout. turnout stops with an
+// error for this (see turnout-two-preferred), but only after the roles are computed.
 #assert.eq(roles-of(three-way, ("tr-2", "tr-3")), (gap(45, 0), gap(315, 0)))
 
 // The through leg of a three-way turnout is preferred in both short gaps, so naming its track
@@ -80,8 +83,8 @@
 #assert.eq(roles-of(slip, ("tr-2",), turn: 90), (gap(135, 90), gap(315, 270)))
 #assert.eq(roles-of(three-way, ("tr-3",), turn: 225), (gap(180, 225), gap(225, 270)))
 
-// The track geometry decides before the order of drawing: the through leg is preferred,
-// also if the diverging leg was drawn first. Only the names come before it.
+// The through leg decides before the order of drawing: it is preferred, also if the
+// diverging leg was drawn first. Only the names come before it.
 #assert.eq(roles-of(simple.rev(), auto), (gap(0, 45),))
 #assert.eq(roles-of(simple.rev(), ("tr-2",)), (gap(45, 0),))
 

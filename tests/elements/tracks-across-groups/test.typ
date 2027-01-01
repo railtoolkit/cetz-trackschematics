@@ -1,7 +1,7 @@
 #set page(width: auto, height: auto, margin: 1em)
 
 #import "/src/lib.typ" as railtoolkit-trackschematics
-#import "/src/utils/init.typ": resolve-rounded
+#import "/src/canvas.typ": resolve-rounded
 #import "/tests/util.typ": cetz
 
 // Tracks outside of a group and tracks in a group are connected. The tracks of the
@@ -16,7 +16,7 @@
 // does not know the tracks in the group.
 #cetz.canvas({
   import cetz.draw: *
-  import railtoolkit-trackschematics.draw: *
+  import railtoolkit-trackschematics.generic: *
 
   // Row 1, from a group to outside
   track((0, 0), (east: 6), name: "o1")

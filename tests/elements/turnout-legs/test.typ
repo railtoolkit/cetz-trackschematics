@@ -1,4 +1,5 @@
-#import "/src/utils/turnouts.typ": completions, could-still-match, short-gaps-for-legs, no-pattern-message
+#import "/src/utils/turnouts.typ": completions, could-still-match, normalize-angle, short-gaps-for-legs, turnout-patterns
+#import "/src/utils/error.typ": no-pattern-message
 
 // Which legs fit a turnout, and which can never fit. A turnout with strict: true
 // only raises an error for legs that can never fit, because a track that is drawn
@@ -32,13 +33,13 @@
 #assert(not could-still-match((0deg, 10deg)))
 
 // The message names the legs from 0° up, and the angles that would fit
-#let message = no-pattern-message((180deg, 0deg, 90deg))
+#let message = no-pattern-message((180deg, 0deg, 90deg).map(normalize-angle), turnout-patterns.map(pattern => pattern.gaps))
 #assert(message.contains("legs at 0°, 90°, 180°."))
 #assert(message.contains("45°, 135°, 180°"))
 #assert(message.contains("90°, 135°, 135°"))
 
 // The legs come in the order in which their tracks are drawn. They are sorted by their
-// direction, so that every leg is followed by its neighbour around the turnout, and the
+// direction, so that every leg is followed by its neighbor around the turnout, and the
 // gaps between them keep that order. The slip and the three-way turnout have the same
 // gaps, two of 45° and two of 135°: in the slip they take turns, in the three-way
 // turnout the two of 45° are next to each other. Every order of the legs gives the same
@@ -47,7 +48,7 @@
   items.enumerate().map(((i, item)) => permutations(items.slice(0, i) + items.slice(i + 1)).map(rest => (item,) + rest)).join()
 }
 
-// The legs of every kind of turnout, also turned, mirrored and with its short gaps on both
+// The legs of every pattern, also turned, mirrored and with its short gaps on both
 // sides of 0°, and the short gaps that they give
 #let turnouts = (
   // A simple turnout
